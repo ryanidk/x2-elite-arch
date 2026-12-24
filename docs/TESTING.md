@@ -18,5 +18,5 @@
 | Kernel package inspection | NOT RUN: the kernel is being built |
 | Image inspection | NOT RUN: needs the kernel |
 | Virtual machine, nine cases | NOT RUN: needs the image |
-| `dtbs_check` (device tree schemas) | NOT RUN |
+| `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |
