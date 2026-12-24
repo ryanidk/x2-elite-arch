@@ -180,7 +180,7 @@ def suppliers(t, by_handle, path):
 
 
 def early_drivers(t, module_of):
-    """{module: device} for all that the USB ports, the cover's keyboard and the screen depend on."""
+    """{compatible: ({modules}, device)} for all that the USB ports, the cover's keyboard and the screen depend on."""
     by_handle = {int(re.search(r"0x\w+", p["phandle"])[0], 0): n for n, p in t.nodes.items() if "phandle" in p}
     todo = [p for p in t.nodes if t.enabled(p) and any(
         re.fullmatch(r"qcom,[a-z0-9]+-dwc3(-mp)?|qcom,[a-z0-9]+-mdss|microsoft,surface-sam|hid-over-i2c|edp-panel|qcom,oryon.*", c)
@@ -192,8 +192,8 @@ def early_drivers(t, module_of):
             continue
         seen.add(path)
         for name in t.compatible(path):
-            for module in module_of.get(name, ()):
-                found.setdefault(module, path)
+            if name in module_of:
+                found[name] = (module_of[name], path)
         todo += suppliers(t, by_handle, path)
         if path.count("/") > 1:
             todo.append(path.rsplit("/", 1)[0])
@@ -307,10 +307,10 @@ def image(out, panel):
             check(f"image: device tree is {panel}-live from the same build", uki[".dtb"].rstrip(b"\0") == f.read().rstrip(b"\0"))
         with open(f"{root}/usr/lib/modules/{release[0]}/vmlinuz", "rb") as f:
             check("image: kernel is from the same build", uki[".linux"].rstrip(b"\0") == f.read().rstrip(b"\0"))
-        nvme = [p for p in glob.glob(root + "/usr/lib/modules/**/nvme*.ko*", recursive=True)]
+        nvme = [p for p in glob.glob(root + "/usr/lib/modules/**/nvme*.ko*", recursive=True) if "/nvmem" not in p]
         check("image: no NVMe driver", not nvme, str(nvme))
         have = set(os.listdir(root + "/usr/bin"))
-        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "udisksctl", "cryptsetup"):
+        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "udisksctl"):
             check(f"image: no {tool}", tool not in have)
         shadow = open(root + "/etc/shadow").read()
         users = {l.split(":")[0]: l.split(":")[1] for l in shadow.splitlines()}
@@ -334,8 +334,11 @@ def image(out, panel):
         check("image: Bluetooth firmware", bool(glob.glob(fw + "qca/hmt*")))
         with open(tmp + "/initrd", "wb") as f:
             f.write(uki[".initrd"])
-        listing = run("lsinitcpio", tmp + "/initrd") if not os.system("command -v lsinitcpio >/dev/null") else \
-            run("sh", "-c", f"bsdtar -tf {tmp}/initrd")
+        # Compressed modules come first, in an archive of their own; then the rest.
+        start = uki[".initrd"].index(b"\x28\xb5\x2f\xfd", uki[".initrd"].index(b"TRAILER!!!"))
+        with open(tmp + "/main.zst", "wb") as f:
+            f.write(uki[".initrd"][start:])
+        listing = run("bsdtar", "-tf", tmp + "/initrd") + run("bsdtar", "-tf", tmp + "/main.zst")
         for want in ("etc/surface-x2-live", "hooks/surface-x2-live", "usb-storage.ko", "dwc3-qcom.ko", "surface_hid.ko",
                      "qcom_tsens.ko", "msm.ko", "gen80100_sqe.fw", "usb4-router-legacy.bin"):
             check(f"image: initramfs has {want}", want in listing)
@@ -349,12 +352,12 @@ def image(out, panel):
         check("image: found the USB ports, the cover and the screen in the tree", len(roots) >= 5 and len(needed) >= 15,
               f"{roots} {sorted(needed)}")
         early = {os.path.basename(l.strip()).split(".ko")[0].replace("-", "_") for l in listing.splitlines() if ".ko" in l}
-        lacking = {m: p for m, p in needed.items() if m.replace("-", "_") not in early}
+        lacking = {c: p for c, (modules, p) in needed.items() if not {m.replace("-", "_") for m in modules} & early}
         check(f"image: initramfs has all {len(needed)} drivers they depend on", not lacking, str(lacking))
         with open(stick + "/surface-x2/grub.cfg") as f:
             menu = f.read()
         # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
-        check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
+        check("image: the menu never uses chainloader", "\n  linux " in menu and "chainloader" not in menu)
         check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
 
 

@@ -98,6 +98,7 @@ for dev in 'null 3' 'zero 5' 'full 7' 'random 8' 'urandom 9'; do
   mknod -m666 "$work/dev/${dev% *}" c 1 "${dev#* }"
 done
 ln -s /proc/self/fd "$work/dev/fd"
+for n in 0:stdin 1:stdout 2:stderr; do ln -s "/proc/self/fd/${n%:*}" "$work/dev/${n#*:}"; done
 cp -L /etc/resolv.conf "$work/resolv.conf"
 
 step 'packages'
@@ -156,9 +157,10 @@ find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path 
   ! -path "$qcom/glymur/GLYMUR-Microsoft-Surface*" -delete 2>/dev/null || :
 # The device tree and the command line already hide the internal SSD. Without a
 # driver nothing in the live system can bring it back.
-find "${root:?}/usr/lib/modules" -name 'nvme*.ko*' -delete
+nvme=('(' -name 'nvme.ko*' -o -name 'nvme[-_t]*.ko*' ')') # not nvmem, small on-chip memories
+find "${root:?}/usr/lib/modules" "${nvme[@]}" -delete
 inside depmod "$kernel"
-if find "$root/usr/lib/modules" -name 'nvme*.ko*' | grep -q .; then
+if find "$root/usr/lib/modules" "${nvme[@]}" | grep -q .; then
   fail 'the image still has an NVMe driver'
 fi
 if find "$root/etc" -lname '/dev/disk/*' | grep -q . || [[ -s $root/etc/fstab ]]; then
@@ -169,7 +171,10 @@ step 'root image'
 stick=$out/usb-files
 files=$stick/surface-x2/$version
 mkdir -p "$files" "$stick/EFI/BOOT" "$out/test"
-mkfs.erofs -zzstd,9 -C65536 -Efragments,dedupe -T"$epoch" -U00000000-0000-0000-0000-000000000000 --quiet \
+# Debian and Ubuntu build mkfs.erofs without zstd.
+compress=lz4hc,9
+if mkfs.erofs --help 2>&1 | grep -qw zstd; then compress=zstd,9; fi
+mkfs.erofs -z"$compress" -C65536 -Efragments -T"$epoch" -U00000000-0000-0000-0000-000000000000 --quiet \
   "$files/root.erofs" "$root"
 sum=$(sha256sum "$files/root.erofs"); sum=${sum%% *}
 

@@ -188,7 +188,7 @@ def live(tmp, out):
             "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
             "nothing listens for logins": "! pgrep sshd",
             "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
-            "the health check reports the wrong machine": "surface-x2-check | tee /dev/stderr | grep -q '^FAIL  device tree: booted with'",
+            "the health check reports the wrong machine": "surface-x2-check >/tmp/check; test $? = 1 && grep '^FAIL  device tree: booted with' /tmp/check",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
         bad = []
