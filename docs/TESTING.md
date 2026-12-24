@@ -10,21 +10,23 @@
 
 ## Results
 
-Run on 2026-12-24, on the OLED build **before** GNOME, the speakers and the new graphics driver were added. A new run is due.
+Run on 2026-12-24, on the OLED build with GNOME, the speakers, the new graphics driver and WebGPU.
 
 | Check | Result |
 |---|---|
-| Unit tests | 94 run, 93 passed, 1 skipped (it needs a normal user; CI runs it) |
+| Unit tests | 98 run, 97 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
-| `make audit`, kernel package | 88 checks, 0 failed |
-| `make verify-image`, OLED image | 57 checks, 0 failed |
-| `make vm-test`, OLED image | 11 of 11 cases passed. One of them checks 19 rules in the running system |
-| `make sbom` | 403 entries |
-| Building the kernel and support packages twice | Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
+| `make audit`, kernel package | 66 checks, 0 failed |
+| `make verify-image`, OLED image | 70 checks, 0 failed |
+| `make vm-test`, OLED image | 11 of 11 cases passed. One of them checks 24 rules in the running system, GNOME among them. That one failed at first because the test changed the power profile from a console, which has no permission for it. It passed on the same image after the test was corrected |
+| `make sbom` | 637 entries |
+| Building the kernel and support packages twice | Done before the latest changes. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message |
 | `power-profiles-daemon`'s own tests | 207 passed on x86_64. In emulation NOT RUN: they get stuck there. One, for AMD graphics, needed a second try |
+| `iptsd`'s and the video driver's own tests | Passed while they were built, in emulation |
+| Graphics driver, WebGPU, video, touch, pen, speakers in use | NOT RUN: they need the tablet. The files are checked, not what they do |
 | LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
 | `namcap`, `shfmt` | NOT RUN: not installed in the build container |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |
@@ -39,7 +41,7 @@ whether the tablet starts.
 | A Research | Done |
 | B Build | Done for OLED |
 | C Automated checks | Done for OLED |
-| D Safety review | Waits for the new run. R17 in the [risk register](RISK-REGISTER.md), which blocked it, is closed |
-| E External boot candidate | Waits for D |
-| F Tried on the tablet | Not started |
+| D Safety review | Done for OLED. No P0 or P1 in the [risk register](RISK-REGISTER.md) is open in software. R9 and R10 are the owner's preparations |
+| E External boot candidate | Reached for OLED |
+| F Tried on the tablet | Not started. Needs the owner's explicit go-ahead |
 | G Installation | Not started |

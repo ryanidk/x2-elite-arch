@@ -1,24 +1,28 @@
 # Status
 
-**Buildable. Not cleared for a start on a tablet. Nothing has run on a Surface Pro 12.**
+**External boot candidate, OLED model only. It has never run on a Surface Pro 12.**
+
+That means: every check that is possible without the tablet has passed, and a first start from a USB stick can be decided
+on. It does not mean that it is known to start.
 
 | | |
 |---|---|
-| Phase | Software finished for the OLED model. Three review cycles done |
-| Works in a virtual machine | Loader, menu, start-up from memory, refusal on other computers and of damaged files |
+| Phase | Software finished for the OLED model. Four review cycles done |
+| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `a66ab2e8`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
 
-## What blocks the first start
+## What is needed before the first start
 
-1. The image was changed on 2026-12-24 (GNOME, speakers, graphics driver, WebGPU) and has to be rebuilt and pass every check again.
+1. An image built and checked by the owner with [BUILD.md](BUILD.md), because it contains firmware that may not be passed on.
 2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup.
+3. The owner's explicit go-ahead.
 
 The old UEFI version no longer blocks it (R17): the owner updated the tablet to 8.5140.155, installed Omarchy on it, and
 reports that everything works. Nothing of this project has run on it yet.
 
-The first start still needs the owner's explicit go-ahead. It follows
+The first start follows
 [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md).
 
 ## Decisions
