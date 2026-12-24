@@ -1,0 +1,5 @@
+9001-efi-make-uefi-variables-read-only.patch
+9002-surface-aggregator-drop-cover-firmware-update.patch
+9003-asoc-x1e80100-cap-surface-pro-12-speakers.patch
+9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
+9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch

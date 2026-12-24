@@ -1,0 +1,41 @@
+# Arch Linux ARM packages added to the base system of the live image.
+# boot and board
+iw
+linux-firmware-atheros
+linux-firmware-qcom
+wireless-regdb
+grub
+python
+systemd-ukify
+# network and Bluetooth
+bluez
+bluez-utils
+networkmanager
+wpa_supplicant
+# graphics
+foot
+mesa
+mesa-utils
+sway
+ttf-dejavu
+vulkan-freedreno
+# sound and cameras
+alsa-ucm-conf
+alsa-utils
+libcamera
+libcamera-tools
+pipewire
+pipewire-alsa
+pipewire-libcamera
+pipewire-pulse
+wireplumber
+# looking at the hardware
+dmidecode
+evtest
+libinput-tools
+nano
+pciutils
+sudo
+tmux
+usbutils
+v4l-utils

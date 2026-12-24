@@ -1,0 +1,8 @@
+# Packages of the Arch Linux ARM tarball that the live image must not have.
+# Another kernel, a server that accepts the well-known alarm password, and
+# tools that partition or repair disks.
+linux-aarch64
+linux-firmware
+net-tools
+openssh
+dhcpcd

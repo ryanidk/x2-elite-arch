@@ -1,0 +1,88 @@
+#!/bin/bash
+# Build one bootable EFI file (kernel, initramfs, device tree, command line).
+#
+# usage: surface-x2-mkuki --panel oled|lcd|none [--live] [--speakers]
+#                         [--config MKINITCPIO_CONF] [--cmdline TEXT]
+#                         [--kernel RELEASE] --output FILE
+#
+# Writes FILE and nothing else. FILE is replaced only once the new one has been
+# built and checked; the one it replaces is kept as FILE.old. It never touches a
+# boot entry, an EFI variable or a disk. --panel none leaves the device tree out,
+# for virtual machines.
+set -euo pipefail
+
+fail() { echo "surface-x2-mkuki: $*" >&2; exit 1; }
+
+panel='' live='' speakers='' config=/etc/mkinitcpio.conf cmdline='' kernel='' output=''
+modules=${SURFACE_X2_MODULES:-/usr/lib/modules}
+while (($#)); do
+  case $1 in
+    --live) live=1; shift; continue ;;
+    --speakers) speakers=1; shift; continue ;;
+    --panel | --config | --cmdline | --kernel | --output)
+      (($# >= 2)) || fail "$1 needs a value"
+      printf -v "${1#--}" '%s' "$2"; shift 2 ;;
+    *) fail "unknown option $1" ;;
+  esac
+done
+
+case $panel in
+  oled | lcd | none) ;;
+  '') fail '--panel is required: oled, lcd or none (surface-x2-detect prints it on the tablet)' ;;
+  *) fail "unknown panel '$panel'" ;;
+esac
+[[ -n $output ]] || fail '--output is required'
+[[ -z $live || -z $speakers ]] || fail '--speakers cannot be combined with --live'
+[[ $output != /dev/* && ! -L $output ]] || fail "refusing to write to $output"
+[[ ! -e $output || -f $output ]] || fail "$output is not a regular file"
+outdir=$(dirname -- "$output")
+[[ -d $outdir && -w $outdir ]] || fail "$outdir is not a writable directory"
+
+if [[ -z $kernel ]]; then
+  found=()
+  for base in "$modules"/*/pkgbase; do
+    [[ -r $base && $(<"$base") == linux-surface-x2 ]] && found+=("$(basename "$(dirname "$base")")")
+  done
+  ((${#found[@]} == 1)) || fail "expected one linux-surface-x2 kernel, found ${#found[@]}; use --kernel"
+  kernel=${found[0]}
+fi
+[[ $kernel =~ ^[A-Za-z0-9._+-]+$ ]] || fail "invalid kernel release '$kernel'"
+dir=$modules/$kernel
+[[ -s $dir/vmlinuz ]] || fail "$dir/vmlinuz is missing"
+# "ARM\x64" at offset 56 marks an arm64 kernel.
+[[ $(od -An -tx1 -j56 -N4 "$dir/vmlinuz" | tr -d ' ') == 41524d64 ]] || fail "$dir/vmlinuz is not an arm64 kernel"
+
+args=()
+if [[ $panel != none ]]; then
+  # The tree must come from the same build as the kernel.
+  tree=$dir/dtb/surface-pro-12-$panel${live:+-live}${speakers:+-speakers}.dtb
+  [[ -s $tree ]] || fail "$tree is missing"
+  [[ $(od -An -tx1 -N4 "$tree" | tr -d ' ') == d00dfeed ]] || fail "$tree is not a device tree"
+  args+=("--devicetree=$tree")
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"; rm -f "$output.new"' EXIT
+mkinitcpio -k "$dir/vmlinuz" --kernelimage "$dir/vmlinuz" -c "$config" -g "$work/initramfs" 2>"$work/log" >"$work/out" ||
+  { cat "$work/out" "$work/log" >&2; fail 'mkinitcpio failed; nothing was changed'; }
+cat "$work/out"; cat "$work/log" >&2
+[[ -s $work/initramfs ]] || fail 'mkinitcpio produced nothing'
+
+ukify build --linux="$dir/vmlinuz" --initrd="$work/initramfs" --uname="$kernel" \
+  --cmdline="$cmdline" --os-release="@/usr/lib/os-release" "${args[@]}" --output="$work/uki.efi" >/dev/null ||
+  fail 'ukify failed; nothing was changed'
+sections=$(ukify inspect "$work/uki.efi" | grep -oE '^\.[a-z]+' | sort -u | tr '\n' ' ')
+for want in .linux .initrd .cmdline .uname $([[ $panel == none ]] || echo .dtb); do
+  [[ " $sections" == *" $want "* ]] || fail "the new image has no $want section; nothing was changed"
+done
+
+# Same directory, so the last step is a rename.
+cp -- "$work/uki.efi" "$output.new"
+sync -- "$output.new"
+cmp -s "$work/uki.efi" "$output.new" || fail "could not write $output.new; $output was not changed"
+if [[ -f $output ]]; then
+  mv -f -- "$output" "$output.old"
+fi
+mv -f -- "$output.new" "$output"
+sync -- "$outdir"
+echo "surface-x2-mkuki: $output ($(stat -c %s "$output") bytes, $kernel, panel $panel)"

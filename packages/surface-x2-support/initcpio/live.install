@@ -1,0 +1,23 @@
+#!/bin/bash
+
+build() {
+    # "version size sha256" of the root image this boot image belongs to. The
+    # hook accepts no other image, so kernel and modules cannot be mixed up.
+    [[ ${SURFACE_X2_LIVE:-} =~ ^[A-Za-z0-9._-]+\ [0-9]+\ [0-9a-f]{64}$ ]] || {
+        error 'SURFACE_X2_LIVE does not describe the live root image'
+        return 1
+    }
+    add_file - /etc/surface-x2-live 644 <<<"$SURFACE_X2_LIVE" || return 1
+    local item
+    for item in vfat nls_iso8859_1 nls_utf8 erofs overlay loop usb_storage uas sd_mod xhci_plat_hcd; do
+        add_module "$item" || return 1
+    done
+    for item in cp mkdir mount readlink rm rmdir sha256sum sleep stat umount; do
+        add_binary "$item" || return 1
+    done
+    add_runscript
+}
+
+help() {
+    echo 'Runs a live system from memory after copying it from a USB stick.'
+}

@@ -1,0 +1,23 @@
+#!/bin/bash
+# Start the audio and compute processors that found no firmware in the
+# initramfs. Runs once the system no longer depends on the USB stick, because
+# starting them can reset the USB-C ports.
+set -uo pipefail
+sys=${SURFACE_X2_SYSFS:-/sys}
+proc=${SURFACE_X2_PROC:-/proc}
+
+grep -qzFx microsoft,surface-pro-12th-edition "$proc/device-tree/compatible" 2>/dev/null || exit 0
+status=0
+for rproc in "$sys"/class/remoteproc/remoteproc*; do
+  [[ -r $rproc/state ]] || continue
+  name=$(<"$rproc/name") state=$(<"$rproc/state")
+  # UEFI already runs the USB-C processor; only ever attach to it.
+  [[ $state == offline && $name != soccp ]] || { echo "$name: $state"; continue; }
+  if echo start >"$rproc/state"; then
+    echo "$name: started"
+  else
+    echo "$name: could not be started" >&2
+    status=1
+  fi
+done
+exit $status

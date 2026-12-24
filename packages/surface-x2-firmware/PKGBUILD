@@ -1,0 +1,45 @@
+# Firmware for the Surface Pro 12th Edition's audio, compute and video
+# processors and USB4 routers. Microsoft and Qualcomm do not allow it to be
+# redistributed, so this only downloads it from them: build it for yourself and
+# do not publish the package or an image that contains it.
+#
+# These files are loaded into RAM by Linux at each boot. Nothing is flashed.
+# File list and hashes from Omarchy's microsoft-surface-pro-12th-edition-firmware
+# and -support packages (omarchy-pkgs a3080a17).
+pkgname=surface-x2-firmware
+pkgver=26.091.14453.0
+pkgrel=1
+pkgdesc='Processor firmware for the Surface Pro 12th Edition (Snapdragon X2)'
+arch=(aarch64)
+url='https://www.microsoft.com/en-us/download/details.aspx?id=108706'
+license=('LicenseRef-proprietary')
+makedepends=(7zip msitools python)
+options=(!strip !debug)
+_msi=SurfacePro12withSnapdragon_Win11_28000_$pkgver.msi
+_adreno=Qualcomm_Adreno_Driver-v2026.10.1
+source=("https://download.microsoft.com/download/85364b00-7e11-4a77-8115-bfcece673d91/$_msi"
+        "https://softwarecenter.qualcomm.com/api/download/software/tools/Windows_Graphics_Driver/Windows/ARM64/2026.10.1/$_adreno.zip"
+        firmware.list
+        extract.py)
+noextract=("$_msi" "$_adreno.zip")
+sha256sums=('a35da2faa0af7c05b701ac9b451b70c335d8795b025427da082739b665d2a51a'
+            'da37fef398373ffd797a3c15235324896fdd93224d4252e330cf302fa6399910'
+            'd80a81e84ae3ac16fc28d1d08b6b305f932833c3f225697adcd2dfbfb040a017'
+            'a15a7df56ff5a146f66fbb5cc529164fb180f13a907a89b0d1dc76f3a14a7779')
+
+build() {
+  # Unpacked only; the Windows installers are never run.
+  rm -rf msi adreno out
+  mkdir msi adreno
+  msiextract -C msi "$_msi" >/dev/null
+  7z x -y -oadreno "$_adreno.zip" "$_adreno.exe" >/dev/null
+  7z x -y -oadreno/files "adreno/$_adreno.exe" '*qcvss8480.mbn' >/dev/null
+  python3 -I extract.py msi adreno/files out
+  rm -rf msi adreno
+  find out -type f -exec xz -C crc32 {} +
+}
+
+package() {
+  mkdir -p "$pkgdir/usr/lib"
+  cp -r --no-preserve=ownership out "$pkgdir/usr/lib/firmware"
+}

@@ -1,0 +1,78 @@
+# Board support for the Surface Pro 13-inch, 12th Edition (Snapdragon X2):
+# hardware detection, boot images, Wi-Fi/Bluetooth addresses, audio profile,
+# cameras, sleep. Independent of any desktop.
+# Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
+pkgname=surface-x2-support
+pkgver=1
+pkgrel=1
+pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
+arch=(any)
+url='https://github.com/ryanidk/x2-elite-arch'
+license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
+depends=(alsa-ucm-conf bash bluez-utils findutils grep iproute2 mkinitcpio python sed systemd systemd-ukify util-linux)
+optdepends=('surface-x2-firmware: audio, compute, video and USB4 firmware'
+            'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
+            'linux-firmware-qcom: graphics firmware'
+            'pipewire-libcamera: cameras')
+makedepends=(alsa-utils git m4 python)
+options=(!strip !debug)
+install=surface-x2-support.install
+_topology=b4c1510fe6686ab8053715a02c34bec875ca5c6c
+_firmware=20261124
+source=("audioreach-topology::git+https://github.com/linux-msm/audioreach-topology.git#commit=$_topology"
+        "board-2-$_firmware.bin::https://gitlab.com/kernel-firmware/linux-firmware/-/raw/$_firmware/ath12k/WCN7850/hw2.0/board-2.bin")
+sha256sums=('SKIP' # pinned by commit
+            '6a98237c743d864773a547e81e23f0c6dc721dcd7331926bee7381e2152e00fd')
+
+build() {
+  # The topology for two WSA8845 speakers and two microphones.
+  m4 -I audioreach-topology "$startdir/upstream/GLYMUR-Microsoft-Surface-Laptop-8.m4" >topology.conf
+  alsatplg -c topology.conf -o tplg.bin
+  echo '4f81077a0d8bb7568bfcd490eeea27cf25ec08357eb0f9c5788413bdd79af28e  tplg.bin' | sha256sum -c
+  # The Wi-Fi chip reports generic IDs, so ath12k needs its board data by name.
+  rm -f board.bin
+  cp -L "board-2-$_firmware.bin" board-2.bin # the script refuses links
+  python3 -I "$startdir/upstream/extract-ath12k-board.py" --expected-bytes 88872 \
+    --expected-sha256 0ef5f6f3cb124f33c6de52371819ccd7c13763ceb86d476a178fd56e4cdc26a3 \
+    board-2.bin \
+    'bus=pci,vendor=17cb,device=1107,subsystem-vendor=17cb,subsystem-device=3378,qmi-chip-id=2,qmi-board-id=255' board.bin
+}
+
+package() {
+  cd "$startdir"
+  local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
+  install -Dt "$pkgdir/usr/bin" bin/*
+  install -Dm755 -t "$lib/surface-x2" lib/start-dsp
+  install -Dm644 -t "$lib/systemd/system" lib/surface-x2-dsp.service "$up/surface-bluetooth-address@.service"
+  install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
+  install -Dm644 initcpio/live.install "$lib/initcpio/install/surface-x2-live"
+  install -Dm644 initcpio/surface-x2.conf "$pkgdir/etc/mkinitcpio.conf.d/60-surface-x2.conf"
+
+  install -Dm755 -t "$lib/surface-snapdragon-addresses" $up/surface-{bluetooth,wifi}-address
+  install -Dm644 -t "$lib/udev/rules.d" $up/60-surface-bluetooth-address.rules \
+    $up/81-surface-wifi-address.rules $up/90-qualcomm-glymur-power.rules \
+    $up/60-surface-pro-12th-edition-ath12k-aspm.rules
+  install -Dm644 $up/60-qualcomm-glymur-sleep.conf "$lib/systemd/sleep.conf.d/60-surface-x2.conf"
+  install -Dm755 $up/qualcomm-glymur-sleep "$lib/systemd/system-sleep/surface-x2"
+  # systemd asks for 10 minutes at shutdown; this SoC's watchdog counts to 32 s.
+  install -Dm644 /dev/stdin "$lib/systemd/system.conf.d/60-surface-x2.conf" <<<$'[Manager]\nRebootWatchdogSec=off'
+
+  install -Dm644 "$srcdir/board.bin" "$lib/firmware/ath12k/WCN7850/hw2.0/board.bin"
+  install -Dm644 "$srcdir/tplg.bin" "$lib/firmware/qcom/glymur/GLYMUR-Microsoft-Surface-Laptop-8-tplg.bin"
+  # Compressed, so an uncompressed or .zst copy from linux-firmware wins.
+  find "$lib/firmware" -type f -exec xz -C crc32 {} +
+
+  local ucm="$share/alsa/ucm2"
+  install -Dm644 -t "$ucm/Qualcomm/surface-x2" ucm/*.conf $up/SpeakerSeq.conf
+  install -d "$ucm/conf.d/glymur"
+  for f in MicrosoftCorporation-SurfacePro13in12thEdSnapdragon-124I00138T000M0000000F0 \
+    GLYMUR-Microsoft-Surface-Laptop-8; do
+    ln -s ../../Qualcomm/surface-x2/surface-pro-12.conf "$ucm/conf.d/glymur/$f.conf"
+  done
+  install -Dm644 $up/50-surface-pro-12th-edition-cameras.conf \
+    "$share/wireplumber/wireplumber.conf.d/50-surface-x2-cameras.conf"
+  install -Dm644 -t "$share/libcamera/ipa/simple" $up/imx681.yaml
+
+  install -Dm644 -t "$share/licenses/$pkgname" $up/LICENSE*
+  install -Dm644 "$srcdir/audioreach-topology/LICENSE.BSD-3-Clause" "$share/licenses/$pkgname/LICENSE.audioreach-topology"
+}

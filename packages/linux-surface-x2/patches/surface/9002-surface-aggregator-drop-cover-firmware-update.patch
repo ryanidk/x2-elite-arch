@@ -1,0 +1,16 @@
+Subject: [PATCH] platform/surface: do not expose the Surface Pro 12 cover's firmware updater
+
+The KIP hub's HID instance 5 flashes the keyboard cover. Nothing here uses it, so
+do not create the device that userspace tools could write to.
+---
+--- a/drivers/platform/surface/surface_aggregator_registry.c
++++ b/drivers/platform/surface/surface_aggregator_registry.c
+@@ -499,7 +499,7 @@
+ 	&ssam_node_hid_kip_keyboard,
+ 	&ssam_node_hid_kip_penstash,
+ 	&ssam_node_hid_kip_touchpad,
+-	&ssam_node_hid_kip_fwupd,
++	/* The cover's firmware-update interface is left out on purpose. */
+ 	&ssam_node_hid_kip_oobpair,
+ 	&ssam_node_hid_sam_sensors,
+ 	&ssam_node_kip_tablet_switch,

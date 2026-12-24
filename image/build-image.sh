@@ -1,0 +1,185 @@
+#!/bin/bash
+# Build the live USB files for the Surface Pro 12th Edition.
+#
+# usage: build-image.sh --panel oled|lcd --packages DIR --work DIR --out DIR
+#                       [--rootfs TARBALL] [--cache DIR]
+#
+# Needs root for file ownership inside the image; use a container or a virtual
+# machine. Works on files and directories only: no block device, loop device,
+# mount or EFI variable is used, and none is passed on to the packages' scripts.
+# Every build gets a new directory under --work; old ones are left to you.
+#
+# The result holds Microsoft's and Qualcomm's firmware when surface-x2-firmware
+# is among the packages. Do not publish it.
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+fail() { echo "build-image: $*" >&2; exit 1; }
+step() { echo "== $*"; }
+
+panel='' packages='' work='' out='' rootfs='' cache=''
+while (($#)); do
+  case $1 in
+    --panel | --packages | --work | --out | --rootfs | --cache)
+      (($# >= 2)) || fail "$1 needs a value"
+      printf -v "${1#--}" '%s' "$2"; shift 2 ;;
+    *) fail "unknown option $1" ;;
+  esac
+done
+[[ $panel == oled || $panel == lcd ]] || fail '--panel must be oled or lcd'
+[[ -d $packages ]] || fail '--packages must be a directory'
+for dir in "$work" "$out"; do
+  case $(realpath -m -- "${dir:-/}") in
+    / | /dev* | /boot* | /efi* | /proc* | /sys* | /etc* | /usr*) fail "unusable directory '$dir'" ;;
+  esac
+done
+((EUID == 0)) || fail 'run this as root inside a container or virtual machine'
+[[ ! -d /sys/firmware/efi/efivars || -z $(ls -A /sys/firmware/efi/efivars) ]] ||
+  fail 'EFI variables are visible here; use a container that hides them'
+for tool in bsdtar curl gpg mkfs.erofs mformat mcopy proot sgdisk sha256sum; do
+  command -v "$tool" >/dev/null || fail "$tool is not installed"
+done
+mkdir -p "$work" "$out"
+[[ -z $(ls -A "$out") ]] || fail "$out is not empty"
+out=$(realpath "$out") packages=$(realpath "$packages")
+cache=${cache:-$work/cache}; mkdir -p "$cache"; cache=$(realpath "$cache")
+work=$(mktemp -d "$(realpath "$work")/build.XXXXXX")
+
+mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' | sort)
+for name in linux-surface-x2 surface-x2-support; do
+  count=$(printf '%s\n' "${local[@]}" | grep -cE "/$name-[0-9][^/]*\.pkg" || :)
+  ((count == 1)) || fail "expected one $name package in $packages, found $count"
+done
+printf '%s\n' "${local[@]}" | grep -q /surface-x2-firmware- ||
+  echo 'build-image: no surface-x2-firmware: sound, battery details and USB4 will not work' >&2
+
+emulate=()
+if [[ $(uname -m) != aarch64 ]]; then
+  command -v qemu-aarch64-static >/dev/null || fail 'qemu-aarch64-static is needed'
+  emulate=(-q qemu-aarch64-static)
+fi
+root=$work/root
+epoch=${SOURCE_DATE_EPOCH:-$(date +%s)}
+version=$(date -u -d "@$epoch" +%Y%m%d)-$panel
+extra=()
+# Run a program of the image. It gets a clean environment and a /dev without disks.
+inside() {
+  env -i PATH=/usr/bin HOME=/root LANG=C.UTF-8 TERM=dumb SOURCE_DATE_EPOCH="$epoch" "${extra[@]}" \
+    "$(command -v proot)" "${emulate[@]}" -r "$root" -b /proc -b "$work/dev:/dev" -b "$work/boot:/boot" \
+    -b "$cache:/var/cache/pacman/pkg" -b "$packages:/packages" -b "$work/resolv.conf:/etc/resolv.conf" -w / "$@"
+}
+
+step 'Arch Linux ARM base system'
+if [[ -z $rootfs ]]; then
+  rootfs=$cache/ArchLinuxARM-aarch64-latest.tar.gz
+  for f in "$rootfs" "$rootfs.sig"; do
+    [[ -s $f ]] || curl -fsSL -o "$f" "https://os.archlinuxarm.org/os/${f##*/}"
+  done
+fi
+export GNUPGHOME=$work/gnupg
+mkdir -m700 "$GNUPGHOME"
+gpg --batch -q --import "$here/archlinuxarm.asc"
+gpg --batch --status-fd 1 --verify "$rootfs.sig" "$rootfs" 2>/dev/null |
+  grep -q '^\[GNUPG:\] VALIDSIG 68B3537F39A313B3E574D06777193F152BDBE6A6 ' || fail 'the base system has no valid signature'
+mkdir -p "$root" "$work/dev/shm" "$work/boot"
+bsdtar -xpf "$rootfs" -C "$root"
+for dev in 'null 3' 'zero 5' 'full 7' 'random 8' 'urandom 9'; do
+  mknod -m666 "$work/dev/${dev% *}" c 1 "${dev#* }"
+done
+ln -s /proc/self/fd "$work/dev/fd"
+cp -L /etc/resolv.conf "$work/resolv.conf"
+
+step 'packages'
+list() { grep -vE '^\s*(#|$)' "$here/$1"; }
+sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\nDisableSandbox/' "$root/etc/pacman.conf"
+inside pacman-key --init >/dev/null 2>&1
+inside pacman-key --populate archlinuxarm >/dev/null 2>&1
+mapfile -t remove < <(list remove.list)
+for name in "${remove[@]}"; do
+  if inside pacman -Qq "$name" >/dev/null 2>&1; then
+    inside pacman -Rns --noconfirm "$name"
+  fi
+done
+# The initramfs is built once, at the end.
+mkdir -p "$root/etc/pacman.d/hooks"
+ln -sf /dev/null "$root/etc/pacman.d/hooks/90-mkinitcpio-install.hook"
+mapfile -t add < <(list packages.list)
+inside pacman -Syu --noconfirm --needed "${add[@]}"
+# Built here a moment ago, so unsigned.
+inside pacman -U --noconfirm "${local[@]/#"$packages"//packages}"
+inside pacman -Q | sort >"$work/packages.txt"
+kernel=$(basename "$(dirname "$(grep -lx linux-surface-x2 "$root"/usr/lib/modules/*/pkgbase)")")
+[[ $(ls "$root/usr/lib/modules") == "$kernel" ]] || fail 'the image has more than one kernel'
+
+step 'live settings'
+cp -rT --no-preserve=ownership "$here/overlay" "$root"
+chmod 440 "$root/etc/sudoers.d/live"
+# The base system comes with a known user and known passwords.
+inside userdel -r alarm 2>/dev/null || :
+inside passwd -l root >/dev/null
+inside useradd -m -G wheel,video,audio,input,render -s /bin/bash live
+inside passwd -d live >/dev/null
+echo surface-x2 >"$root/etc/hostname"
+echo 'LANG=C.UTF-8' >"$root/etc/locale.conf"
+: >"$root/etc/fstab"
+: >"$root/etc/machine-id"
+unit() { inside systemctl --root=/ "$@"; }
+unit disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
+unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service
+# Nothing may repair, grow, encrypt or register anything on this computer.
+unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-bless-boot.service \
+  systemd-firstboot.service systemd-growfs-root.service systemd-repart.service systemd-homed.service \
+  systemd-tpm2-setup.service systemd-tpm2-setup-early.service systemd-pcrphase.service \
+  systemd-pcrphase-sysinit.service systemd-pcrmachine.service hibernate.target hybrid-sleep.target \
+  suspend-then-hibernate.target
+# Build leftovers, the signing key made above, and Qualcomm firmware for other
+# devices (over 500 MB).
+rm -rf "${root:?}/etc/pacman.d/gnupg" "${root:?}/etc/pacman.d/hooks" "${root:?}/packages"
+find "${root:?}/var/log" "${root:?}/var/lib/pacman/sync" -type f -delete
+find "${root:?}"/usr/share/{doc,gtk-doc,info,man} "${root:?}/usr/include" -mindepth 1 -delete 2>/dev/null || :
+qcom=${root:?}/usr/lib/firmware/qcom
+find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path "$qcom/glymur" \
+  ! -path "$qcom/glymur/microsoft*" ! -path "$qcom/glymur/surface-pro-12th-edition*" \
+  ! -path "$qcom/glymur/GLYMUR-Microsoft-Surface*" -delete 2>/dev/null || :
+if find "$root/etc" -lname '/dev/disk/*' | grep -q . || [[ -s $root/etc/fstab ]]; then
+  fail 'the image refers to a disk'
+fi
+
+step 'root image'
+stick=$out/usb-files
+files=$stick/surface-x2/$version
+mkdir -p "$files" "$stick/EFI/BOOT" "$out/test"
+mkfs.erofs -zzstd,9 -C65536 -Efragments,dedupe -T"$epoch" -U00000000-0000-0000-0000-000000000000 --quiet \
+  "$files/root.erofs" "$root"
+sum=$(sha256sum "$files/root.erofs"); sum=${sum%% *}
+
+step 'boot files'
+cmdline=$(grep -v '^#' "$here/cmdline.live" | tr '\n' ' '); cmdline=${cmdline% }
+extra=("SURFACE_X2_LIVE=$version $(stat -c %s "$files/root.erofs") $sum")
+cp "$here/mkinitcpio-live.conf" "$here/grub-early.cfg" "$work/boot/"
+inside surface-x2-mkuki --panel "$panel" --live --config /boot/mkinitcpio-live.conf --cmdline "$cmdline" --output /boot/linux.efi
+# The same boot image without a device tree, for the virtual machine test.
+inside surface-x2-mkuki --panel none --config /boot/mkinitcpio-live.conf --cmdline "$cmdline" --output /boot/linux-vm.efi
+inside grub-mkstandalone -O arm64-efi -o /boot/bootaa64.efi --locales= --fonts= --themes= \
+  --modules='part_gpt part_msdos fat regexp smbios linux chain configfile normal echo test read reboot halt sleep' \
+  boot/grub/grub.cfg=/boot/grub-early.cfg
+cp "$work/boot/linux.efi" "$files/linux.efi"
+cp "$work/boot/linux-vm.efi" "$out/test/"
+cp "$work/boot/bootaa64.efi" "$stick/EFI/BOOT/BOOTAA64.EFI"
+echo "$cmdline" >"$files/cmdline"
+cp "$work/packages.txt" "$files/packages.txt"
+(cd "$files" && sha256sum -- cmdline linux.efi packages.txt root.erofs >SHA256SUMS)
+python3 -I "$here/../tools/usb-files.py" menu "$stick"
+
+step 'disk image'
+# The same files as a disk image, for people who write images. Plain file I/O.
+size=$(($(du -sm "$stick" | cut -f1) + 64))
+image=$out/surface-x2-$version.img
+truncate -s $((size + 2))M "$image"
+sgdisk -n1:2048:+${size}M -t1:0700 -c1:SURFACEX2 "$image" >/dev/null
+export MTOOLS_SKIP_CHECK=1
+mformat -i "$image@@1M" -F -v SURFACEX2 -T $((size * 2048)) -h 255 -s 63 ::
+mcopy -s -Q -i "$image@@1M" "$stick"/* ::
+(cd "$out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum >"$work/SHA256SUMS")
+cp "$work/SHA256SUMS" "$out/"
+echo "== done: $version, kernel $kernel"
+du -sh "$stick" "$image"

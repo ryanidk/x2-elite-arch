@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Opt-in internal speakers. The kernel caps them at -18 dB (patch 9003), but
+ * nobody has verified the whole protection chain on this tablet.
+ */
+&swr0 {
+	status = "okay";
+};
+
+&surface_wsa_link {
+	status = "okay";
+};
+
+/ {
+	sound {
+		audio-routing = "SpkrLeft IN", "WSA WSA_SPK1 OUT",
+				"SpkrRight IN", "WSA WSA_SPK2 OUT",
+				"VA DMIC0", "vdd-micb",
+				"VA DMIC1", "vdd-micb";
+	};
+};

@@ -1,0 +1,108 @@
+#!/usr/bin/ash
+# Start the live system: find the USB stick, copy the system image into memory,
+# check it, unmount the stick, and run from memory alone. The USB-C ports can
+# reset while their controller starts; after this nothing depends on them.
+
+run_hook() {
+    mount_handler=surface_x2_mount
+}
+
+x2_say() {
+    echo ":: $*"
+    echo "surface-x2-live: $*" >/dev/kmsg 2>/dev/null
+}
+
+# There is nothing to go back to: offer a shell for as long as it is wanted.
+x2_stop() {
+    err "$1"
+    echo 'Nothing was changed on this computer. Hold the power button to turn off.'
+    while :; do launch_interactive_shell; done
+}
+
+# Partitions on USB (or virtual machine) disks. Internal disks are never opened.
+x2_partitions() {
+    local sys path
+    for sys in "${X2_SYS:-/sys}"/class/block/*; do
+        [ -e "$sys/partition" ] || continue
+        path=$(readlink -f "$sys")
+        case "$path" in
+            */nvme/*|*/ufshcd*|*/mmc_host/*) continue ;;
+            */usb[0-9]*/*|*/virtio[0-9]*/*) echo "/dev/${sys##*/}" ;;
+        esac
+    done
+}
+
+# Copy the image from one partition. 0: copied and checked, 1: not here,
+# 2: here, but it could not be read or is damaged.
+x2_copy() {
+    local dev=$1 source size sum
+    source="$x2_stick/surface-x2/$x2_version/root.erofs"
+    mount -t vfat -o ro,nodev,nosuid,noexec "$dev" "$x2_stick" 2>/dev/null || return 1
+    if [ ! -f "$source" ]; then
+        umount "$x2_stick"
+        return 1
+    fi
+    x2_say "copying the system from $dev into memory; this can take a minute"
+    rm -f "$x2_image"
+    cp "$source" "$x2_image"
+    umount "$x2_stick" 2>/dev/null || umount -l "$x2_stick"
+    size=$(stat -c %s "$x2_image" 2>/dev/null)
+    if [ "$size" != "$x2_size" ]; then
+        x2_say "the copy from $dev is incomplete (${size:-0} of $x2_size bytes)"
+        return 2
+    fi
+    sum=$(sha256sum "$x2_image")
+    if [ "${sum%% *}" != "$x2_sum" ]; then
+        x2_say "the system image on $dev is damaged"
+        return 2
+    fi
+}
+
+surface_x2_mount() {
+    local newroot=$1 dev line total bad=0 tries=0
+    read -r x2_version x2_size x2_sum </etc/surface-x2-live ||
+        x2_stop 'this boot image does not name its system image'
+    x2_run=/run/surface-x2 x2_stick=/run/surface-x2-stick x2_image=/run/surface-x2/image/root.erofs
+
+    while read -r line total _; do
+        [ "$line" = MemTotal: ] && break
+    done </proc/meminfo
+    # The image, plus 2 GiB to work in.
+    if [ $((total / 1024)) -lt $((x2_size / 1048576 + 2048)) ]; then
+        x2_stop "not enough memory: $((total / 1024)) MiB"
+    fi
+    mkdir -p "$x2_stick" "$x2_run/image" "$x2_run/lower" "$x2_run/write"
+    mount -t tmpfs -o "size=$((x2_size + 1048576)),mode=0700,nodev,nosuid,noexec" x2-image "$x2_run/image"
+
+    x2_say "looking for the USB stick with version $x2_version"
+    while :; do
+        tries=$((tries + 1))
+        for dev in $(x2_partitions); do
+            x2_copy "$dev"
+            case $? in
+                0) break 2 ;;
+                2) bad=$((bad + 1)) ;;
+            esac
+        done
+        # A port that resets mid-copy looks like a damaged file, so try again.
+        if [ "$bad" -ge 3 ] || [ "$tries" -ge "${X2_TRIES:-90}" ]; then
+            rm -f "$x2_image"
+            err 'no usable system image on a USB stick. Nothing was changed on this computer.'
+            echo 'Try the other USB-C port, or a direct connection without a hub.'
+            echo 'This shell runs from memory. Type "exit" to look again, or hold the power button to turn off.'
+            launch_interactive_shell
+            bad=0 tries=0
+        fi
+        sleep 1
+    done
+    rmdir "$x2_stick"
+    mount -o remount,ro "$x2_run/image"
+
+    mount -t erofs -o ro,loop "$x2_image" "$x2_run/lower" &&
+        mount -t tmpfs -o size=50%,mode=0755 x2-write "$x2_run/write" &&
+        mkdir "$x2_run/write/upper" "$x2_run/write/work" &&
+        mount -t overlay -o "lowerdir=$x2_run/lower,upperdir=$x2_run/write/upper,workdir=$x2_run/write/work" \
+            x2-root "$newroot" || x2_stop 'could not start the system from memory'
+    echo "$x2_version" >"$x2_run/live"
+    x2_say 'the system is in memory; the USB stick is no longer used'
+}

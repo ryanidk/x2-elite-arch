@@ -1,0 +1,16 @@
+# Build results. They can hold Microsoft's and Qualcomm's firmware, which must
+# not be published.
+/build/
+*.pkg.tar.*
+*.img
+*.efi
+*.erofs
+*.msi
+*.mbn
+*.elf
+*.jsn
+*.zip
+*.exe
+__pycache__/
+src/
+pkg/

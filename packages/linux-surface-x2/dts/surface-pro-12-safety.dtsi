@@ -1,0 +1,91 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Safety settings for every Surface Pro 12th Edition tree this project builds.
+ * Included after the board's own tree. No register, voltage, clock or GPIO is
+ * set here: it only switches nodes off and slows the CPU down earlier.
+ */
+
+/* Pluton/SPSS: no transport to its secure storage or TPM. */
+&spss_glink {
+	status = "disabled";
+};
+
+/*
+ * Speakers off. surface-pro-12-speakers.dtsi turns them on for the opt-in
+ * tree. The sound card waits for every codec it names, so the speaker link
+ * goes too.
+ */
+&swr0 {
+	status = "disabled";
+};
+
+&surface_wsa_link {
+	status = "disabled";
+};
+
+/*
+ * The SoC tree gives the CPUs only a 115 C critical trip. Slow a cluster down
+ * from 95 C, the temperature and hysteresis the same tree uses for the GPU.
+ */
+#define CLUSTER0 <&cpu0 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu1 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu2 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu3 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu4 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu5 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>
+#define CLUSTER1 <&cpu6 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu7 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu8 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu9 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu10 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>, \
+	<&cpu11 THERMAL_NO_LIMIT THERMAL_NO_LIMIT>
+#define PASSIVE(trip_label, cluster) \
+	polling-delay-passive = <100>; \
+	trips { \
+		trip_label: cpu-passive { \
+			temperature = <95000>; \
+			hysteresis = <1000>; \
+			type = "passive"; \
+		}; \
+	}; \
+	cooling-maps { \
+		map0 { \
+			trip = <&trip_label>; \
+			cooling-device = cluster; \
+		}; \
+	};
+
+/ {
+	sound {
+		/* Microphones only: routes to missing speakers would fail the card. */
+		audio-routing = "VA DMIC0", "vdd-micb",
+				"VA DMIC1", "vdd-micb";
+	};
+
+	thermal-zones {
+		cpu-0-0-0-thermal { PASSIVE(cpu_0_0_0_passive, CLUSTER0) };
+		cpu-0-0-1-thermal { PASSIVE(cpu_0_0_1_passive, CLUSTER0) };
+		cpu-0-1-0-thermal { PASSIVE(cpu_0_1_0_passive, CLUSTER0) };
+		cpu-0-1-1-thermal { PASSIVE(cpu_0_1_1_passive, CLUSTER0) };
+		cpu-0-2-0-thermal { PASSIVE(cpu_0_2_0_passive, CLUSTER0) };
+		cpu-0-2-1-thermal { PASSIVE(cpu_0_2_1_passive, CLUSTER0) };
+		cpu-0-3-0-thermal { PASSIVE(cpu_0_3_0_passive, CLUSTER0) };
+		cpu-0-3-1-thermal { PASSIVE(cpu_0_3_1_passive, CLUSTER0) };
+		cpu-0-4-0-thermal { PASSIVE(cpu_0_4_0_passive, CLUSTER0) };
+		cpu-0-4-1-thermal { PASSIVE(cpu_0_4_1_passive, CLUSTER0) };
+		cpu-0-5-0-thermal { PASSIVE(cpu_0_5_0_passive, CLUSTER0) };
+		cpu-0-5-1-thermal { PASSIVE(cpu_0_5_1_passive, CLUSTER0) };
+		cpu-1-0-0-thermal { PASSIVE(cpu_1_0_0_passive, CLUSTER1) };
+		cpu-1-0-1-thermal { PASSIVE(cpu_1_0_1_passive, CLUSTER1) };
+		cpu-1-1-0-thermal { PASSIVE(cpu_1_1_0_passive, CLUSTER1) };
+		cpu-1-1-1-thermal { PASSIVE(cpu_1_1_1_passive, CLUSTER1) };
+		cpu-1-2-0-thermal { PASSIVE(cpu_1_2_0_passive, CLUSTER1) };
+		cpu-1-2-1-thermal { PASSIVE(cpu_1_2_1_passive, CLUSTER1) };
+		cpu-1-3-0-thermal { PASSIVE(cpu_1_3_0_passive, CLUSTER1) };
+		cpu-1-3-1-thermal { PASSIVE(cpu_1_3_1_passive, CLUSTER1) };
+		cpu-1-4-0-thermal { PASSIVE(cpu_1_4_0_passive, CLUSTER1) };
+		cpu-1-4-1-thermal { PASSIVE(cpu_1_4_1_passive, CLUSTER1) };
+		cpu-1-5-0-thermal { PASSIVE(cpu_1_5_0_passive, CLUSTER1) };
+		cpu-1-5-1-thermal { PASSIVE(cpu_1_5_1_passive, CLUSTER1) };
+	};
+};

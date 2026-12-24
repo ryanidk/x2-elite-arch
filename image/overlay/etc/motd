@@ -1,0 +1,11 @@
+
+  Arch Linux ARM on the Surface Pro 12th Edition (unofficial, experimental)
+
+  This system runs from memory. You can unplug the USB stick.
+  The internal SSD is hidden; nothing you do here is kept after a restart.
+
+    sudo surface-x2-check     check the hardware (do this first)
+    sway                      start a desktop; Super+Enter opens a terminal
+    nmtui                     connect to Wi-Fi
+    poweroff                  turn off
+

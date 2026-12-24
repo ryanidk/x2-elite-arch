@@ -1,0 +1,74 @@
+# Settings that must hold in the final config. make-config.py --check fails
+# the build if Kconfig overrules any of them. Reasons are in docs/SAFETY.md.
+
+# Pluton/SPSS secure storage and TPM: nothing in this kernel can talk to them.
+CONFIG_QCOM_SPSS_NVM=n
+CONFIG_TCG_QCOM_SPSS=n
+CONFIG_TCG_QCOM_FTPM=n
+CONFIG_RPMSG_QCOM_GLINK_SPSS=n
+
+# UEFI variables: readable (Wi-Fi and Bluetooth addresses), never writable; patch
+# 9001 refuses writes. No crash dumps into NVRAM and no firmware capsules.
+CONFIG_QCOM_QSEECOM_UEFISECAPP=y
+CONFIG_EFIVAR_FS=m
+CONFIG_EFI_VARS_PSTORE=n
+CONFIG_EFI_CAPSULE_LOADER=n
+CONFIG_EFI_TEST=n
+
+# The clock Windows reads is never written back on a timer.
+CONFIG_RTC_SYSTOHC=n
+
+# Firmware flash, raw PMIC and raw register access.
+CONFIG_MTD=n
+CONFIG_SPI_SPIDEV=n
+CONFIG_DEVMEM=n
+CONFIG_SURFACE_AGGREGATOR_CDEV=n
+
+# A critical temperature forces power-off if a clean shutdown hangs.
+CONFIG_THERMAL=y
+CONFIG_THERMAL_OF=y
+CONFIG_THERMAL_EMERGENCY_POWEROFF_DELAY_MS=10000
+CONFIG_CPU_THERMAL=y
+CONFIG_CPU_FREQ_THERMAL=y
+CONFIG_QCOM_TSENS=m
+
+# Pieces the first boot cannot do without: a console on the firmware's
+# framebuffer, the pin controller and the USB and root filesystem path.
+CONFIG_ARCH_QCOM=y
+CONFIG_DRM_SIMPLEDRM=y
+CONFIG_SYSFB_SIMPLEFB=y
+CONFIG_FRAMEBUFFER_CONSOLE=y
+CONFIG_EFI_ZBOOT=n
+CONFIG_EROFS_FS=y
+CONFIG_EROFS_FS_ZIP=y
+CONFIG_EROFS_FS_ZIP_ZSTD=y
+CONFIG_OVERLAY_FS=y
+CONFIG_BLK_DEV_LOOP=y
+CONFIG_VFAT_FS=y
+
+# The board tree's USB-C ports have a role switch. A host-only dwc3 registers
+# none, and the USB-C drivers would wait for it forever.
+CONFIG_USB_GADGET=m
+CONFIG_USB_DWC3_DUAL_ROLE=y
+CONFIG_USB_ROLE_SWITCH=y
+
+# Virtual machine boot test.
+CONFIG_VIRTIO_PCI=y
+CONFIG_VIRTIO_BLK=m
+CONFIG_PCI_HOST_GENERIC=y
+CONFIG_SERIAL_AMBA_PL011=y
+CONFIG_SERIAL_AMBA_PL011_CONSOLE=y
+
+# A signing key made for each build would make every build differ. Omarchy's
+# module key is not trusted either.
+CONFIG_MODULE_SIG_ALL=n
+CONFIG_MODULE_SIG_FORCE=n
+CONFIG_MODULE_SIG_KEY=""
+CONFIG_SYSTEM_TRUSTED_KEYS=""
+
+# Debug info multiplies build time and disk use and is not needed to run.
+CONFIG_DEBUG_INFO_NONE=y
+CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=n
+CONFIG_DEBUG_INFO_DWARF4=n
+CONFIG_DEBUG_INFO_DWARF5=n
+CONFIG_LOCALVERSION_AUTO=n

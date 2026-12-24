@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Check a running Surface Pro 12th Edition system. Reads only.
+
+usage: surface-x2-check [--report FILE]
+
+Prints one line per check: ok, info, warn or FAIL. Exits 1 if anything FAILed.
+--report also writes the results and the kernel log to a new FILE, with network
+addresses, serial numbers and unique IDs removed. Nothing is sent anywhere.
+"""
+import glob
+import os
+import re
+import runpy
+import subprocess
+import sys
+
+ROOT = os.environ.get("SURFACE_X2_ROOT", "/")
+results = []
+
+
+def at(path):
+    return os.path.join(ROOT, path.lstrip("/"))
+
+
+def read(path, default=""):
+    try:
+        with open(at(path), "rb") as f:
+            return f.read().decode("utf-8", "replace").strip("\0\n ")
+    except OSError:
+        return default
+
+
+def files(pattern):
+    return sorted(glob.glob(at(pattern)))
+
+
+def say(level, name, text):
+    results.append(f"{level:<5} {name}: {text}")
+
+
+def check_identity():
+    here = os.path.dirname(os.path.realpath(__file__))
+    detect = runpy.run_path(os.path.join(here, "surface-x2-detect"))
+    compatible = read("/proc/device-tree/compatible").split("\0")
+    if "microsoft,surface-pro-12th-edition" not in compatible:
+        say("FAIL", "device tree", f"booted with {compatible[0] or 'none'}")
+        return
+    booted = "lcd" if "microsoft,surface-pro-12th-edition-lcd" in compatible else "oled"
+    try:
+        fitted = detect["detect"](at("/sys"))
+    except detect["Refuse"] as e:
+        say("FAIL", "tablet", str(e))
+        return
+    if fitted == booted:
+        say("ok", "tablet", f"supported model, {fitted} panel, matching device tree")
+    else:
+        say("FAIL", "tablet", f"{fitted} panel, but booted the {booted} device tree")
+
+
+def check_kernel():
+    release = read("/proc/sys/kernel/osrelease")
+    say("ok" if release.endswith("-surface-x2") else "FAIL", "kernel", release or "unknown")
+
+
+def check_efi():
+    line = next((m.split() for m in read("/proc/self/mounts").splitlines()
+                 if m.split()[2:3] == ["efivarfs"]), None)
+    if not line:
+        say("warn", "UEFI variables", "not readable, so Wi-Fi and Bluetooth use generic addresses")
+    elif "ro" in line[3].split(","):
+        say("ok", "UEFI variables", "read-only")
+    else:
+        say("FAIL", "UEFI variables", "mounted writable")
+    state = files("/sys/firmware/efi/efivars/SecureBoot-*")
+    data = open(state[0], "rb").read() if state else b""
+    if len(data) == 5:
+        say("info", "Secure Boot", "on" if data[4] else "off")
+
+
+def check_storage():
+    live = os.path.exists(at("/run/surface-x2/live"))
+    disks = [os.path.basename(d) for d in files("/sys/class/block/*") if "/nvme" in os.path.realpath(d)
+             or os.path.basename(d).startswith("nvme")]
+    if not live:
+        say("info", "live system", "no, this is an installed system")
+        return
+    if disks:
+        say("FAIL", "internal SSD", "visible to the live system: " + " ".join(disks))
+    else:
+        say("ok", "internal SSD", "not visible")
+    mounted = [m.split()[0] for m in read("/proc/self/mounts").splitlines()
+               if m.startswith("/dev/") and not m.startswith("/dev/loop")]
+    say("warn" if mounted else "ok", "mounted disks", " ".join(mounted) or "none")
+    swap = read("/proc/swaps").splitlines()[1:]
+    swap = [s.split()[0] for s in swap if not s.startswith("/dev/zram")]
+    say("FAIL" if swap else "ok", "disk swap", " ".join(swap) or "none")
+
+
+def check_heat():
+    temps = {}
+    for zone in files("/sys/class/thermal/thermal_zone*"):
+        value = read(os.path.relpath(f"{zone}/temp", ROOT))
+        if re.fullmatch(r"-?\d+", value):
+            temps[read(os.path.relpath(f"{zone}/type", ROOT))] = int(value) / 1000
+    if temps:
+        name = max(temps, key=temps.get)
+        level = "ok" if temps[name] < 90 else "warn"
+        say(level, "temperature", f"{len(temps)} sensors, hottest {name} at {temps[name]:.0f} °C")
+    else:
+        say("FAIL", "temperature", "no sensors: turn the tablet off, nothing limits its heat")
+    coolers = [read(os.path.relpath(c, ROOT)) for c in files("/sys/class/thermal/cooling_device*/type")]
+    count = sum("cpufreq" in c for c in coolers)
+    say("ok" if count else "FAIL", "CPU throttling", f"{count} cooling devices")
+
+
+def check_sound():
+    node = read("/proc/device-tree/sound/wsa-dai-link/status", "okay")
+    controls = files("/proc/asound/card*")
+    if node == "disabled":
+        say("ok", "speakers", "off")
+    else:
+        say("warn", "speakers", "on, limited to -18 dB; the protection chain is not verified")
+    say("ok" if controls else "warn", "sound card", "present" if controls else "none")
+
+
+def check_devices():
+    for rproc in files("/sys/class/remoteproc/remoteproc*"):
+        rel = os.path.relpath(rproc, ROOT)
+        name, state = read(f"{rel}/name"), read(f"{rel}/state")
+        say("ok" if state in ("running", "attached") else "warn", f"processor {name}", state)
+    wanted = {
+        "display": "/sys/class/drm/card*-eDP-*/enabled",
+        "GPU": "/dev/dri/renderD*",
+        "Wi-Fi": "/sys/class/net/*/wireless",
+        "Bluetooth": "/sys/class/bluetooth/hci*",
+        "battery": "/sys/class/power_supply/*bat*",
+        "USB-C ports": "/sys/class/typec/port[0-9]",
+        "cameras": "/dev/media*",
+        "USB4 routers": "/sys/bus/thunderbolt/devices/[0-9]-0",
+    }
+    for name, pattern in wanted.items():
+        found = len(files(pattern))
+        say("ok" if found else "warn", name, f"{found} found" if found else "not found")
+    inputs = " ".join(read(os.path.relpath(p, ROOT)) for p in files("/sys/class/input/input*/name"))
+    for name, word in {"keyboard cover": "Surface", "touchscreen": "04F3:4504"}.items():
+        say("ok" if word.lower() in inputs.lower() else "warn", name,
+            "found" if word.lower() in inputs.lower() else "not found")
+
+
+def redact(text):
+    text = re.sub(r"(?i)\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b", "<address>", text)
+    text = re.sub(r"(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b", "<id>", text)
+    text = re.sub(r"(?i)(serial\s*(?:number|no\.?)?\s*[:=]\s*)\S+", r"\1<serial>", text)
+    text = re.sub(r"(?i)(ssid\s*[:=]?\s*)(\"[^\"]*\"|'[^']*'|\S+)", r"\1<name>", text)
+    return text
+
+
+def main(argv):
+    if argv and (len(argv) != 2 or argv[0] != "--report"):
+        sys.exit(__doc__)
+    for check in (check_identity, check_kernel, check_efi, check_storage, check_heat,
+                  check_sound, check_devices):
+        check()
+    print("\n".join(results))
+    if argv:
+        try:
+            log = subprocess.run(["dmesg"], capture_output=True, text=True, errors="replace")
+            log = log.stdout or f"(no kernel log: {log.stderr.strip()})\n"
+        except OSError as e:
+            log = f"(no kernel log: {e})\n"
+        # "x": never overwrite a file or follow a link to one.
+        with open(argv[1], "x", encoding="utf-8") as f:
+            f.write(redact("\n".join(results) + "\n\n" + log))
+        print(f"\nReport written to {argv[1]}. Read it before you share it.")
+    return any(r.startswith("FAIL") for r in results)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,2 @@
+# Live system in memory: the live user has no password.
+live ALL=(ALL:ALL) NOPASSWD: ALL

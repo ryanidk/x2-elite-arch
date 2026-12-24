@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Name the device tree that fits this tablet, or refuse.
+
+usage: surface-x2-detect [--sysfs DIR]
+
+Reads the SMBIOS vendor and SKU and the internal panel's EDID. Prints "oled" or
+"lcd". Anything missing, damaged, unknown or contradictory prints the reason on
+stderr and exits 1: there is no default panel. Reads only; changes nothing.
+"""
+import os
+import re
+import sys
+
+# SKU 2076 is the consumer model, 2085 the business one. Neither says which
+# panel or processor is fitted, so the panel must come from its EDID.
+SKUS = {
+    "Surface_Pro_13in_12th_Ed_Snapdragon_2076",
+    "Surface_Pro_for_Business_13in_12th_Ed_Snapdragon_2085",
+}
+PANELS = {"SDC423A": "oled", "SDC4241": "oled", "LGD07CF": "lcd"}
+
+
+class Refuse(Exception):
+    pass
+
+
+def read(path, binary=False):
+    try:
+        with open(path, "rb") as f:
+            data = f.read(65536)
+    except OSError as e:
+        raise Refuse(f"cannot read {path}: {e.strerror}")
+    return data if binary else data.decode("ascii", "replace").strip()
+
+
+def panel_id(edid):
+    """The manufacturer and product code of a valid EDID base block."""
+    if len(edid) < 128:
+        raise Refuse(f"panel EDID is truncated ({len(edid)} bytes)" if edid else "panel EDID is empty")
+    if edid[:8] != b"\x00\xff\xff\xff\xff\xff\xff\x00":
+        raise Refuse("panel EDID has no valid header")
+    if sum(edid[:128]) % 256:
+        raise Refuse("panel EDID has a bad checksum")
+    if len(edid) < 128 * (1 + edid[126]):
+        raise Refuse("panel EDID is missing its extension blocks")
+    vendor = edid[8] << 8 | edid[9]
+    letters = [(vendor >> shift) & 31 for shift in (10, 5, 0)]
+    if vendor >> 15 or not all(1 <= n <= 26 for n in letters):
+        raise Refuse("panel EDID has an invalid manufacturer")
+    return "".join(chr(64 + n) for n in letters) + f"{edid[11] << 8 | edid[10]:04X}"
+
+
+def model(sysfs):
+    dmi = os.path.join(sysfs, "class/dmi/id")
+    vendor, sku = read(f"{dmi}/sys_vendor"), read(f"{dmi}/product_sku")
+    if vendor != "Microsoft Corporation" or sku not in SKUS:
+        raise Refuse(f"not a supported tablet: {vendor or 'no vendor'} / {sku or 'no SKU'}")
+    return sku
+
+
+def panel(sysfs):
+    drm = os.path.join(sysfs, "class/drm")
+    try:
+        found = sorted(n for n in os.listdir(drm) if re.fullmatch(r"card\d+-eDP-\d+", n))
+    except OSError:
+        found = []
+    # External displays are never eDP, so they cannot be mistaken for the panel.
+    if len(found) != 1:
+        raise Refuse(f"expected one internal panel, found {len(found)}")
+    return panel_id(read(f"{drm}/{found[0]}/edid", binary=True))
+
+
+def detect(sysfs="/sys"):
+    model(sysfs)
+    ident = panel(sysfs)
+    if ident not in PANELS:
+        raise Refuse(f"unknown panel {ident}")
+    return PANELS[ident]
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    if args and (len(args) != 2 or args[0] != "--sysfs"):
+        sys.exit(__doc__)
+    try:
+        print(detect(args[1] if args else "/sys"))
+    except Refuse as e:
+        print(f"surface-x2-detect: {e}", file=sys.stderr)
+        sys.exit(1)

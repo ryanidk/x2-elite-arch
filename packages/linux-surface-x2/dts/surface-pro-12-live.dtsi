@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * For external media: the internal SSD's PCIe port and its PHY stay off, so
+ * Linux cannot see the drive, whatever drivers or tools are loaded.
+ */
+&pcie5 {
+	status = "disabled";
+};
+
+&pcie5_phy {
+	status = "disabled";
+};
+
+/*
+ * The board tree leaves both USB-C controllers in device mode until the SOCCP
+ * reports a connection, so a boot stick may never appear. Fix them to host
+ * mode, as the Snapdragon X1 laptop trees do.
+ */
+&usb_0 {
+	/delete-property/ usb-role-switch;
+	dr_mode = "host";
+};
+
+&usb_1 {
+	/delete-property/ usb-role-switch;
+	dr_mode = "host";
+};

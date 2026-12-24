@@ -1,0 +1,78 @@
+# Arch Linux ARM kernel for the Surface Pro 13-inch, 12th Edition (Snapdragon X2).
+# Builds natively on aarch64, or cross-compiles with CROSS_COMPILE set.
+# Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
+pkgname=linux-surface-x2
+pkgver=7.3.8
+pkgrel=1
+pkgdesc='Linux for the Surface Pro 12th Edition (Snapdragon X2)'
+url='https://github.com/ryanidk/x2-elite-arch'
+arch=(aarch64)
+license=(GPL-2.0-only)
+makedepends=(bc bison cpio flex gettext libelf openssl perl python tar xz zstd)
+options=(!debug !strip)
+source=("https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$pkgver.tar.xz"
+        "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$pkgver.tar.sign")
+sha256sums=('92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec'
+            'SKIP')
+validpgpkeys=(647F28654894E3BD457199BE38DBBDC86092693E) # Greg Kroah-Hartman
+
+export ARCH=arm64
+export KBUILD_BUILD_HOST=surface-arch KBUILD_BUILD_USER=$pkgname
+export KBUILD_BUILD_TIMESTAMP="@${SOURCE_DATE_EPOCH:-1796515200}"
+[[ $(uname -m) == aarch64 ]] || export CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-}
+
+# With CCACHE=1 the compiler runs through ccache.
+_make() {
+  if [[ -n ${CCACHE:-} ]]; then
+    make CC="ccache ${CROSS_COMPILE:-}gcc" "$@"
+  else
+    make "$@"
+  fi
+}
+
+prepare() {
+  (cd "$startdir" && sha256sum -c --quiet SHA256SUMS)
+  cd "linux-$pkgver"
+  echo "-$pkgrel" >localversion.10-pkgrel
+  echo "${pkgname#linux}" >localversion.20-pkgname
+
+  local set patch
+  for set in omarchy omarchy-dts surface; do
+    while read -r patch; do
+      # --fuzz=0 plus no backup files: a patch that moved must not slip in.
+      patch -Np1 --fuzz=0 --no-backup-if-mismatch -s <"$startdir/patches/$set/$patch" ||
+        { echo "$set/$patch does not apply" >&2; return 1; }
+    done <"$startdir/patches/$set/series"
+  done
+  cp "$startdir"/dts/*.dts "$startdir"/dts/*.dtsi arch/arm64/boot/dts/qcom/
+
+  python3 -I "$startdir/make-config.py" . "$startdir/config.omarchy" .config
+  _make -s olddefconfig
+  python3 -I "$startdir/make-config.py" --check .config
+  _make -s kernelrelease >version
+}
+
+build() {
+  cd "linux-$pkgver"
+  local trees=("$startdir"/dts/*.dts)
+  trees=("${trees[@]##*/}")
+  trees=("${trees[@]/#/qcom/}")
+  _make -s -j"${JOBS:-$(nproc)}" Image modules "${trees[@]/%.dts/.dtb}"
+}
+
+package() {
+  depends=(coreutils initramfs kmod)
+  optdepends=('surface-pro-12-support: board support, boot images and safety checks')
+  cd "linux-$pkgver"
+  local dir="$pkgdir/usr/lib/modules/$(<version)" tree
+  install -Dm644 arch/arm64/boot/Image "$dir/vmlinuz"
+  echo "$pkgname" | install -Dm644 /dev/stdin "$dir/pkgbase"
+  install -Dm644 .config "$dir/config"
+  # The trees live next to the modules, so they can never come from another build.
+  for tree in "$startdir"/dts/*.dts; do
+    tree=${tree##*/}
+    install -Dm644 "arch/arm64/boot/dts/qcom/${tree%.dts}.dtb" "$dir/dtb/${tree%.dts}.dtb"
+  done
+  ZSTD_CLEVEL=19 _make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/doesnt/exist modules_install
+  rm -f "$dir/build"
+}

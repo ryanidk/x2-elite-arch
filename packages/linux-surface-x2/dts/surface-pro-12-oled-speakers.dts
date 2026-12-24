@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: BSD-3-Clause
+#include "mahua-microsoft-surface-pro-12th-edition.dts"
+#include "surface-pro-12-safety.dtsi"
+#include "surface-pro-12-speakers.dtsi"

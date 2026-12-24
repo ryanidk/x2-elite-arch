@@ -1,0 +1,3 @@
+clk_ignore_unused pd_ignore_unused regulator_ignore_unused arm64.nopauth iommu.passthrough=0
+qcom_scm.qseecom=roefivars systemd.tpm2_wait=0 systemd.gpt_auto=0 module_blacklist=nvme
+panic=30 loglevel=5 console=tty0

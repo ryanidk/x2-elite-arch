@@ -1,0 +1,40 @@
+Subject: [PATCH] ASoC: qcom: x1e80100: cap Surface Pro 12 speakers at -18 dB
+
+The Windows speaker protection was only reproduced in a PipeWire filter chain,
+which programs using ALSA directly bypass. Cap the digital volume in the kernel
+instead, and cap the mix path too, which had no limit.
+---
+--- a/sound/soc/qcom/x1e80100.c
++++ b/sound/soc/qcom/x1e80100.c
+@@ -72,10 +72,17 @@
+ 			pa_max = 12;
+ 		} else if (of_machine_is_compatible("asus,zenbook-a14-ux3407na") ||
+ 			   of_machine_is_compatible("asus,zenbook-a16-ux3607oa") ||
+-			   of_machine_is_compatible("asus,zenbook-14-ux3480qa") ||
+-			   of_machine_is_compatible("microsoft,surface-pro-12th-edition")) {
++			   of_machine_is_compatible("asus,zenbook-14-ux3480qa")) {
+ 			digital_max = 84;
+ 			pa_max = 6;
++		} else if (of_machine_is_compatible("microsoft,surface-pro-12th-edition")) {
++			/*
++			 * Surface X2 build: -18 dB, just under the lowest band
++			 * ceiling (-17.6 dBFS) of the Windows speaker tuning,
++			 * so no program can pass it, limiter or not.
++			 */
++			digital_max = 66;
++			pa_max = 6;
+ 		} else if (of_machine_is_compatible("samsung,galaxy-book4-edge-14")) {
+ 			digital_max = 84;
+ 			pa_max = 17;
+@@ -93,6 +100,11 @@
+ 		snd_soc_limit_volume(card, "WSA WSA_RX1 Digital Volume", digital_max);
+ 		snd_soc_limit_volume(card, "WSA2 WSA_RX0 Digital Volume", digital_max);
+ 		snd_soc_limit_volume(card, "WSA2 WSA_RX1 Digital Volume", digital_max);
++		if (digital_max < 81) {
++			/* The mix path reaches the same amplifiers. */
++			snd_soc_limit_volume(card, "WSA WSA_RX0_MIX Digital Volume", digital_max);
++			snd_soc_limit_volume(card, "WSA WSA_RX1_MIX Digital Volume", digital_max);
++		}
+ 		snd_soc_limit_volume(card, "SpkrLeft PA Volume", pa_max);
+ 		snd_soc_limit_volume(card, "SpkrRight PA Volume", pa_max);
+ 		snd_soc_limit_volume(card, "WooferLeft PA Volume", pa_max);

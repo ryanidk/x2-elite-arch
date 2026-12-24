@@ -1,0 +1,49 @@
+Subject: [PATCH] efi: make UEFI variables read-only
+
+Reading variables is needed for the Wi-Fi and Bluetooth addresses. Writing them
+is never needed, and boot entries, Secure Boot keys and Microsoft's own settings
+live there. Refuse every write in the one function all callers go through, and
+report no write support so efivarfs mounts read-only.
+---
+--- a/drivers/firmware/efi/vars.c
++++ b/drivers/firmware/efi/vars.c
+@@ -131,7 +131,8 @@
+ 
+ bool efivar_supports_writes(void)
+ {
+-	return __efivars && __efivars->ops->set_variable;
++	/* Surface X2 build: UEFI variables are read-only, whatever backs them. */
++	return false;
+ }
+ EXPORT_SYMBOL_GPL(efivar_supports_writes);
+ 
+@@ -210,27 +211,8 @@
+ 					u32 attr, unsigned long data_size,
+ 					void *data, bool nonblocking)
+ {
+-	efi_set_variable_t *setvar;
+-	efi_status_t status;
+-
+-	if (data_size > 0) {
+-		status = check_var_size(nonblocking, attr,
+-					data_size + ucs2_strsize(name, EFI_VAR_NAME_LEN));
+-		if (status != EFI_SUCCESS)
+-			return status;
+-	}
+-
+-	/*
+-	 * If no _nonblocking variant exists, the ordinary one
+-	 * is assumed to be non-blocking.
+-	 */
+-	setvar = __efivars->ops->set_variable_nonblocking;
+-	if (!setvar || !nonblocking)
+-		 setvar = __efivars->ops->set_variable;
+-	if (!setvar)
+-		return EFI_WRITE_PROTECTED;
+-
+-	return setvar(name, vendor, attr, data_size, data);
++	pr_warn_once("UEFI variable write refused: this kernel only reads them\n");
++	return EFI_WRITE_PROTECTED;
+ }
+ EXPORT_SYMBOL_NS_GPL(efivar_set_variable_locked, "EFIVAR");
+ 
