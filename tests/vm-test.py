@@ -220,9 +220,6 @@ def live(tmp, out):
             "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
             "the health check reports the wrong machine": "surface-x2-check >/tmp/check; test $? = 1 && grep '^FAIL  device tree: booted with' /tmp/check",
             "programs run at the lowest speed of the balanced profile": "sleep 2; uclampset -p $$ | tee /dev/stderr | grep -q 'min: 768'",
-            "the lowest speed follows the power profile":
-                "floor() { for i in $(seq 90); do uclampset -p $$ | grep -q \"min: $1\\b\" && return; sleep 1; done; uclampset -p $$; return 1; }; "
-                "powerprofilesctl set power-saver && floor 0 && powerprofilesctl set balanced && floor 768",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
         checks |= {
@@ -234,6 +231,11 @@ def live(tmp, out):
                 "gsettings get org.gnome.desktop.media-handling automount | grep false",
             "the disk service cannot be started": "! sudo systemctl start udisks2.service && ! busctl call org.freedesktop.UDisks2 / org.freedesktop.DBus.Peer Ping",
         }
+        # Only the desktop may change the profile, not this console, so the user's service manager asks, as for GNOME's slider.
+        checks["the lowest speed follows the power profile"] = (
+            "floor() { for i in $(seq 90); do uclampset -p $$ | grep -q \"min: $1\\b\" && return; sleep 1; done; uclampset -p $$; return 1; }; "
+            "profile() { systemd-run --user --wait --pipe --collect -q powerprofilesctl set $1; }; "
+            "profile power-saver && floor 0 && profile balanced && floor 768")
         checks["no failed services"] = checks.pop("no failed services")
         bad = []
         for name, command in checks.items():
