@@ -1,40 +1,111 @@
-Subject: [PATCH] ASoC: qcom: x1e80100: cap Surface Pro 12 speakers at -18 dB
+Subject: [PATCH] ASoC: qcom: cap Surface Pro 12 speakers at -18 dB
 
 The Windows speaker protection was only reproduced in a PipeWire filter chain,
-which programs using ALSA directly bypass. Cap the digital volume in the kernel
-instead, and cap the mix path too, which had no limit.
+which programs using ALSA directly bypass. Cap the volume in the kernel instead:
+the main path at -18 dB and the mix path, which had no limit, at -83 dB. Refuse
+the two settings that raise the level behind those limits.
 ---
 --- a/sound/soc/qcom/x1e80100.c
 +++ b/sound/soc/qcom/x1e80100.c
-@@ -72,10 +72,17 @@
- 			pa_max = 12;
- 		} else if (of_machine_is_compatible("asus,zenbook-a14-ux3407na") ||
- 			   of_machine_is_compatible("asus,zenbook-a16-ux3607oa") ||
--			   of_machine_is_compatible("asus,zenbook-14-ux3480qa") ||
--			   of_machine_is_compatible("microsoft,surface-pro-12th-edition")) {
-+			   of_machine_is_compatible("asus,zenbook-14-ux3480qa")) {
- 			digital_max = 84;
- 			pa_max = 6;
-+		} else if (of_machine_is_compatible("microsoft,surface-pro-12th-edition")) {
-+			/*
-+			 * Surface X2 build: -18 dB, just under the lowest band
-+			 * ceiling (-17.6 dBFS) of the Windows speaker tuning,
-+			 * so no program can pass it, limiter or not.
-+			 */
-+			digital_max = 66;
-+			pa_max = 6;
- 		} else if (of_machine_is_compatible("samsung,galaxy-book4-edge-14")) {
- 			digital_max = 84;
- 			pa_max = 17;
-@@ -93,6 +100,11 @@
- 		snd_soc_limit_volume(card, "WSA WSA_RX1 Digital Volume", digital_max);
- 		snd_soc_limit_volume(card, "WSA2 WSA_RX0 Digital Volume", digital_max);
- 		snd_soc_limit_volume(card, "WSA2 WSA_RX1 Digital Volume", digital_max);
-+		if (digital_max < 81) {
-+			/* The mix path reaches the same amplifiers. */
-+			snd_soc_limit_volume(card, "WSA WSA_RX0_MIX Digital Volume", digital_max);
-+			snd_soc_limit_volume(card, "WSA WSA_RX1_MIX Digital Volume", digital_max);
+@@ -30,6 +30,38 @@
+ 	bool jack_setup;
+ };
+ 
++/*
++ * Surface X2 build: -18 dB, just under the lowest band ceiling (-17.6 dBFS) of
++ * the Windows speaker tuning, which only a userspace filter reproduces. The mix
++ * path is added to the main one, so it is turned down to -83 dB. Without every
++ * limit in place there is no sound card.
++ */
++static int surface_pro_12_limit_speakers(struct snd_soc_card *card)
++{
++	static const struct {
++		const char *control;
++		int max;
++	} limits[] = {
++		{ "WSA WSA_RX0 Digital Volume", 66 },
++		{ "WSA WSA_RX1 Digital Volume", 66 },
++		{ "WSA WSA_RX0_MIX Digital Volume", 1 },
++		{ "WSA WSA_RX1_MIX Digital Volume", 1 },
++		{ "SpkrLeft PA Volume", 6 },
++		{ "SpkrRight PA Volume", 6 },
++	};
++	int i, ret;
++
++	for (i = 0; i < ARRAY_SIZE(limits); i++) {
++		ret = snd_soc_limit_volume(card, limits[i].control, limits[i].max);
++		if (ret < 0) {
++			dev_err(card->dev, "cannot limit '%s': %d\n", limits[i].control, ret);
++			return ret;
 +		}
- 		snd_soc_limit_volume(card, "SpkrLeft PA Volume", pa_max);
- 		snd_soc_limit_volume(card, "SpkrRight PA Volume", pa_max);
- 		snd_soc_limit_volume(card, "WooferLeft PA Volume", pa_max);
++	}
++
++	return 0;
++}
++
+ static int x1e80100_snd_init(struct snd_soc_pcm_runtime *rtd)
+ {
+ 	struct x1e80100_snd_data *data = snd_soc_card_get_drvdata(rtd->card);
+@@ -37,7 +69,7 @@
+ 	struct snd_soc_card *card = rtd->card;
+ 	struct snd_soc_jack *dp_jack = NULL;
+ 	int dp_pcm_id = 0;
+-	int digital_max, pa_max;
++	int digital_max, pa_max, ret;
+ 
+ 	switch (cpu_dai->id) {
+ 	case WSA_CODEC_DMA_RX_0:
+@@ -67,6 +99,13 @@
+ 		 * cap sc8280xp uses for the same amplifiers. Digital Volume is
+ 		 * allowed to 0 dB (84), the value its four-speaker UCM requests.
+ 		 */
++		if (of_machine_is_compatible("microsoft,surface-pro-12th-edition")) {
++			ret = surface_pro_12_limit_speakers(card);
++			if (ret)
++				return ret;
++			break;
++		}
++
+ 		if (of_machine_is_compatible("microsoft,denali")) {
+ 			digital_max = 84;
+ 			pa_max = 12;
+--- a/sound/soc/codecs/lpass-wsa-macro.c
++++ b/sound/soc/codecs/lpass-wsa-macro.c
+@@ -1801,6 +1801,17 @@
+ 	return 0;
+ }
+ 
++/*
++ * Surface X2 build: this board's volume limit (x1e80100.c) covers the volume
++ * controls. The two settings below reach the amplifiers past it: the compander
++ * adds analog gain, and the "EAR" gain writes the volume register directly,
++ * leaving 0 dB behind.
++ */
++static bool wsa_macro_gain_locked(void)
++{
++	return of_machine_is_compatible("microsoft,surface-pro-12th-edition");
++}
++
+ static int wsa_macro_config_ear_spkr_gain(struct snd_soc_component *component,
+ 					  struct wsa_macro *wsa,
+ 					  int event, int gain_reg)
+@@ -2066,6 +2077,9 @@
+ 	int value = ucontrol->value.integer.value[0];
+ 	struct wsa_macro *wsa = snd_soc_component_get_drvdata(component);
+ 
++	if (value && wsa_macro_gain_locked())
++		return -EPERM;
++
+ 	wsa->comp_enabled[comp] = value;
+ 
+ 	return 0;
+@@ -2088,6 +2102,9 @@
+ 	struct snd_soc_component *component = snd_kcontrol_chip(kcontrol);
+ 	struct wsa_macro *wsa = snd_soc_component_get_drvdata(component);
+ 
++	if (ucontrol->value.enumerated.item[0] && wsa_macro_gain_locked())
++		return -EPERM;
++
+ 	wsa->ear_spkr_gain =  ucontrol->value.enumerated.item[0];
+ 
+ 	return 0;

@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-from common import REPO, SUPPORT, Case, edid
+from common import SETTINGS_OFF, REPO, SUPPORT, Case, edid
 
 BOARD = "microsoft,surface-pro-12th-edition\0qcom,mahua\0"
 
@@ -70,11 +70,16 @@ class Check(Case):
             "proc/self/mounts": "x2-root / overlay rw 0 0\nefivarfs /sys/firmware/efi/efivars efivarfs ro,nosuid 0 0\n",
             "proc/swaps": "Filename Type\n",
             "run/surface-x2/live": "x\n",
-            "sys/class/thermal/thermal_zone0/type": "cpu-0\n",
-            "sys/class/thermal/thermal_zone0/temp": "45000\n",
             "sys/class/thermal/cooling_device0/type": "cpufreq-cpu0\n",
         }.items():
             self.write(path, data)
+        for n in range(24):
+            self.zone(n, f"cpu-{n // 12}-{n // 2 % 6}-{n % 2}-thermal", 45)
+        self.zone(24, "surface-battery", 30)
+
+    def zone(self, number, name, celsius):
+        self.write(f"sys/class/thermal/thermal_zone{number}/type", name + "\n")
+        self.write(f"sys/class/thermal/thermal_zone{number}/temp", f"{celsius * 1000}\n")
 
     def check(self, *args, path=None):
         env = {"SURFACE_X2_ROOT": self.tmp}
@@ -119,15 +124,25 @@ class Check(Case):
     def test_visible_ssd(self):
         self.write("sys/class/block/nvme0n1/size", "1")
         self.fails("internal SSD: visible")
+        # The marker is not the only sign of a live system.
+        os.remove(self.tmp + "/run/surface-x2/live")
+        self.fails("internal SSD: visible")
 
     def test_disk_swap(self):
         self.write("proc/swaps", "Filename Type\n/dev/sda2 partition\n")
         self.fails("disk swap: /dev/sda2")
 
     def test_no_temperature_sensors_or_throttling(self):
-        os.remove(self.tmp + "/sys/class/thermal/thermal_zone0/temp")
-        self.fails("temperature: no sensors")
-        self.write("sys/class/thermal/thermal_zone0/temp", "45000\n")
+        for n in range(24):
+            self.zone(n, f"cpu-{n // 12}-{n // 2 % 6}-{n % 2}-thermal", 0)
+        self.fails("CPU sensors: 0 of 24")
+        for n in range(24):
+            os.remove(self.tmp + f"/sys/class/thermal/thermal_zone{n}/temp")
+        self.fails("CPU sensors: 0 of 24")
+        self.setUp()
+        self.zone(3, "cpu-0-1-1-thermal", 92)
+        self.fails("temperature: 25 sensors, hottest cpu-0-1-1-thermal at 92 °C: turn the tablet off")
+        self.setUp()
         os.remove(self.tmp + "/sys/class/thermal/cooling_device0/type")
         self.fails("CPU throttling")
 
@@ -176,10 +191,13 @@ class Repository(Case):
                 self.assertNotIn(b"\0", f.read(), path)
 
     def test_no_dangerous_commands(self):
+        """A coarse net. The virtual machine test is what shows that nothing is written."""
         bad = re.compile(r"\b(efibootmgr|bootctl install|fwupdmgr|mokutil|tpm2_(?!wait)\w+|cryptsetup|wipefs|parted|fdisk|"
-                         r"bcdedit|ntfsresize|ntfs-3g|flashrom|devmem|insmod|losetup)\b|of=/dev|>\s*/dev/(sd|nvme|mmc|vd)")
+                         r"blkdiscard|bcdedit|ntfsresize|ntfs-3g|flashrom|devmem|insmod|losetup|nvme[- ]\w+-ns)\b|"
+                         r"of=/dev|>\s*/dev/(sd|nvme|mmc|vd)|mkfs\S*\s[^\n]*/dev/|remount,rw|/dev/(nvme|mmcblk|sd[a-z])\d")
         for path in self.tracked():
-            if path.startswith(("image/", "tools/", "packages/surface-x2-", "packages/makepkg")) and not path.endswith(".md"):
+            if path.startswith(("image/", "tools/", "packages/surface-x2-", "packages/makepkg", "packages/linux-surface-x2/PKGBUILD",
+                                "Makefile")) and not path.endswith(".md"):
                 with open(os.path.join(REPO, path)) as f:
                     for number, line in enumerate(f, 1):
                         self.assertIsNone(bad.search(line), f"{path}:{number}: {line.strip()}")
@@ -197,6 +215,33 @@ class Repository(Case):
         for name, sha in listed.items():
             with open(os.path.join(base, name), "rb") as f:
                 self.assertEqual(hashlib.sha256(f.read()).hexdigest(), sha, name)
+
+    def test_safety_patches_are_applied(self):
+        """Named here on purpose, so that none can disappear together with its checksum."""
+        base = f"{REPO}/packages/linux-surface-x2/patches/surface/"
+        with open(base + "series") as f:
+            series = f.read().split()
+        for name, lines in {
+            "9001-efi-make-uefi-variables-read-only.patch": ["+	return EFI_WRITE_PROTECTED;"] * 2 + ["+		status = EFI_WRITE_PROTECTED;"],
+            "9002-surface-aggregator-drop-cover-firmware-update.patch": [],
+            "9003-asoc-x1e80100-cap-surface-pro-12-speakers.patch":
+                ['+		{ "WSA WSA_RX0 Digital Volume", 66 },', '+		{ "WSA WSA_RX1_MIX Digital Volume", 1 },'] + ["+		return -EPERM;"] * 2,
+            "9004-power-supply-surface-battery-read-only.patch": ["-	.set_property		= spwr_battery_ext_set_prop,"],
+            "9005-rtc-surface-read-only.patch": ["-	.set_time = surface_rtc_set_time,"],
+            "9006-firmware-qcom-scm-refuse-storage-writes.patch": ["+	return -EPERM;"],
+            "9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch": ["+			supp_hw = BIT(4);"],
+            "9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch": [],
+        }.items():
+            self.assertIn(name, series)
+            with open(base + name) as f:
+                text = f.read().splitlines()
+            for line in set(lines):
+                self.assertGreaterEqual(text.count(line), lines.count(line), f"{name}: {line}")
+
+    def test_safety_settings_are_required(self):
+        with open(f"{REPO}/packages/linux-surface-x2/config.policy") as f:
+            policy = set(f.read().split())
+        self.assertLessEqual({f"CONFIG_{o}=n" for o in SETTINGS_OFF}, policy)
 
     def test_series_lists_every_patch_once(self):
         for name in ("omarchy", "omarchy-dts", "surface"):

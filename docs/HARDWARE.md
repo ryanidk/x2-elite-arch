@@ -14,6 +14,11 @@ from the report files.
 
 The SKU does not identify the CPU or panel: 2076 covers both.
 
+## The target unit
+
+Reported by its owner, not measured by this project: SKU `Surface_Pro_13in_12th_Ed_Snapdragon_2076`, panel `SDC423A`
+(OLED), UEFI **6.4600.155**. That UEFI is older than every unit in the table. Its CPU is reported as Snapdragon X2 Elite.
+
 ## Board facts
 
 | Item | Value | Label |
@@ -38,8 +43,8 @@ The SKU does not identify the CPU or panel: 2076 covers both.
 ## Conditions for refusing to proceed
 
 Detection must fail closed when: the EDID is missing, truncated or has a bad checksum; the panel ID is not one of
-SDC423A, SDC4241 or LGD07CF; more than one internal panel appears; or the board compatible, product name and panel
-disagree. There is no OLED default.
+SDC423A, SDC4241 or LGD07CF; more than one internal panel appears; or the vendor or SKU is another one. There is no OLED
+default. `surface-x2-detect` implements this, and `surface-x2-check` also compares the panel with the device tree in use.
 
 ## Read-only diagnostic for your tablet
 

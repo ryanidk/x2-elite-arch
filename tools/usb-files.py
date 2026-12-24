@@ -4,6 +4,7 @@
 usage: usb-files.py verify  STICK            check every file against its checksum
        usb-files.py update  NEW STICK        add the version in NEW, keep the old ones
        usb-files.py menu    STICK [VERSION]  rewrite the boot menu, VERSION first
+                                             (without it, the default stays)
        usb-files.py remove  STICK VERSION    delete one version, never the last one
 
 STICK is the folder where the stick is mounted (E:\\ on Windows), and NEW is the
@@ -105,12 +106,19 @@ def verify(folder):
 
 
 def flush(path):
-    if os.name == "posix":
-        fd = os.open(path, os.O_RDONLY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+    """Push a file to the stick, and forget it so that the next read is a real one."""
+    if os.path.isdir(path):
+        if os.name == "posix":
+            fd = os.open(path, os.O_RDONLY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        return
+    with open(path, "r+b") as f:
+        os.fsync(f.fileno())
+        if hasattr(os, "posix_fadvise"):
+            os.posix_fadvise(f.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
 
 
 def entries(base, version, newest):
@@ -131,8 +139,43 @@ def entries(base, version, newest):
     return out
 
 
-def write_menu(base, first=None):
-    names = versions(base)
+def current_default(base):
+    try:
+        with open(os.path.join(base, "grub.cfg"), encoding="ascii", errors="replace") as f:
+            match = re.search(r"/surface-x2/(" + VERSION.pattern + r")/linux\.efi", f.read())
+    except OSError:
+        return None
+    return match and match[1]
+
+
+def menu_text(base, names):
+    # If the default cannot be loaded, GRUB goes on to the next version.
+    fallback = "set fallback=3\n" if len(names) > 1 else ""
+    return MENU + fallback + "".join(entries(base, n, i == 0) for i, n in enumerate(names)) + MENU_END
+
+
+def verify_start(stick, base):
+    """The loader and the menu, which belong to no version."""
+    try:
+        with open(os.path.join(base, "loader.sha256"), encoding="ascii") as f:
+            want = f.read().split()[0]
+    except (OSError, ValueError, IndexError):
+        raise Error("loader.sha256 is missing or damaged; copy the files again")
+    if digest(os.path.join(stick, "EFI", "BOOT", "BOOTAA64.EFI")) != want:
+        raise Error("BOOTAA64.EFI is damaged; copy the files again")
+    names, first = versions(base), current_default(base)
+    if first in names:
+        names.remove(first)
+        names.insert(0, first)
+    with open(os.path.join(base, "grub.cfg"), encoding="ascii", errors="replace", newline="") as f:
+        if f.read() != menu_text(base, names):
+            raise Error("the menu does not match the versions on the stick; run the 'menu' command")
+
+
+def write_menu(base, first=None, without=None):
+    names = [n for n in versions(base) if n != without]
+    if not first and current_default(base) in names:
+        first = current_default(base)
     if first:
         if first not in names:
             raise Error(f"{first} is not a complete version on this stick")
@@ -140,9 +183,11 @@ def write_menu(base, first=None):
         names.insert(0, first)
     if not names:
         raise Error("the stick has no complete version")
-    text = MENU + "".join(entries(base, n, i == 0) for i, n in enumerate(names)) + MENU_END
+    text = menu_text(base, names)
     new = os.path.join(base, "grub.cfg.new")
-    with open(new, "w", encoding="ascii", newline="\n") as f:
+    if os.path.lexists(new):
+        os.remove(new)  # left from an interrupted run
+    with open(new, "x", encoding="ascii", newline="\n") as f:
         f.write(text)
         f.flush()
         os.fsync(f.fileno())
@@ -187,8 +232,13 @@ def update(source, stick):
         os.rmdir(partial)
         raise
     os.rename(partial, target)
-    write_menu(base, version)
+    try:
+        write_menu(base, version)
+    except (Error, OSError) as e:
+        raise Error(f"{version} is on the stick, but the menu still starts the old one ({e}). "
+                    f"Run: usb-files.py menu STICK {version}")
     print(f"{version} starts by default. Older versions stay in the menu.")
+    print("Eject the stick, plug it in again and run 'verify' before you rely on it.")
 
 
 def remove(stick, version):
@@ -203,9 +253,17 @@ def remove(stick, version):
     if extra or os.path.islink(folder):
         raise Error(f"{folder} holds other files: {', '.join(sorted(extra))}")
     names.remove(version)
+    for name in names:
+        try:
+            verify(os.path.join(base, name))
+            break
+        except (Error, OSError) as e:
+            print(e, file=sys.stderr)
+    else:
+        raise Error(f"no other version on the stick is intact; {version} stays")
     # The menu first: it must never point at files that are gone.
+    write_menu(base, name if current_default(base) == version else None, without=version)
     os.rename(folder, folder + ".partial")
-    write_menu(base)
     for name in FILES + ("SHA256SUMS",):
         os.remove(os.path.join(folder + ".partial", name))
     os.rmdir(folder + ".partial")
@@ -221,6 +279,8 @@ def main(argv):
             for name in names:
                 verify(os.path.join(base, name))
                 print(f"ok {name}")
+            verify_start(argv[1], base)
+            print("ok loader and menu")
         elif len(argv) == 3 and argv[0] == "update":
             update(argv[1], argv[2])
         elif len(argv) in (2, 3) and argv[0] == "menu":

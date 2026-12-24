@@ -14,6 +14,8 @@ import subprocess
 import sys
 import tempfile
 
+from common import SETTINGS_OFF
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 sys.dont_write_bytecode = True
@@ -24,6 +26,11 @@ def check(name, good, detail=""):
     print(("ok   " if good else "FAIL ") + name + (f": {detail}" if detail and not good else ""))
     if not good:
         failed.append(name)
+
+
+def digest(path):
+    with open(path, "rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
 
 
 def run(*args, **kw):
@@ -47,6 +54,12 @@ class Tree:
                 key, _, value = line[:-1].partition(" = ")
                 self.nodes["/" + "/".join(stack[1:])][key] = value
         assert self.nodes, path
+
+    def cells(self, path, key):
+        return [int(c, 0) for c in re.findall(r"0x[0-9a-f]+", self.nodes[path].get(key, ""))]
+
+    def number(self, path, key):
+        return (self.cells(path, key) or [None])[0]
 
     def enabled(self, path):
         while path:
@@ -85,15 +98,39 @@ def trees(folder, builtin_aliases, module_aliases, declared):
         check(f"{name}: speaker amplifiers {'on' if speakers else 'off'}", bool(amps) == speakers, str(amps))
         links = [p for p in t.nodes if p.endswith("/wsa-dai-link") and t.enabled(p)]
         check(f"{name}: speaker link {'on' if speakers else 'off'}", bool(links) == speakers)
-        ssd = [p for p in t.nodes if re.search(r"/pci(e)?@[0-9a-f]+$", p) and t.enabled(p)]
+        # PCIe: Wi-Fi, the two USB4 ports, and the internal SSD except in the live tree.
+        pcie = {p for p in t.nodes if re.search(r"[^e]/pcie@[0-9a-f]{4,}$|usb4@[0-9a-f]+/pcie@[0-9a-f]{4,}$", p) and t.enabled(p)}
         live = name.endswith("-live")
-        nvme = [p for p in ssd if p.endswith("pci@1b40000")] or [p for p in ssd if "1b40000" in p]
-        check(f"{name}: internal SSD {'hidden' if live else 'present'}", bool(nvme) != live, str(ssd))
-        check(f"{name}: no TPM or secure storage path", not any(
-            t.enabled(p) and re.search(r"spss|ftpm|tpm", p + " ".join(t.compatible(p))) for p in t.nodes))
+        def on(suffix):
+            found = [p for p in t.nodes if p.endswith(suffix)]
+            assert len(found) == 1, (name, suffix, found)
+            return t.enabled(found[0])
+        check(f"{name}: internal SSD {'hidden' if live else 'present'}",
+              on("/pcie@1b40000") != live and on("/phy@1b50000") != live and pcie == {
+                  "/soc@0/pcie@1bf0000", "/soc@0/usb4@15600000/pcie@1c28000", "/soc@0/usb4@15800000/pcie@1c20000",
+                  *([] if live else ["/soc@0/pcie@1b40000"])}, str(pcie))
+        # Reserving the security processor's memory is right; talking to it is not.
+        check(f"{name}: no TPM or secure storage path", not on("/spss-glink@1885008") and not any(
+            t.enabled(p) and re.search(r"spss|ftpm|tpm", p + " ".join(t.compatible(p)))
+            for p in t.nodes if not p.startswith("/reserved-memory/")))
+        ports = [p for p in t.nodes if p.endswith(("/usb@a600000", "/usb@a800000")) and t.enabled(p)]
+        check(f"{name}: both USB-C ports {'host only' if live else 'switchable'}", len(ports) == 2 and all(
+            (t.nodes[p].get("dr_mode") == '"host"') == live and ("usb-role-switch" in t.nodes[p]) != live for p in ports), str(ports))
+        check(f"{name}: unused multiport USB off", not on("/usb@a400000"))
+        check(f"{name}: power chip memory read-only", all(
+            "read-only" in t.nodes[p] for p in t.nodes if p.endswith("/nvram@7100") and t.enabled(p)))
         trips = [p for p in t.nodes if re.search(r"/thermal-zones/cpu[^/]*/trips/", p) and t.nodes[p].get("type") == '"passive"']
         maps = [p for p in t.nodes if re.search(r"/thermal-zones/cpu[^/]*/cooling-maps/", p)]
-        check(f"{name}: 24 CPU sensors slow the CPU down", len(trips) == 24 and len(maps) == 24, f"{len(trips)}/{len(maps)}")
+        cores = {t.number(p, "phandle"): p for p in t.nodes if re.fullmatch(r"/cpus/cpu@[0-9a-f]+", p)}
+        good = 0
+        for p in maps:
+            zone = p.split("/cooling-maps/")[0]
+            cells = t.cells(p, "cooling-device")
+            trip = [q for q in trips if q.startswith(zone + "/") and t.number(q, "phandle") == t.number(p, "trip")]
+            good += (len(trip) == 1 and t.number(trip[0], "temperature") == 95000 and len(cells) == 18 and
+                     len(set(cells[::3])) == 6 and set(cells[::3]) <= set(cores) and set(cells[1::3] + cells[2::3]) == {0xffffffff})
+        check(f"{name}: 24 CPU sensors slow six cores each from 95 °C", len(trips) == 24 and len(maps) == good == 24,
+              f"{len(trips)}/{len(maps)}/{good}")
         crit = [p for p in t.nodes if p.count("/") == 2 and p.startswith("/thermal-zones/") and not any(
             t.nodes[q].get("type") in ('"critical"', '"hot"') for q in t.nodes if q.startswith(p + "/trips/"))]
         check(f"{name}: every sensor has a shutdown limit", not crit, str(crit))
@@ -106,6 +143,53 @@ def trees(folder, builtin_aliases, module_aliases, declared):
                 continue
             missing[names_[0]] = path
         check(f"{name}: every enabled device has a driver", not missing, "; ".join(f"{c} ({p})" for c, p in sorted(missing.items())))
+
+
+# Properties that name the devices a device needs, and how many cells follow.
+CELLS = {"clocks": "clock", "resets": "reset", "phys": "phy", "power-domains": "power-domain", "interconnects": "interconnect",
+         "iommus": "iommu", "dmas": "dma", "mboxes": "mbox", "interrupts-extended": "interrupt", "cooling-device": "cooling"}
+
+
+def suppliers(t, by_handle, path):
+    """The nodes that must work before the device at PATH does."""
+    for key, value in t.nodes[path].items():
+        if key in CELLS:
+            count = f"#{CELLS[key]}-cells"
+        elif key.endswith(("-gpios", "-gpio")) or key == "gpios":
+            count = "#gpio-cells"
+        elif re.fullmatch(r".*-supply|pinctrl-\d+|nvmem-cells|interrupt-parent|remote-endpoint|qcom,qmp|qcom,rpmh.*", key):
+            count = None
+        else:
+            continue
+        cells = [int(c, 0) for c in re.findall(r"0x[0-9a-f]+", value)]
+        while cells:
+            target = by_handle.get(cells.pop(0))
+            if target is None:
+                continue
+            yield target
+            if count:
+                del cells[:int(re.search(r"0x\w+", t.nodes[target].get(count, "<0x00>"))[0], 0)]
+
+
+def early_drivers(t, module_of):
+    """{module: device} for all that the USB ports, the cover's keyboard and the screen depend on."""
+    by_handle = {int(re.search(r"0x\w+", p["phandle"])[0], 0): n for n, p in t.nodes.items() if "phandle" in p}
+    todo = [p for p in t.nodes if t.enabled(p) and any(
+        re.fullmatch(r"qcom,[a-z0-9]+-dwc3(-mp)?|qcom,[a-z0-9]+-mdss|microsoft,surface-sam|hid-over-i2c|edp-panel|qcom,oryon.*", c)
+        for c in t.compatible(p))]
+    roots, seen, found = list(todo), set(), {}
+    while todo:
+        path = todo.pop()
+        if path in seen or not t.enabled(path):
+            continue
+        seen.add(path)
+        for name in t.compatible(path):
+            for module in module_of.get(name, ()):
+                found.setdefault(module, path)
+        todo += suppliers(t, by_handle, path)
+        if path.count("/") > 1:
+            todo.append(path.rsplit("/", 1)[0])
+    return roots, found
 
 
 def kernel(package):
@@ -121,11 +205,20 @@ def kernel(package):
     r = subprocess.run([sys.executable, "-I", f"{REPO}/packages/linux-surface-x2/make-config.py", "--check", base + "/config"],
                        capture_output=True, text=True)
     check("kernel: configuration policy", r.returncode == 0, r.stdout + r.stderr)
+    on = [o for o in SETTINGS_OFF if re.search(rf"^CONFIG_{o}=", config, re.M)]
+    check("kernel: every setting that must be off is off", not on, str(on))
+    # Text that only our patches add shows that they are in the built files.
+    check("kernel: UEFI variable patch is in", b"UEFI variable write refused" in image)
+    for module, text in {"snd-soc-x1e80100": b"cannot limit '%s'"}.items():
+        found = glob.glob(f"{base}/kernel/**/{module}.ko*", recursive=True)
+        data = subprocess.run(["zstd", "-dcq", *found], capture_output=True).stdout if found else b""
+        check(f"kernel: safety patch is in {module}", text in data)
     check("kernel: no Omarchy module key", b"Omarchy" not in image)
     modules = [m for m in glob.glob(base + "/kernel/**/*.ko*", recursive=True)]
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
-    for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore"):
+    for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore", "efibc",
+                "i2c_dev", "qcomtee"):
         check(f"kernel: no {bad}", bad not in names)
     aliases = set()
     for m in modules:
@@ -168,10 +261,18 @@ def image(out, panel):
     check("image: checksums", r.returncode == 0, r.stderr)
     top = sorted(os.path.relpath(os.path.join(d, f), stick) for d, _, fs in os.walk(stick) for f in fs)
     check("image: only the expected files on the stick", top == sorted(
-        ["EFI/BOOT/BOOTAA64.EFI", "surface-x2/grub.cfg"] +
+        ["EFI/BOOT/BOOTAA64.EFI", "surface-x2/grub.cfg", "surface-x2/loader.sha256"] +
         [f"surface-x2/{versions[0]}/{f}" for f in ("SHA256SUMS", "cmdline", "linux.efi", "packages.txt", "root.erofs")]), str(top))
     with open(stick + "/EFI/BOOT/BOOTAA64.EFI", "rb") as f:
         check("image: loader is arm64", b"\x64\xaa" in f.read(512))
+
+    # The disk image must hold the same files. mcopy reads it as a plain file.
+    disk, = glob.glob(f"{out}/surface-x2-{versions[0]}.img")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["mcopy", "-s", "-n", "-Q", "-i", disk + "@@1M", "::", tmp], capture_output=True,
+                       env={**os.environ, "MTOOLS_SKIP_CHECK": "1"})
+        same = all(os.path.isfile(f"{tmp}/{f}") and digest(f"{tmp}/{f}") == digest(f"{stick}/{f}") for f in top)
+        check("image: the disk image holds the same files", same)
 
     uki = pe_sections(files + "/linux.efi")
     check("image: boot image is arm64", uki["machine"] == b"\x64\xaa")
@@ -184,7 +285,9 @@ def image(out, panel):
         with open(tmp + "/tree.dtb", "wb") as f:
             f.write(uki[".dtb"])
         root = tmp + "/root"
-        run("fsck.erofs", f"--extract={root}", files + "/root.erofs")
+        r = subprocess.run(["fsck.erofs", f"--extract={root}", files + "/root.erofs"], capture_output=True, text=True)
+        count = sum(len(fs) for _, _, fs in os.walk(root))
+        check("image: root image unpacks completely", r.returncode == 0 and count > 10000, f"{count} files, {r.stderr[-200:]}")
         release = os.listdir(root + "/usr/lib/modules")
         check("image: one kernel", len(release) == 1, str(release))
         check("image: boot image and root have the same kernel", uki[".uname"].rstrip(b"\0").decode() == release[0])
@@ -224,6 +327,22 @@ def image(out, panel):
         for want in ("etc/surface-x2-live", "hooks/surface-x2-live", "usb-storage.ko", "dwc3-qcom.ko", "surface_hid.ko",
                      "qcom_tsens.ko", "msm.ko", "gen80100_sqe.fw", "usb4-router-legacy.bin"):
             check(f"image: initramfs has {want}", want in listing)
+        module_of = {}
+        with open(f"{root}/usr/lib/modules/{release[0]}/modules.alias") as f:
+            for line in f:
+                m = re.fullmatch(r"alias of:N\*T\*C([^*]+?)(?:C\*)? (\S+)\n", line)
+                if m:
+                    module_of.setdefault(m[1], set()).add(m[2])
+        roots, needed = early_drivers(t, module_of)
+        check("image: found the USB ports, the cover and the screen in the tree", len(roots) >= 5 and len(needed) >= 15,
+              f"{roots} {sorted(needed)}")
+        early = {os.path.basename(l.strip()).split(".ko")[0].replace("-", "_") for l in listing.splitlines() if ".ko" in l}
+        lacking = {m: p for m, p in needed.items() if m.replace("-", "_") not in early}
+        check(f"image: initramfs has all {len(needed)} drivers they depend on", not lacking, str(lacking))
+        with open(stick + "/surface-x2/grub.cfg") as f:
+            menu = f.read()
+        # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
+        check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
         check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
 
 

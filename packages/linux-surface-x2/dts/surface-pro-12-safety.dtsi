@@ -10,6 +10,11 @@
 	status = "disabled";
 };
 
+/* Battery-backed memory in the power chip: readable only. */
+&pmk8850_sdam_2 {
+	read-only;
+};
+
 /*
  * Speakers off. surface-pro-12-speakers.dtsi turns them on for the opt-in
  * tree. The sound card waits for every codec it names, so the speaker link

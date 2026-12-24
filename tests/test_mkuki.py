@@ -1,5 +1,4 @@
 import os
-import resource
 import stat
 
 from common import SUPPORT, Case
@@ -10,7 +9,25 @@ DTB = b"\xd0\x0d\xfe\xed" + bytes(60)
 
 MKINITCPIO = """#!/bin/bash
 [[ -z ${FAIL_INITRD:-} ]] || { echo broken >&2; exit 1; }
-while (($#)); do [[ $1 == -g ]] && echo initrd >"$2"; shift; done
+while (($#)); do
+  [[ $1 == -g ]] && echo initrd >"$2"
+  [[ $1 == -c && -n ${SEEN:-} ]] && cat "$2" >"$SEEN"
+  shift
+done
+"""
+# The tools that write the final file, failing on request.
+CAT = """#!/bin/bash
+[[ ${FAIL:-} != full || $2 != *uki.efi ]] || { head -c 10 "$2"; echo 'No space left on device' >&2; exit 1; }
+[[ ${FAIL:-} != corrupt || $2 != *uki.efi ]] || { echo other; exit 0; }
+exec /bin/cat "$@"
+"""
+SYNC = """#!/bin/bash
+[[ ${FAIL:-} != sync ]] || exit 1
+exec /bin/sync "$@"
+"""
+MV = """#!/bin/bash
+[[ ${FAIL:-} != rename || ${!#} == *.old ]] || exit 1
+exec /bin/mv "$@"
 """
 # "build" writes the arguments it got; "inspect" lists the sections.
 UKIFY = """#!/bin/bash
@@ -19,14 +36,13 @@ if [[ $1 == inspect ]]; then echo ".linux:"; echo ".initrd:"; echo ".uname:"; ec
 [[ -z ${FAIL_UKIFY:-} ]] || exit 1
 for a; do [[ $a == --output=* ]] && out=${a#*=}; done
 printf '%s\\n' "$@" | grep -v -- --output >"$out"
-[[ -z ${BIG:-} ]] || head -c 3000000 /dev/zero >>"$out"
 """
 
 
 class Mkuki(Case):
     def setUp(self):
         super().setUp()
-        for name, text in {"mkinitcpio": MKINITCPIO, "ukify": UKIFY}.items():
+        for name, text in {"mkinitcpio": MKINITCPIO, "ukify": UKIFY, "cat": CAT, "sync": SYNC, "mv": MV}.items():
             os.chmod(self.write("bin/" + name, text), 0o755)
         self.kernel("7.3.8-1-surface-x2")
         self.out = self.write("esp/linux.efi", b"known good")
@@ -34,7 +50,7 @@ class Mkuki(Case):
 
     def kernel(self, release, image=ARM64):
         base = f"modules/{release}/"
-        self.write(base + "pkgbase", "linux-surface-x2\n")
+        self.write(base + "surface-x2", "linux-surface-x2 7.3.8-1\n")
         self.write(base + "vmlinuz", image)
         for tree in ("oled", "oled-live", "oled-speakers", "lcd", "lcd-live", "lcd-speakers"):
             self.write(f"{base}dtb/surface-pro-12-{tree}.dtb", DTB)
@@ -109,11 +125,40 @@ class Mkuki(Case):
     def test_image_without_tree_is_rejected(self):
         self.refuses("no .dtb section", "--panel", "oled", "--output", self.out, env={"NO_DTB": "1"})
 
-    def test_disk_full(self):
-        # A file size limit fails the final copy the way a full disk does.
-        limit = 1000000
-        self.refuses("", "--panel", "oled", "--output", self.out, env={"BIG": "1"},
-                     preexec_fn=lambda: resource.setrlimit(resource.RLIMIT_FSIZE, (limit, limit)))
+    def test_disk_full_and_bad_writes(self):
+        for failure in ("full", "corrupt", "sync"):
+            with self.subTest(failure):
+                r = self.mkuki("--panel", "oled", "--output", self.out, env={"FAIL": failure})
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("could not write", r.stderr)
+                with open(self.out, "rb") as f:
+                    self.assertEqual(f.read(), b"known good")
+                self.assertLessEqual(set(os.listdir(self.esp)), {"linux.efi", "linux.efi.old"}, "no half-written files")
+
+    def test_stopped_before_the_last_step(self):
+        """The current image is replaced by one rename, so there is always one to start."""
+        self.assertNotEqual(self.mkuki("--panel", "oled", "--output", self.out, env={"FAIL": "rename"}).returncode, 0)
+        with open(self.out, "rb") as f:
+            self.assertEqual(f.read(), b"known good")
+        self.assertEqual(sorted(os.listdir(self.esp)), ["linux.efi", "linux.efi.old"])
+
+    def test_good_image_survives_later_builds(self):
+        r = self.mkuki("--mark-good", "--output", self.out)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for _ in range(3):
+            self.assertEqual(self.mkuki("--panel", "oled", "--output", self.out).returncode, 0)
+        with open(self.out + ".good", "rb") as f:
+            self.assertEqual(f.read(), b"known good")
+
+    def test_board_drivers_are_always_added(self):
+        seen = os.path.join(self.tmp, "seen")
+        for args, first in (([], "/etc/mkinitcpio.conf"), (["--config", self.write("my.conf", "")], self.tmp + "/my.conf")):
+            r = self.mkuki("--panel", "oled", *args, "--output", self.out, env={"SEEN": seen})
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(seen) as f:
+                lines = f.read().splitlines()
+            self.assertEqual(lines[0], f"source {first}")
+            self.assertEqual(lines[-1], "source /usr/share/surface-x2/mkinitcpio.conf")
 
     def test_devices_links_and_folders_are_refused(self):
         self.refuses("refusing to write", "--panel", "oled", "--output", "/dev/null")

@@ -10,6 +10,12 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 | systemd v262.2 | 63511d7283d7d0e2a2fc28075481afaf1a7be8f5 | LGPL-2.1-or-later | Device tree selection semantics |
 | Linux 7.3.8 | kernel.org tarball | GPL-2.0-only | Kernel base |
 | linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Touch daemon, later |
+| Arch Linux ARM base system | signature 68B3537F39A313B3E574D06777193F152BDBE6A6 | various | Live image |
+| linux-msm/audioreach-topology | b4c1510fe6686ab8053715a02c34bec875ca5c6c | BSD-3-Clause | Audio topology |
+| linux-firmware | tag 20261124 | see its WHENCE | Wi-Fi board data |
+| Microsoft SurfacePro12withSnapdragon_Win11_28000_26.091.14453.0.msi | a35da2faa0af7c05b701ac9b451b70c335d8795b025427da082739b665d2a51a | proprietary | Audio, compute, USB4 firmware |
+| Qualcomm_Adreno_Driver-v2026.10.1.zip | da37fef398373ffd797a3c15235324896fdd93224d4252e330cf302fa6399910 | proprietary | Video firmware |
+| proot | v5.5.0, 25dc6a3134891f98a79f57ce1c2c1b23ff15cad1 | GPL-2.0-or-later | Build tool only |
 | Hardware reports PR 69, 87, 89, 95 | see manifest | see repository | Identification |
 
 ## Pull requests
@@ -40,5 +46,5 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 
 - Attachments that GitHub serves only when signed in, such as the photo in report issue 88.
 - Full contents of all 770 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
-  read. The rest will be reviewed when the series is imported in Phase 2.
+  read. The rest were checked only by hash, by applying cleanly, and by compiling.
 - lore.kernel.org threads. Mainline and linux-next trees were checked instead.

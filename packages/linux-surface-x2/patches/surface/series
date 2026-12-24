@@ -1,5 +1,9 @@
 9001-efi-make-uefi-variables-read-only.patch
 9002-surface-aggregator-drop-cover-firmware-update.patch
 9003-asoc-x1e80100-cap-surface-pro-12-speakers.patch
+9004-power-supply-surface-battery-read-only.patch
+9005-rtc-surface-read-only.patch
+9006-firmware-qcom-scm-refuse-storage-writes.patch
+9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch
 9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
 9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch

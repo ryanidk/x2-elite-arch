@@ -1,5 +1,8 @@
 # Feasibility (Phase 0)
 
+> Research from before any code was written, kept as the record of why things are the way they are.
+> The current state is in [STATUS.md](../STATUS.md) and [SAFETY-AUDIT.md](SAFETY-AUDIT.md).
+
 Research date: 2026-12-24 (UTC). Nothing here was run on a physical Surface.
 
 Evidence labels used in every document:
@@ -14,9 +17,8 @@ Evidence labels used in every document:
 An Arch Linux ARM port is feasible. An external, non-destructive boot is viable in principle: an owner of
 the same X2 Elite OLED model booted Omarchy's Snapdragon image from USB to a root shell [U, report 60d9e07d].
 That boot then lost USB-C. The proposed first image avoids that failure by not needing USB after the
-firmware has loaded it (see ARCHITECTURE.md).
-
-Current verdict: **BLOCKED** pending plan acceptance and panel identification. No build exists yet.
+firmware has loaded it. The project later chose a single live image that copies itself to memory instead
+(see [ARCHITECTURE.md](ARCHITECTURE.md)).
 
 ## Key findings
 

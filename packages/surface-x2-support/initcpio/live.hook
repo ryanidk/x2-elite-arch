@@ -19,11 +19,17 @@ x2_stop() {
     while :; do launch_interactive_shell; done
 }
 
-# Partitions on USB (or virtual machine) disks. Internal disks are never opened.
+# Partitions on USB (or virtual machine) disks, and such disks formatted without
+# a partition table. Internal disks are never opened.
 x2_partitions() {
     local sys path
     for sys in "${X2_SYS:-/sys}"/class/block/*; do
-        [ -e "$sys/partition" ] || continue
+        if [ ! -e "$sys/partition" ]; then
+            [ -e "$sys/device" ] || continue
+            for path in "$sys"/*/partition; do
+                [ ! -e "$path" ] || continue 2
+            done
+        fi
         path=$(readlink -f "$sys")
         case "$path" in
             */nvme/*|*/ufshcd*|*/mmc_host/*) continue ;;

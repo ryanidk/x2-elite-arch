@@ -38,7 +38,7 @@ def sha(path):
 
 
 class Machine:
-    def __init__(self, tmp, stick, sku=SKU, memory=6144):
+    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144):
         self.tmp, self.text, self.seen = tmp, "", 0
         ssd = f"{tmp}/ssd.img"
         with open(ssd, "wb") as f:
@@ -59,7 +59,7 @@ class Machine:
             "-drive", f"if=none,id=ssd,format=raw,file={ssd}", "-device", "nvme,drive=ssd,serial=ssd",
             "-device", "qemu-xhci,id=xhci",
             "-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1",
-            "-smbios", f"type=1,manufacturer=Microsoft Corporation,product=Test,sku={sku}",
+            "-smbios", f"type=1,manufacturer={vendor},product=Test,sku={sku}",
             "-serial", f"unix:{tmp}/serial,server=on,wait=on", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off",
         ], stderr=open(f"{tmp}/qemu.err", "w"))
         for _ in range(100):
@@ -143,15 +143,21 @@ def make_stick(tmp, out, change=None):
     return image
 
 
-def boot(m):
+def permanent_variables(tmp):
+    """Whether systemd's stub left its permanent variable in the firmware's storage."""
+    with open(f"{tmp}/vars.fd", "rb") as f:
+        return "LoaderBootSecret".encode("utf-16-le") in f.read()
+
+
+def boot(m, key="\r"):
     m.wait("safe mode", 120)
-    m.type("\r")
+    m.type(key)
     m.wait("copying the system from /dev/sd", 300)
     m.wait("no longer used", 600)
     m.wait("login:", 600)
     m.type("live\n")
     m.wait(r"\$ ", 120)
-    m.sh("stty -echo; PS1=; unset PROMPT_COMMAND")
+    m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail")
 
 
 def live(tmp, out):
@@ -163,7 +169,7 @@ def live(tmp, out):
         m.sh("sleep 3; sudo sh -c 'echo 3 >/proc/sys/vm/drop_caches'")
         checks = {
             "the kernel is ours": "uname -r | grep -q -- -surface-x2",
-            "the system still works without the stick": "find /usr -type f | head -n 20000 | xargs cat | wc -c",
+            "the system still works without the stick": "sudo find /usr -type f -print0 | sudo xargs -0 cat >/dev/null",
             "no block device but loop and zram": "! ls /sys/class/block | grep -vE '^(loop|zram|ram)[0-9]+$'",
             "the SSD is on the bus but has no driver": "grep -l 0x0108 /sys/bus/pci/devices/*/class && ! ls /dev/nvme*",
             "the NVMe driver cannot be loaded": "! sudo modprobe nvme",
@@ -181,9 +187,9 @@ def live(tmp, out):
             "no TPM device": "! ls /dev/tpm* 2>/dev/null",
             "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
             "nothing listens for logins": "! pgrep sshd",
-            "detection refuses this machine": "! surface-x2-detect",
-            "the health check reports the wrong machine": "surface-x2-check | grep -q '^FAIL'",
-            "no failed services": "systemctl list-units --failed --plain --no-legend | tee /dev/stderr | grep -c . | grep -qx 0",
+            "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
+            "the health check reports the wrong machine": "surface-x2-check | tee /dev/stderr | grep -q '^FAIL  device tree: booted with'",
+            "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
         bad = []
         for name, command in checks.items():
@@ -196,11 +202,78 @@ def live(tmp, out):
         m.process.wait(180 * SPEED)
     finally:
         m.stop()
+    assert not permanent_variables(tmp), "the start wrote a UEFI variable"
+
+
+def safe_mode(tmp, out):
+    """The second entry blocks more drivers and still hides the SSD."""
+    m = Machine(tmp, make_stick(tmp, out))
+    try:
+        boot(m, "\x1b[B\r")
+        status, output = m.sh("cat /proc/cmdline; grep -q 'module_blacklist=nvme,msm' /proc/cmdline && ! ls /dev/nvme* && "
+                              "! sudo modprobe nvme && ! sudo modprobe msm")
+        assert status == 0, output
+    finally:
+        m.stop()
+
+
+def fallback(tmp, out):
+    """With two versions, GRUB starts the older one when the newer one cannot be loaded."""
+    def change(base):
+        old = base
+        new = os.path.join(os.path.dirname(base), "20990101-" + base.rsplit("-", 1)[1])
+        shutil.copytree(old, new, copy_function=os.link)
+        files = os.path.dirname(os.path.dirname(base))
+        subprocess.run([sys.executable, "-I", f"{HERE}/../tools/usb-files.py", "menu", files, os.path.basename(new)],
+                       check=True, capture_output=True)
+        os.remove(new + "/linux.efi")
+        os.remove(new + "/root.erofs")
+    m = Machine(tmp, make_stick(tmp, out, change))
+    try:
+        m.wait("20990101", 120)
+        m.type("\r")
+        m.wait("the system is in memory", 900)
+    finally:
+        m.stop()
+
+
+def shipped_image(tmp, out):
+    """The disk image as built: its loader and menu work. Its kernel needs a Surface and is not started."""
+    disk, = glob.glob(f"{out}/surface-x2-*.img")
+    m = Machine(tmp, shutil.copyfile(disk, f"{tmp}/stick.img"))
+    try:
+        m.wait(r"Arch Linux ARM 2\d{7}", 120)
+        m.wait("safe mode", 30)
+    finally:
+        m.stop()
+
+
+def direct_start(tmp, out):
+    """Shows why GRUB is needed: started by UEFI itself, systemd's stub does write a variable."""
+    def change(base):
+        shutil.copyfile(f"{base}/linux.efi", os.path.join(os.path.dirname(os.path.dirname(base)), "EFI/BOOT/BOOTAA64.EFI"))
+    stick = make_stick(tmp, out, change)
+    m = Machine(tmp, stick)
+    del m.disks[stick]  # the stub writes to the stick too
+    try:
+        m.wait("looking for the USB stick", 400)
+    finally:
+        m.stop()
+    assert permanent_variables(tmp), "nothing found, so the check in the live case proves nothing"
+
+
+def wrong_vendor(tmp, out):
+    """The right SKU from another manufacturer."""
+    refused(tmp, out, vendor="Example Corporation")
 
 
 def wrong_model(tmp, out):
     """Another computer: the menu offers nothing to start."""
-    m = Machine(tmp, make_stick(tmp, out), sku="Surface_Laptop_8th_Edition")
+    refused(tmp, out, sku="Surface_Laptop_8th_Edition")
+
+
+def refused(tmp, out, **machine):
+    m = Machine(tmp, make_stick(tmp, out), **machine)
     try:
         m.wait("Not a Surface Pro 13-inch", 120)
         m.type("\r")
@@ -223,7 +296,7 @@ def rescue(tmp, out, change, message):
         m.wait(message, 400)
         m.wait("Nothing was changed on this computer", 400)
         m.wait(r"[#$] ", 60)
-        status, output = m.sh("! ls /dev/nvme* 2>/dev/null; ! grep '^/dev/' /proc/mounts")
+        status, output = m.sh("! ls /dev/nvme* 2>/dev/null && ! grep '^/dev/' /proc/mounts")
         assert status == 0, output
     finally:
         m.stop()
@@ -245,7 +318,7 @@ def missing(tmp, out):
     rescue(tmp, out, lambda base: os.remove(f"{base}/root.erofs"), "looking for the USB stick")
 
 
-CASES = {f.__name__: f for f in (live, wrong_model, damaged, missing)}
+CASES = {f.__name__: f for f in (live, safe_mode, fallback, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
 
 
 def run(name, out):

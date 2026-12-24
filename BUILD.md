@@ -13,6 +13,10 @@ sudo apt install bc bison flex build-essential gcc-aarch64-linux-gnu libssl-dev 
 
 `proot` must be version 5.5.0. Debian and Ubuntu ship 5.1, which misses a system call and makes programs look
 up files on the wrong computer; 5.4.0 crashed here at random. Build tag `v5.5.0` of
+<https://github.com/proot-me/proot> and pass its path, for example `make image PANEL=oled PROOT=/path/to/proot`.
+
+`makepkg` refuses to run as root, and the image step needs root. So run everything up to `make audit` as a normal user,
+and the image step as root in the same container.
 
 ## Steps
 
@@ -29,8 +33,10 @@ make packages
 ```
 
 ```bash
-make test
+make audit
 ```
+
+`make audit` checks the sources, runs the unit tests and inspects the kernel package.
 
 The image step needs root for file ownership, so run it in a container. It refuses to run where UEFI variables are visible.
 
@@ -40,6 +46,14 @@ make image PANEL=oled
 
 ```bash
 make verify-image PANEL=oled
+```
+
+```bash
+make vm-test PANEL=oled
+```
+
+```bash
+make sbom PANEL=oled
 ```
 
 `PANEL` is `oled` or `lcd`. There is no default, because the wrong one can leave the screen dark.

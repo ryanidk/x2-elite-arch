@@ -1,3 +1,7 @@
 post_install() {
   systemctl --no-reload enable surface-x2-dsp.service >/dev/null 2>&1 || :
 }
+
+pre_remove() {
+  systemctl --no-reload disable surface-x2-dsp.service >/dev/null 2>&1 || :
+}

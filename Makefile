@@ -2,13 +2,13 @@
 # and nothing here deletes files.
 SHELL := /bin/bash
 .SHELLFLAGS := -euo pipefail -c
-.PHONY: doctor fetch-key verify-sources packages kernel firmware support test lint audit image verify-image vm-test sbom clean
+.PHONY: doctor fetch fetch-key verify-sources packages kernel firmware support test lint audit image verify-image vm-test sbom clean panel
 
 B := $(CURDIR)/build
 PKGDEST ?= $(B)/packages
 PROOT ?= proot
 MAKEPKG = env SRCDEST=$(B)/sources PKGDEST=$(PKGDEST) BUILDDIR=$(B)/makepkg GNUPGHOME=$(B)/gnupg \
-  makepkg $(if $(filter aarch64,$(shell uname -m)),,--config $(CURDIR)/packages/makepkg-cross.conf -d) -f -C --noconfirm
+  makepkg $(if $(filter aarch64,$(shell uname -m)),,--config $(CURDIR)/packages/makepkg-cross.conf) -d -f -C --noconfirm
 TOOLS := 7z alsatplg bc bison bsdtar curl dtc flex fsck.erofs git gpg m4 makepkg mcopy mformat mkfs.erofs \
   modinfo msiextract python3 qemu-system-aarch64 sgdisk shellcheck xz zstd
 
@@ -18,6 +18,10 @@ doctor:
 	  command -v $$t >/dev/null || { echo "missing: $$t"; bad=1; }; done; fi; \
 	$(PROOT) --help 2>/dev/null | grep -q -- --kill-on-exit || { echo "proot 5.5 or newer is missing; set PROOT"; bad=1; }; \
 	[[ $$bad == 0 ]] && echo "all tools found"
+
+# Downloads and checks every source without building.
+fetch: fetch-key
+	for p in linux-surface-x2 surface-x2-firmware surface-x2-support; do (cd packages/$$p && $(MAKEPKG) --verifysource); done
 
 fetch-key:
 	mkdir -p $(B)/sources $(B)/packages $(B)/makepkg
@@ -56,17 +60,19 @@ audit: verify-sources lint test
 	bsdtar -xf $(PKGDEST)/linux-surface-x2-*.pkg.tar.zst -C "$$dir"; \
 	python3 -B tests/inspect-build.py kernel "$$dir"
 
-image:
-	@[[ "$(PANEL)" == oled || "$(PANEL)" == lcd ]] || { echo "set PANEL=oled or PANEL=lcd"; exit 1; }
+panel:
+	@[[ "$(PANEL)" == oled || "$(PANEL)" == lcd ]] || { echo "add PANEL=oled or PANEL=lcd"; exit 1; }
+
+image: panel
 	PROOT=$(PROOT) image/build-image.sh --panel $(PANEL) --packages $(PKGDEST) --work $(B)/work --out $(B)/out-$(PANEL) --cache $(B)/cache
 
-verify-image:
+verify-image: panel
 	python3 -B tests/inspect-build.py image $(B)/out-$(PANEL) $(PANEL)
 
-vm-test:
+vm-test: panel
 	python3 -B tests/vm-test.py $(B)/out-$(PANEL)
 
-sbom:
+sbom: panel
 	python3 -I tools/sbom.py $(B)/out-$(PANEL) >$(B)/out-$(PANEL)/sbom.spdx.json
 
 clean:

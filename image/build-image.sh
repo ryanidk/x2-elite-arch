@@ -27,12 +27,17 @@ while (($#)); do
 done
 [[ $panel == oled || $panel == lcd ]] || fail '--panel must be oled or lcd'
 [[ -d $packages ]] || fail '--packages must be a directory'
-for dir in "$work" "$out"; do
+cache=${cache:-${work:+$work/cache}}
+for dir in "$work" "$out" "$cache"; do
   case $(realpath -m -- "${dir:-/}") in
     / | /dev* | /boot* | /efi* | /proc* | /sys* | /etc* | /usr*) fail "unusable directory '$dir'" ;;
   esac
 done
 ((EUID == 0)) || fail 'run this as root inside a container or virtual machine'
+# Package scripts run as root under proot, which redirects paths but is no
+# security boundary.
+[[ -n ${X2_ALLOW_HOST:-} ]] || systemd-detect-virt -q 2>/dev/null || [[ -e /.dockerenv || -e /run/.containerenv ]] ||
+  fail 'this looks like a real computer; use a container or virtual machine'
 [[ ! -d /sys/firmware/efi/efivars || -z $(ls -A /sys/firmware/efi/efivars) ]] ||
   fail 'EFI variables are visible here; use a container that hides them'
 for tool in bsdtar curl gpg mkfs.erofs mformat mcopy sgdisk sha256sum; do
@@ -41,7 +46,7 @@ done
 mkdir -p "$work" "$out"
 [[ -z $(ls -A "$out") ]] || fail "$out is not empty"
 out=$(realpath "$out") packages=$(realpath "$packages")
-cache=${cache:-$work/cache}; mkdir -p "$cache"; cache=$(realpath "$cache")
+mkdir -p "$cache"; cache=$(realpath "$cache")
 work=$(mktemp -d "$(realpath "$work")/build.XXXXXX")
 
 mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' | sort)
@@ -63,7 +68,8 @@ if [[ $(uname -m) != aarch64 ]]; then
 fi
 root=$work/root
 epoch=${SOURCE_DATE_EPOCH:-$(date +%s)}
-version=$(date -u -d "@$epoch" +%Y%m%d)-$panel
+# BUILD_NUMBER tells builds of one day apart.
+version=$(date -u -d "@$epoch" +%Y%m%d)${BUILD_NUMBER:+.$BUILD_NUMBER}-$panel
 extra=()
 # Run a program of the image. It gets a clean environment and a /dev without disks.
 inside() {
@@ -76,14 +82,16 @@ step 'Arch Linux ARM base system'
 if [[ -z $rootfs ]]; then
   rootfs=$cache/ArchLinuxARM-aarch64-latest.tar.gz
   for f in "$rootfs" "$rootfs.sig"; do
-    [[ -s $f ]] || curl -fsSL -o "$f" "https://os.archlinuxarm.org/os/${f##*/}"
+    [[ -s $f ]] && continue
+    curl -fsSL -o "$f.part" "https://os.archlinuxarm.org/os/${f##*/}"
+    mv "$f.part" "$f"
   done
 fi
 export GNUPGHOME=$work/gnupg
 mkdir -m700 "$GNUPGHOME"
 gpg --batch -q --import "$here/archlinuxarm.asc"
 gpg --batch --status-fd 1 --verify "$rootfs.sig" "$rootfs" 2>/dev/null |
-  grep -q '^\[GNUPG:\] VALIDSIG 68B3537F39A313B3E574D06777193F152BDBE6A6 ' || fail 'the base system has no valid signature'
+  grep -q '^\[GNUPG:\] VALIDSIG 68B3537F39A313B3E574D06777193F152BDBE6A6 ' || fail "$rootfs has no valid signature; delete it to download it again"
 mkdir -p "$root" "$work/dev/shm" "$work/boot"
 bsdtar -xpf "$rootfs" -C "$root"
 for dev in 'null 3' 'zero 5' 'full 7' 'random 8' 'urandom 9'; do
@@ -94,6 +102,7 @@ cp -L /etc/resolv.conf "$work/resolv.conf"
 
 step 'packages'
 list() { grep -vE '^\s*(#|$)' "$here/$1"; }
+cp "$root/etc/pacman.conf" "$work/pacman.conf"
 sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\nDisableSandbox/' "$root/etc/pacman.conf"
 inside bash -c 'pacman-key --init && pacman-key --populate archlinuxarm' >"$work/keys.log" 2>&1 ||
   { cat "$work/keys.log" >&2; fail 'could not set up the package signing keys'; }
@@ -111,7 +120,7 @@ inside pacman -Syu --noconfirm --needed "${add[@]}"
 # Built here a moment ago, so unsigned.
 inside pacman -U --noconfirm "${local[@]/#"$packages"//packages}"
 inside pacman -Q | sort >"$work/packages.txt"
-kernel=$(basename "$(dirname "$(grep -lx linux-surface-x2 "$root"/usr/lib/modules/*/pkgbase)")")
+kernel=$(basename "$(dirname "$root"/usr/lib/modules/*/surface-x2)")
 [[ $(ls "$root/usr/lib/modules") == "$kernel" ]] || fail 'the image has more than one kernel'
 
 step 'live settings'
@@ -128,7 +137,7 @@ echo 'LANG=C.UTF-8' >"$root/etc/locale.conf"
 : >"$root/etc/machine-id"
 unit() { inside systemctl --root=/ "$@"; }
 unit disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
-unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service
+unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service pacman-keys.service
 # Nothing may repair, grow, encrypt or register anything on this computer.
 unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-bless-boot.service \
   systemd-firstboot.service systemd-growfs-root.service systemd-repart.service systemd-homed.service \
@@ -137,6 +146,7 @@ unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-b
   suspend-then-hibernate.target
 # Build leftovers, the signing key made above, and Qualcomm firmware for other
 # devices (over 500 MB).
+cp "$work/pacman.conf" "$root/etc/pacman.conf"
 rm -rf "${root:?}/etc/pacman.d/gnupg" "${root:?}/etc/pacman.d/hooks" "${root:?}/packages"
 find "${root:?}/var/log" "${root:?}/var/lib/pacman/sync" -type f -delete
 find "${root:?}"/usr/share/{doc,gtk-doc,info,man} "${root:?}/usr/include" -mindepth 1 -delete 2>/dev/null || :
@@ -179,6 +189,7 @@ cp "$work/boot/bootaa64.efi" "$stick/EFI/BOOT/BOOTAA64.EFI"
 echo "$cmdline" >"$files/cmdline"
 cp "$work/packages.txt" "$files/packages.txt"
 (cd "$files" && sha256sum -- cmdline linux.efi packages.txt root.erofs >SHA256SUMS)
+(cd "$stick" && sha256sum -- EFI/BOOT/BOOTAA64.EFI >surface-x2/loader.sha256)
 python3 -I "$here/../tools/usb-files.py" menu "$stick"
 
 step 'disk image'

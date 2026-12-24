@@ -1,0 +1,20 @@
+Subject: [PATCH] drm/msm/a6xx: treat an unknown X2 speed bin as the slowest
+
+A chip whose speed bin is missing from the table got every clock, also those it
+is not rated for.
+---
+--- a/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
++++ b/drivers/gpu/drm/msm/adreno/a6xx_gpu.c
+@@ -2648,6 +2648,12 @@
+ 			"missing support for speed-bin: %u. Some OPPs may not be supported by hardware\n",
+ 			speedbin);
+ 		supp_hw = BIT(0); /* Default */
++		/*
++		 * Surface X2 build: BIT(0) allows every clock. For an X2 that
++		 * is not in the table, use only those its slowest bin allows.
++		 */
++		if (of_machine_is_compatible("qcom,mahua"))
++			supp_hw = BIT(4);
+ 	}
+ 
+ 	ret = devm_pm_opp_set_supported_hw(dev, &supp_hw, 1);

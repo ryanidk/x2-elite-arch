@@ -22,6 +22,7 @@ class UsbFiles(Case):
 
     def files(self, name, version, cmdline=CMDLINE):
         self.write(f"{name}/EFI/BOOT/BOOTAA64.EFI", "grub")
+        self.write(f"{name}/surface-x2/loader.sha256", hashlib.sha256(b"grub").hexdigest() + "  EFI/BOOT/BOOTAA64.EFI\n")
         sums = ""
         for f, data in {"cmdline": cmdline + "\n", "linux.efi": "uki " + version, "packages.txt": "a 1\n",
                         "root.erofs": "root " + version * 100}.items():
@@ -47,7 +48,52 @@ class UsbFiles(Case):
         menu = self.menu()
         self.assertLess(menu.index("20260202-oled"), menu.index("20260101-oled"))
         self.assertEqual(sorted(os.listdir(self.stick + "/surface-x2")),
-                         ["20260101-oled", "20260202-oled", "grub.cfg"])
+                         ["20260101-oled", "20260202-oled", "grub.cfg", "loader.sha256"])
+        self.assertIn("set fallback=3\n", menu)
+
+    def test_damaged_loader_or_menu(self):
+        usb.main(["verify", self.stick])
+        self.write("stick/EFI/BOOT/BOOTAA64.EFI", "grob")
+        self.fails("BOOTAA64.EFI is damaged", "verify", self.stick)
+        self.write("stick/EFI/BOOT/BOOTAA64.EFI", "grub")
+        self.write("stick/surface-x2/grub.cfg", self.menu().replace("module_blacklist=nvme", "quiet", 1))
+        self.fails("the menu does not match", "verify", self.stick)
+
+    def test_update_checks_before_it_copies(self):
+        new = self.files("new", "20260202-oled")
+        self.write("new/surface-x2/20260202-oled/root.erofs", "other")
+        with mock.patch.object(usb.shutil, "copyfile", side_effect=AssertionError("copied")):
+            self.fails("is damaged", "update", new, self.stick)
+
+    def test_menu_cannot_be_written_after_an_update(self):
+        with mock.patch.object(usb, "write_menu", side_effect=OSError("pulled out")), self.assertRaises(SystemExit) as e:
+            usb.main(["update", self.files("new", "20260202-oled"), self.stick])
+        self.assertIn("menu STICK 20260202-oled", str(e.exception))
+        usb.main(["menu", self.stick, "20260202-oled"])
+        usb.main(["verify", self.stick])
+
+    def test_menu_is_replaced_in_one_step(self):
+        before = self.menu()
+        with mock.patch.object(usb.os, "replace", side_effect=OSError("pulled out")), self.assertRaises(SystemExit):
+            usb.main(["menu", self.stick])
+        self.assertEqual(self.menu(), before)
+        usb.main(["menu", self.stick])
+        self.assertNotIn("grub.cfg.new", os.listdir(self.stick + "/surface-x2"))
+
+    def test_remove_keeps_an_intact_version_and_the_chosen_default(self):
+        for v in ("20260202-oled", "20260303-oled"):
+            usb.main(["update", self.files(v, v), self.stick])
+        usb.main(["menu", self.stick, "20260101-oled"])
+        usb.main(["remove", self.stick, "20260202-oled"])
+        self.assertLess(self.menu().index("20260101-oled"), self.menu().index("20260303-oled"))
+        self.write("stick/surface-x2/20260303-oled/root.erofs", "bad")
+        self.fails("no other version on the stick is intact", "remove", self.stick, "20260101-oled")
+
+    def test_remove_writes_the_menu_first(self):
+        usb.main(["update", self.files("new", "20260202-oled"), self.stick])
+        with mock.patch.object(usb.os, "rename", side_effect=OSError("pulled out")), self.assertRaises(SystemExit):
+            usb.main(["remove", self.stick, "20260101-oled"])
+        self.assertNotIn("20260101-oled", self.menu())
 
     def test_going_back(self):
         usb.main(["update", self.files("new", "20260202-oled"), self.stick])
@@ -152,4 +198,4 @@ class UsbFiles(Case):
         self.fails("not on the stick", "remove", self.stick, "../..")
         usb.main(["remove", self.stick, "20260101-oled"])
         self.assertNotIn("20260101", self.menu())
-        self.assertEqual(sorted(os.listdir(self.stick + "/surface-x2")), ["20260202-oled", "grub.cfg"])
+        self.assertEqual(sorted(os.listdir(self.stick + "/surface-x2")), ["20260202-oled", "grub.cfg", "loader.sha256"])

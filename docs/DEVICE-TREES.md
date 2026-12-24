@@ -13,13 +13,16 @@ Built with the kernel, from Omarchy's board tree plus our changes. They are inst
 
 | File | Change |
 |---|---|
-| `surface-pro-12-safety.dtsi` | SPSS link off, speaker bus and link off, CPU sensors slow the CPU at 95 °C |
+| `surface-pro-12-safety.dtsi` | SPSS link off, speaker bus and link off, CPU sensors slow the CPU at 95 °C, power chip memory read-only |
 | `surface-pro-12-live.dtsi` | `pcie5` (SSD) and its PHY off, both USB-C ports fixed to host mode |
 | `surface-pro-12-speakers.dtsi` | Turns the speaker bus and link back on |
 | patch 9010 | Switches off a USB controller that has no port |
 
 No register address, GPIO, interrupt, voltage, clock or memory region was added or changed. The changes only switch
-existing nodes off or on, and connect existing sensors to existing CPU cooling devices.
+existing nodes off or on, restrict them, and connect existing sensors to existing CPU cooling devices.
+
+In the live trees the USB-C ports cannot change role. After a USB4 dock is unplugged, that port may stay at USB 2 speed
+until the next start.
 
 ## Not used
 

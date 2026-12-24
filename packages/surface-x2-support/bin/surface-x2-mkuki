@@ -4,21 +4,30 @@
 # usage: surface-x2-mkuki --panel oled|lcd|none [--live] [--speakers]
 #                         [--config MKINITCPIO_CONF] [--cmdline TEXT]
 #                         [--kernel RELEASE] --output FILE
+#        surface-x2-mkuki --mark-good --output FILE
 #
-# Writes FILE and nothing else. FILE is replaced only once the new one has been
-# built and checked; the one it replaces is kept as FILE.old. It never touches a
-# boot entry, an EFI variable or a disk. --panel none leaves the device tree out,
-# for virtual machines.
+# Writes FILE and nothing else. FILE is replaced in one step, once the new one
+# has been built and checked; the one it replaces is kept as FILE.old. After FILE
+# has started successfully, --mark-good keeps a copy as FILE.good, which no later
+# build touches. This never changes a boot entry, an EFI variable or a disk.
+# --panel none leaves the device tree out, for virtual machines.
+#
+# Start FILE through a loader that hands it over in memory, as the live stick's
+# GRUB does. Started directly by UEFI, systemd's stub stores a permanent
+# LoaderBootSecret variable.
+#
+# The drivers in /usr/share/surface-x2/mkinitcpio.conf are always added.
 set -euo pipefail
 
 fail() { echo "surface-x2-mkuki: $*" >&2; exit 1; }
 
-panel='' live='' speakers='' config=/etc/mkinitcpio.conf cmdline='' kernel='' output=''
+panel='' live='' speakers='' good='' config='' cmdline='' kernel='' output=''
 modules=${SURFACE_X2_MODULES:-/usr/lib/modules}
 while (($#)); do
   case $1 in
     --live) live=1; shift; continue ;;
     --speakers) speakers=1; shift; continue ;;
+    --mark-good) good=1; shift; continue ;;
     --panel | --config | --cmdline | --kernel | --output)
       (($# >= 2)) || fail "$1 needs a value"
       printf -v "${1#--}" '%s' "$2"; shift 2 ;;
@@ -26,22 +35,47 @@ while (($#)); do
   esac
 done
 
-case $panel in
-  oled | lcd | none) ;;
-  '') fail '--panel is required: oled, lcd or none (surface-x2-detect prints it on the tablet)' ;;
-  *) fail "unknown panel '$panel'" ;;
-esac
+work=$(mktemp -d)
+temp=''
+trap 'rm -rf "${work:?}"; [[ -z $temp ]] || rm -f "$temp"' EXIT
+# Write $1 to $2 so that $2 is always either the old file or the whole new one.
+place() {
+  temp=$(mktemp "$2.XXXXXX")
+  if ! { cat -- "$1" >"$temp" && sync -- "$temp" && cmp -s "$1" "$temp"; }; then
+    fail "could not write $2; it was not changed"
+  fi
+  mv -fT -- "$temp" "$2"
+  temp=''
+  sync -- "$outdir"
+}
+
 [[ -n $output ]] || fail '--output is required'
 [[ -z $live || -z $speakers ]] || fail '--speakers cannot be combined with --live'
 [[ $output != /dev/* && ! -L $output ]] || fail "refusing to write to $output"
 [[ ! -e $output || -f $output ]] || fail "$output is not a regular file"
 outdir=$(dirname -- "$output")
 [[ -d $outdir && -w $outdir ]] || fail "$outdir is not a writable directory"
+for kept in "$output.old" "$output.good"; do
+  [[ ! -L $kept && (! -e $kept || -f $kept) ]] || fail "$kept is not a regular file"
+done
+
+if [[ -n $good ]]; then
+  [[ -s $output ]] || fail "$output does not exist"
+  place "$output" "$output.good"
+  echo "surface-x2-mkuki: kept a copy as $output.good"
+  exit 0
+fi
+
+case $panel in
+  oled | lcd | none) ;;
+  '') fail '--panel is required: oled, lcd or none (surface-x2-detect prints it on the tablet)' ;;
+  *) fail "unknown panel '$panel'" ;;
+esac
 
 if [[ -z $kernel ]]; then
   found=()
-  for base in "$modules"/*/pkgbase; do
-    [[ -r $base && $(<"$base") == linux-surface-x2 ]] && found+=("$(basename "$(dirname "$base")")")
+  for base in "$modules"/*/surface-x2; do
+    [[ -e $base ]] && found+=("$(basename "$(dirname "$base")")")
   done
   ((${#found[@]} == 1)) || fail "expected one linux-surface-x2 kernel, found ${#found[@]}; use --kernel"
   kernel=${found[0]}
@@ -61,9 +95,17 @@ if [[ $panel != none ]]; then
   args+=("--devicetree=$tree")
 fi
 
-work=$(mktemp -d)
-trap 'rm -rf "$work"; rm -f "$output.new"' EXIT
-mkinitcpio -k "$dir/vmlinuz" --kernelimage "$dir/vmlinuz" -c "$config" -g "$work/initramfs" 2>"$work/log" >"$work/out" ||
+{
+  if [[ -n $config ]]; then
+    printf 'source %q\n' "$config"
+  else
+    echo 'source /etc/mkinitcpio.conf'
+    # shellcheck disable=SC2016 # expanded later, by mkinitcpio
+    echo 'for _x2_conf in /etc/mkinitcpio.conf.d/*.conf; do [[ -r $_x2_conf ]] && source "$_x2_conf"; done; unset _x2_conf'
+  fi
+  echo 'source /usr/share/surface-x2/mkinitcpio.conf'
+} >"$work/mkinitcpio.conf"
+mkinitcpio -k "$dir/vmlinuz" --kernelimage "$dir/vmlinuz" -c "$work/mkinitcpio.conf" -g "$work/initramfs" 2>"$work/log" >"$work/out" ||
   { cat "$work/out" "$work/log" >&2; fail 'mkinitcpio failed; nothing was changed'; }
 cat "$work/out"; cat "$work/log" >&2
 [[ -s $work/initramfs ]] || fail 'mkinitcpio produced nothing'
@@ -76,13 +118,6 @@ for want in .linux .initrd .cmdline .uname $([[ $panel == none ]] || echo .dtb);
   [[ " $sections" == *" $want "* ]] || fail "the new image has no $want section; nothing was changed"
 done
 
-# Same directory, so the last step is a rename.
-cp -- "$work/uki.efi" "$output.new"
-sync -- "$output.new"
-cmp -s "$work/uki.efi" "$output.new" || fail "could not write $output.new; $output was not changed"
-if [[ -f $output ]]; then
-  mv -f -- "$output" "$output.old"
-fi
-mv -f -- "$output.new" "$output"
-sync -- "$outdir"
+[[ ! -f $output ]] || place "$output" "$output.old"
+place "$work/uki.efi" "$output"
 echo "surface-x2-mkuki: $output ($(stat -c %s "$output") bytes, $kernel, panel $panel)"

@@ -1,0 +1,53 @@
+Subject: [PATCH] rtc: surface: never set the clock
+
+The controller's clock is the one Windows reads. Not even hwclock may change it.
+---
+--- a/drivers/rtc/rtc-surface.c
++++ b/drivers/rtc/rtc-surface.c
+@@ -26,13 +26,6 @@
+ 	.command_id      = 0x10,
+ });
+ 
+-SSAM_DEFINE_SYNC_REQUEST_W(__ssam_rtc_set_unix_time, __le32, {
+-	.target_category = SSAM_SSH_TC_SAM,
+-	.target_id       = SSAM_SSH_TID_SAM,
+-	.instance_id     = 0x00,
+-	.command_id      = 0x0f,
+-});
+-
+ static int ssam_rtc_get_unix_time(struct surface_rtc *srtc, u32 *time)
+ {
+ 	__le32 time_le;
+@@ -46,13 +39,6 @@
+ 	return 0;
+ }
+ 
+-static int ssam_rtc_set_unix_time(struct surface_rtc *srtc, u32 time)
+-{
+-	__le32 time_le = cpu_to_le32(time);
+-
+-	return __ssam_rtc_set_unix_time(srtc->sdev->ctrl, &time_le);
+-}
+-
+ static int surface_rtc_read_time(struct device *dev, struct rtc_time *tm)
+ {
+ 	struct surface_rtc *srtc = dev_get_drvdata(dev);
+@@ -67,17 +53,9 @@
+ 	return 0;
+ }
+ 
+-static int surface_rtc_set_time(struct device *dev, struct rtc_time *tm)
+-{
+-	struct surface_rtc *srtc = dev_get_drvdata(dev);
+-	time64_t time = rtc_tm_to_time64(tm);
+-
+-	return ssam_rtc_set_unix_time(srtc, (u32)time);
+-}
+-
+ static const struct rtc_class_ops surface_rtc_ops = {
+ 	.read_time = surface_rtc_read_time,
+-	.set_time = surface_rtc_set_time,
++	/* Surface X2 build: no .set_time. Windows reads this clock too. */
+ };
+ 
+ static int surface_rtc_probe(struct ssam_device *sdev)

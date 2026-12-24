@@ -18,7 +18,7 @@ validpgpkeys=(647F28654894E3BD457199BE38DBBDC86092693E) # Greg Kroah-Hartman
 
 export ARCH=arm64
 export KBUILD_BUILD_HOST=surface-arch KBUILD_BUILD_USER=$pkgname
-export KBUILD_BUILD_TIMESTAMP="@${SOURCE_DATE_EPOCH:-1796515200}"
+export KBUILD_BUILD_TIMESTAMP="@${X2_EPOCH:-1796515200}"
 [[ $(uname -m) == aarch64 ]] || export CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-}
 
 # With CCACHE=1 the compiler runs through ccache.
@@ -61,12 +61,14 @@ build() {
 }
 
 package() {
-  depends=(coreutils initramfs kmod)
-  optdepends=('surface-pro-12-support: board support, boot images and safety checks')
+  depends=(coreutils kmod)
+  optdepends=('surface-x2-support: board support, boot images and safety checks')
   cd "linux-$pkgver"
   local dir="$pkgdir/usr/lib/modules/$(<version)" tree
   install -Dm644 arch/arm64/boot/Image "$dir/vmlinuz"
-  echo "$pkgname" | install -Dm644 /dev/stdin "$dir/pkgbase"
+  # Not "pkgbase": that would make mkinitcpio's hook write a kernel to /boot,
+  # which can be the partition Windows starts from. surface-x2-mkuki uses this.
+  echo "$pkgname $pkgver-$pkgrel" | install -Dm644 /dev/stdin "$dir/surface-x2"
   install -Dm644 .config "$dir/config"
   # The trees live next to the modules, so they can never come from another build.
   for tree in "$startdir"/dts/*.dts; do

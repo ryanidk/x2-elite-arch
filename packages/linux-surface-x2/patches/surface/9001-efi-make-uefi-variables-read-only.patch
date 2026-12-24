@@ -2,12 +2,120 @@ Subject: [PATCH] efi: make UEFI variables read-only
 
 Reading variables is needed for the Wi-Fi and Bluetooth addresses. Writing them
 is never needed, and boot entries, Secure Boot keys and Microsoft's own settings
-live there. Refuse every write in the one function all callers go through, and
-report no write support so efivarfs mounts read-only.
+live there. Refuse writes in both layers: the efivar functions, which cover the
+Qualcomm secure firmware interface, and the UEFI runtime call itself, which
+efibc uses directly. Report no write support so efivarfs mounts read-only, and
+do not let the start-up code delete a random seed variable.
 ---
+--- a/drivers/firmware/efi/runtime-wrappers.c
++++ b/drivers/firmware/efi/runtime-wrappers.c
+@@ -470,42 +470,14 @@
+ 	return status;
+ }
+ 
++/* Surface X2 build: UEFI variables are read-only for every caller. */
+ static efi_status_t virt_efi_set_variable(efi_char16_t *name,
+ 					  efi_guid_t *vendor,
+ 					  u32 attr,
+ 					  unsigned long data_size,
+ 					  void *data)
+ {
+-	efi_status_t status;
+-
+-	if (down_interruptible(&efi_runtime_lock))
+-		return EFI_ABORTED;
+-	status = efi_queue_work(SET_VARIABLE, name, vendor, attr, data_size,
+-				data);
+-	up(&efi_runtime_lock);
+-	return status;
+-}
+-
+-static efi_status_t __nocfi
+-virt_efi_set_variable_nb(efi_char16_t *name, efi_guid_t *vendor, u32 attr,
+-			 unsigned long data_size, void *data)
+-{
+-	efi_status_t status;
+-
+-	if (down_trylock(&efi_runtime_lock))
+-		return EFI_NOT_READY;
+-
+-	if (!efi_enabled(EFI_RUNTIME_SERVICES)) {
+-		up(&efi_runtime_lock);
+-		return EFI_DEVICE_ERROR;
+-	}
+-
+-	efi_runtime_lock_owner = current;
+-	status = efi_call_virt_pointer(efi.runtime, set_variable, name, vendor,
+-				       attr, data_size, data);
+-	efi_runtime_lock_owner = NULL;
+-	up(&efi_runtime_lock);
+-	return status;
++	return EFI_WRITE_PROTECTED;
+ }
+ 
+ 
+@@ -633,7 +605,7 @@
+ 	efi.get_variable		    = virt_efi_get_variable;
+ 	efi.get_next_variable		    = virt_efi_get_next_variable;
+ 	efi.set_variable		    = virt_efi_set_variable;
+-	efi.set_variable_nonblocking	    = virt_efi_set_variable_nb;
++	efi.set_variable_nonblocking	    = virt_efi_set_variable;
+ 	efi.get_next_high_mono_count	    = virt_efi_get_next_high_mono_count;
+ 	efi.reset_system 		    = virt_efi_reset_system;
+ 	efi.query_variable_info		    = virt_efi_query_variable_info;
+--- a/drivers/firmware/efi/libstub/random.c
++++ b/drivers/firmware/efi/libstub/random.c
+@@ -130,17 +130,11 @@
+ 		status = get_efi_var(L"RandomSeed", &rng_table_guid, NULL,
+ 				     &nv_seed_size, seed->bits + offset);
+ 
+-		if (status == EFI_SUCCESS)
+-			/*
+-			 * We delete the seed here, and /hope/ that this causes
+-			 * EFI to also zero out its representation on disk.
+-			 * This is somewhat idealistic, but overwriting the
+-			 * variable with zeros is likely just as fraught too.
+-			 * TODO: in the future, maybe we can hash it forward
+-			 * instead, and write a new seed.
+-			 */
+-			status = set_efi_var(L"RandomSeed", &rng_table_guid, 0,
+-					     0, NULL);
++		/*
++		 * Surface X2 build: a used seed would have to be deleted, and
++		 * UEFI variables are never written. Leave it unused instead.
++		 */
++		status = EFI_WRITE_PROTECTED;
+ 
+ 		if (status == EFI_SUCCESS)
+ 			offset += nv_seed_size;
 --- a/drivers/firmware/efi/vars.c
 +++ b/drivers/firmware/efi/vars.c
-@@ -131,7 +131,8 @@
+@@ -23,24 +23,6 @@
+ 
+ static DEFINE_SEMAPHORE(efivars_lock, 1);
+ 
+-static efi_status_t check_var_size(bool nonblocking, u32 attributes,
+-				   unsigned long size)
+-{
+-	const struct efivar_operations *fops;
+-	efi_status_t status;
+-
+-	fops = __efivars->ops;
+-
+-	if (!fops->query_variable_store)
+-		status = EFI_UNSUPPORTED;
+-	else
+-		status = fops->query_variable_store(attributes, size,
+-						    nonblocking);
+-	if (status == EFI_UNSUPPORTED)
+-		return (size <= SZ_64K) ? EFI_SUCCESS : EFI_OUT_OF_RESOURCES;
+-	return status;
+-}
+-
+ /**
+  * efivar_is_available - check if efivars is available
+  *
+@@ -131,7 +113,8 @@
  
  bool efivar_supports_writes(void)
  {
@@ -17,7 +125,7 @@ report no write support so efivarfs mounts read-only.
  }
  EXPORT_SYMBOL_GPL(efivar_supports_writes);
  
-@@ -210,27 +211,8 @@
+@@ -210,27 +193,8 @@
  					u32 attr, unsigned long data_size,
  					void *data, bool nonblocking)
  {

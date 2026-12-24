@@ -1,0 +1,13 @@
+[Unit]
+Description=Create this start's package signing keys
+ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg
+After=basic.target
+
+[Service]
+Type=oneshot
+Nice=19
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinuxarm
+
+[Install]
+WantedBy=multi-user.target

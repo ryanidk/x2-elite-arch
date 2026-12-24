@@ -85,7 +85,8 @@ def check_efi():
 
 
 def check_storage():
-    live = os.path.exists(at("/run/surface-x2/live"))
+    live = os.path.exists(at("/run/surface-x2/live")) or "nvme" in blacklist() or any(
+        m.startswith("x2-root / ") for m in read("/proc/self/mounts").splitlines())
     disks = [os.path.basename(d) for d in files("/sys/class/block/*") if "/nvme" in os.path.realpath(d)
              or os.path.basename(d).startswith("nvme")]
     if not live:
@@ -111,10 +112,12 @@ def check_heat():
             temps[read(os.path.relpath(f"{zone}/type", ROOT))] = int(value) / 1000
     if temps:
         name = max(temps, key=temps.get)
-        level = "ok" if temps[name] < 90 else "warn"
-        say(level, "temperature", f"{len(temps)} sensors, hottest {name} at {temps[name]:.0f} °C")
-    else:
-        say("FAIL", "temperature", "no sensors: turn the tablet off, nothing limits its heat")
+        say("ok" if temps[name] < 90 else "FAIL", "temperature",
+            f"{len(temps)} sensors, hottest {name} at {temps[name]:.0f} °C" + ("" if temps[name] < 90 else ": turn the tablet off"))
+    # Each of the 12 cores has two sensors. A running chip is never at 0 °C.
+    cpu = [t for name, t in temps.items() if re.match(r"cpu-\d-\d-\d", name) and 5 < t < 125]
+    say("ok" if len(cpu) == 24 else "FAIL", "CPU sensors",
+        f"{len(cpu)} of 24 give a believable value" + ("" if len(cpu) == 24 else ": turn the tablet off, nothing may limit its heat"))
     coolers = [read(os.path.relpath(c, ROOT)) for c in files("/sys/class/thermal/cooling_device*/type")]
     count = sum("cpufreq" in c for c in coolers)
     say("ok" if count else "FAIL", "CPU throttling", f"{count} cooling devices")

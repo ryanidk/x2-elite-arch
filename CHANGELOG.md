@@ -7,6 +7,8 @@
 - The keyboard cover's firmware update interface is gone.
 - The TPM's secure storage drivers and device nodes are gone.
 - Speakers are off. An opt-in device tree turns them on, limited to -18 dB by the kernel.
+- The charge limit, the clock and the firmware storage are read-only. Raw I2C and firmware debug access are gone.
+- An X2 whose graphics speed grade is unknown runs at the lowest grade's clocks. Upstream allows every clock.
 - CPU cores slow down at 95 °C. The upstream trees only had a shutdown limit.
 - The unused USB controller that woke the tablet every five minutes is off
   ([omarchy-pkgs#6089](https://github.com/omacom/omarchy-pkgs/pull/6089)).

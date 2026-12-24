@@ -1,0 +1,3 @@
+# The audio processor reports every 1% of battery used, which would wake a
+# sleeping tablet about every five minutes. From Omarchy's sleep-wakeups.sh.
+ACTION=="add|change", SUBSYSTEM=="wakeup", ATTR{device/rpmsg_name}=="lpass", ATTR{device/power/wakeup}="disabled"

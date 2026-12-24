@@ -1,0 +1,16 @@
+Subject: [PATCH] firmware: qcom: scm: refuse writes to firmware storage
+
+The only user is compiled out. Close the function too.
+---
+--- a/drivers/firmware/qcom/qcom_scm.c
++++ b/drivers/firmware/qcom/qcom_scm.c
+@@ -2718,7 +2718,8 @@
+ 
+ int qcom_scm_storage_write(u64 lba, const void *data, size_t size)
+ {
+-	return qcom_scm_storage_access(2, lba, (void *)data, size);
++	/* Surface X2 build: firmware storage is never written. */
++	return -EPERM;
+ }
+ EXPORT_SYMBOL_GPL(qcom_scm_storage_write);
+ 

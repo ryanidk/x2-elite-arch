@@ -20,4 +20,8 @@
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - One USB-C plug direction may run at USB 2 speed in safe mode.
 - A start copies the whole system from the stick, which can take a minute.
+- `pacman` works after the signing keys are made, about a minute after the start. The package list must be fetched first
+  with `pacman -Sy`. Everything installed is gone after a restart.
+- `ddcutil` and `i2cdetect` do not work. The interface they need can write to power chips.
+- The charge limit can be read but not set.
 - UEFI 6.4600.155 is older than every unit in the upstream reports.
