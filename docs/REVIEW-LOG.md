@@ -73,3 +73,21 @@ Found by the author's own tests in this cycle:
 
 Not changed: Linux restarts the audio and compute processors after a crash without a limit. A lesser kernel error (oops) does
 not restart the tablet, so that it can be read. The chip's watchdog is not armed until it has been tested on the tablet.
+
+## Cycle 3: the changes themselves
+
+A ninth reviewer read everything changed since cycle 2 and compared it with the rebuilt kernel and image. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | Patch 9009 as first written could delay Linux's orderly shutdown on some power chips. Their own shutdown was not affected | Stage 2 counts as critical. The limits are logged |
+| P2 | GRUB took an empty hash file for a match | Refused. VM case added |
+| P3 | A kernel panic still stopped the USB-C processor | Not any more (patch 9012) |
+| P3 | The check for listening services missed names with a hyphen. One more service could be started | Pattern widened, service masked |
+| P3 | The VM's power-off check would have accepted a crash | It wants "Power down" and no panic |
+| P3 | `update` took an older build from the same day | Compares day and number |
+| P3 | The command that saves the report failed on a FAT stick | Fixed |
+| P3 | Root could switch a temperature zone off, though the audit said no program could raise a limit | Read-only now (patch 9009) |
+
+Not changed: if a stick fails to read exactly the hash file once, and the boot image is damaged too, GRUB would start it.
+`usb-files.py verify` finds such a stick.

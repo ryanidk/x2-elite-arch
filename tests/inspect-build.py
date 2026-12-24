@@ -324,8 +324,8 @@ def image(out, panel):
         check("image: processor, network and Bluetooth services on", {
             "surface-x2-dsp.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
         # Whatever a future systemd adds must be looked at before it gets in.
-        disks = re.compile(r"systemd-(repart|sysinstall|bootctl|cryptenroll|factory-reset|storage\w*|sysupdate|growfs.*|bless-boot"
-                           r"|boot-.*|tpm2-setup.*|pcrlock)(@?\.service|\.socket|\.timer)|(system-install|factory-reset|storage-target-mode)\.target")
+        disks = re.compile(r"systemd-(repart|sysinstall|bootctl|cryptenroll.*|factory-reset.*|storage.*|sysupdate.*|growfs.*"
+                           r"|bless-boot|boot-.*|tpm2-setup.*|pcrlock.*)(@?\.service|\.socket|\.timer)|(system-install|factory-reset|storage-target-mode)\.target")
         started = {os.path.basename(p) for d in ("usr/lib", "etc") for t_ in ("sockets", "timers", "sysinit", "basic", "multi-user", "local-fs")
                    for p in glob.glob(f"{root}/{d}/systemd/system/{t_}.target.wants/*")}
         open_ = sorted(u for u in started if disks.fullmatch(u) and
@@ -366,7 +366,7 @@ def image(out, panel):
             menu = f.read()
         # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
         check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
-        check("image: the menu checks every boot image first", menu.count("  if hashsum --hash=sha256") == menu.count("    linux ") >= 3)
+        check("image: the menu checks every boot image first", menu.count("/boot.sha256 ] && hashsum --hash=sha256") == menu.count("    linux ") >= 3)
         check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
 
 

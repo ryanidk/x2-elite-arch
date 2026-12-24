@@ -30,8 +30,8 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | R21 | P2 | Camera and video power stays on because their drivers are missing | Drivers required by the policy | Closed in software |
 | R18 | P2 | First start with a fault nobody has seen, such as a hang while hot | Restart after a crash or a freeze, instructions to turn off. If all processors freeze at once nothing restarts it | Open until tried |
 | R22 | P1 | Linux changes a lasting setting in the embedded controller | Power profile driver left out, battery alarm and charge limit not sent (patches 9004, 9008) | Closed in software |
-| R23 | P2 | Linux weakens the power chips' own overheating shutdown | Their limits are read, never written (patch 9009) | Closed in software |
-| R24 | P2 | The USB-C processor crashes and is switched off | Left alone (patch 9012) | Closed in software |
+| R23 | P2 | Linux weakens the power chips' own overheating shutdown | Their limits are read, never written, and logged (patch 9009). Which chip version and limits this tablet has is unknown | Closed in software. Read the log at the first start |
+| R24 | P2 | The USB-C processor crashes and is switched off | Left alone, also in a kernel panic (patch 9012) | Closed in software |
 | R25 | P1 | A damaged boot image starts with a wrong value in the device tree | GRUB checks its hash first | Closed in software |
 | R26 | P2 | systemd's own installer or partitioner is used on another USB disk | Removed or masked | Closed in software |
 

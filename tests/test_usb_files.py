@@ -136,6 +136,9 @@ class UsbFiles(Case):
         """An older version must not go into the folder with the new build."""
         old = self.files("old", "20251231-oled")
         self.fails("Are the two folders swapped", "update", old, self.stick)
+        for version in ("20260101.2-oled", "20260101.10-oled"):
+            usb.main(["update", self.files("new" + version, version), self.stick])
+        self.fails("Are the two folders swapped", "update", self.files("same", "20260101.3-oled"), self.stick)
 
     def test_new_loader_is_mentioned(self):
         new = self.files("new", "20260202-oled")
@@ -148,7 +151,7 @@ class UsbFiles(Case):
         menu = self.menu()
         self.assertEqual(menu.count("linux.efi clk"), 3)
         for block in menu.split("menuentry ")[1:4]:
-            check, start = block.index("if hashsum --hash=sha256 --check=/surface-x2/20260101-oled/boot.sha256"), block.index("    linux ")
+            check, start = block.index("if [ -s /surface-x2/20260101-oled/boot.sha256 ] && hashsum --hash=sha256 --check=/surface-x2/20260101-oled/boot.sha256"), block.index("    linux ")
             self.assertLess(check, start)
 
     def test_hash_for_the_menu_must_match(self):

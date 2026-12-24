@@ -806,8 +806,8 @@ df06be67602a2e6aba2021761ad24bf887885de469730585c52597ca63b06ca9  patches/surfac
 713547a5df76855834cf444ff0139a2741686d52910b7a86fe75df263d04c880  patches/surface/9006-firmware-qcom-scm-refuse-storage-writes.patch
 a73a85a7759f66b9850b6aeea003aa1f0e19dfd0d41615cc8dd3bd484dcd7f21  patches/surface/9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch
 40b5aada5dd1408f175f896667a3a9d8efe07c6ec62a3810e54f074bb4c9be41  patches/surface/9008-power-supply-surface-battery-keep-the-alarm-local.patch
-4f8319b43b56f7e3a3f2270f14dffe54c34ba510334f79f38830c57532bcd1be  patches/surface/9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch
+381969fd5bb93d85d395a52bd369ab3c14cfd0f3acf3bbecbf433d78cf309f2d  patches/surface/9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch
 6f67b4bc5d4be610d8051bed8f8ddde4f8c19b3987a353f03c3d3a25f0f72df1  patches/surface/9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
 a3ff270e0a1e6fd096130e11e9c70e0867115798ab8c6f395b2966f0a5dc237d  patches/surface/9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch
-7a7cb57f7dc4287706773bb2080444c958c8d28b8a41106a2268615967d4820a  patches/surface/9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch
+441c3956fef6f6e1ebeec7356292f16e1eb722732993594905b4f4ec3c281868  patches/surface/9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch
 dcc3649ac3ea73afd043b2a6a7e36ab3497be14e744f605856c3c0c0022e90c4  patches/surface/series

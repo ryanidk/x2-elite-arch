@@ -44,7 +44,7 @@ if [ -n "$supported" ]; then
 ENTRY = """\
 menuentry "{title}" {{
   echo "Checking the boot image..."
-  if hashsum --hash=sha256 --check=/surface-x2/{version}/boot.sha256 --prefix=/surface-x2/{version}; then
+  if [ -s /surface-x2/{version}/boot.sha256 ] && hashsum --hash=sha256 --check=/surface-x2/{version}/boot.sha256 --prefix=/surface-x2/{version}; then
     linux /surface-x2/{version}/linux.efi {cmdline}
   else
     echo "The boot image is damaged and was not started. Copy the files to the stick again."
@@ -87,11 +87,17 @@ def stick_dir(path):
     return base
 
 
+def age(version):
+    """20261224.2-oled -> (20261224, 2)"""
+    day, _, number = version.split("-")[0].partition(".")
+    return int(day), int(number or 0)
+
+
 def versions(base):
     """Complete versions, newest first."""
     names = [n for n in os.listdir(base) if VERSION.fullmatch(n) and
              all(os.path.isfile(os.path.join(base, n, f)) for f in FILES + ("SHA256SUMS",))]
-    return sorted(names, reverse=True)
+    return sorted(names, key=age, reverse=True)
 
 
 def verify(folder):
@@ -223,8 +229,8 @@ def update(source, stick):
     old = versions(base)
     if old and old[0].split("-")[1] != version.split("-")[1]:
         raise Error(f"the stick has {old[0]}, for another panel than {version}")
-    if old and version[:8] < old[0][:8]:
-        raise Error(f"{version} is older than {old[0]} on the stick. Are the two folders swapped? NEW comes first")
+    if old and age(version) < max(map(age, old)):
+        raise Error(f"{version} is older than {max(old, key=age)} on the stick. Are the two folders swapped? NEW comes first")
     need = sum(os.path.getsize(os.path.join(new, version, f)) for f in FILES) + (32 << 20)
     if shutil.disk_usage(base).free < need:
         raise Error(f"not enough space on the stick: {need >> 20} MiB needed")

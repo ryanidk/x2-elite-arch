@@ -18,6 +18,13 @@
 | 11 | Load test, see below | Temperatures level off, at the latest near 95 °C | Turn off above 100 °C. Stop |
 | 12 | `systemctl suspend` for 10 minutes | Wakes, little battery used | Report |
 
+Also at step 2, note what the power chips' firmware allows. Three rising numbers per chip are expected, in thousandths of
+a degree. Report them:
+
+```bash
+sudo dmesg | grep "limits set by firmware"
+```
+
 ## Load test
 
 Do not leave the tablet while this runs. Start `tmux`, press Ctrl+B then `"` for a second pane, and show the four highest
@@ -53,7 +60,7 @@ sudo surface-x2-check --report /tmp/report.txt
 Read the report before you share it. To keep it, plug in another stick, find its name with `lsblk`, and replace `sdX1`:
 
 ```bash
-sudo mount /dev/sdX1 /mnt && cp /tmp/report.txt /mnt/ && sudo umount /mnt
+sudo mount /dev/sdX1 /mnt && sudo cp /tmp/report.txt /mnt/; sudo umount /mnt
 ```
 
 Speakers and installation are not part of this list.

@@ -2,11 +2,48 @@ Subject: [PATCH] thermal: keep the limits the firmware and the device tree set
 
 On some power chips the driver turns the automatic shutdown at stage 2 off and
 relies on Linux for it. Leave the thresholds and the shutdown as the firmware set
-them, and do not let programs change temperature limits.
+them, log them, and take stage 2 as critical if it is close to the critical trip.
+Do not let programs change temperature limits or switch a zone off.
 ---
 --- a/drivers/thermal/qcom/qcom-spmi-temp-alarm.c
 +++ b/drivers/thermal/qcom/qcom-spmi-temp-alarm.c
-@@ -742,9 +742,10 @@
+@@ -120,6 +120,9 @@
+ /* Temperature in Milli Celsius reported during stage 0 if no ADC is present */
+ #define DEFAULT_TEMP			37000
+ 
++/* How far the firmware's stage 2 can be below the critical trip */
++#define CRIT_TEMP_MARGIN		15000
++
+ struct qpnp_tm_chip;
+ 
+ struct spmi_temp_alarm_data {
+@@ -145,6 +148,7 @@
+ 	bool				initialized;
+ 	bool				require_stage2_shutdown;
+ 	long				temp_thresh_map[STAGE_COUNT];
++	int				crit_temp;
+ 
+ 	struct iio_channel		*adc;
+ };
+@@ -293,6 +297,17 @@
+ 		mutex_unlock(&chip->lock);
+ 		if (ret < 0)
+ 			return ret;
++
++		/*
++		 * Surface X2 build: stage 2 is the chip's own shutdown stage.
++		 * The firmware's threshold can be just below the critical trip,
++		 * so report that trip, for an orderly shutdown at once.
++		 */
++		if (chip->stage >= 2 && chip->temp < chip->crit_temp &&
++		    chip->temp_thresh_map[STAGE2] >= chip->crit_temp - CRIT_TEMP_MARGIN) {
++			*temp = chip->crit_temp;
++			return 0;
++		}
+ 	} else {
+ 		ret = iio_read_channel_processed(chip->adc, &mili_celsius);
+ 		if (ret < 0)
+@@ -742,9 +757,15 @@
  	int ret;
  	u8 reg;
  
@@ -17,6 +54,11 @@ them, and do not let programs change temperature limits.
 +	 * Surface X2 build: keep the limits and the automatic shutdown that the
 +	 * firmware set up. The thresholds in use were read at probe.
 +	 */
++	if (thermal_zone_get_crit_temp(chip->tz_dev, &chip->crit_temp))
++		chip->crit_temp = 0;
++	dev_info(chip->dev, "type %#x, limits set by firmware: %ld, %ld, %ld mC\n",
++		 chip->subtype, chip->temp_thresh_map[STAGE1],
++		 chip->temp_thresh_map[STAGE2], chip->temp_thresh_map[STAGE3]);
  
  	/* Enable the thermal alarm PMIC module in always-on mode. */
  	reg = ALARM_CTRL_FORCE_ENABLE;
@@ -32,3 +74,72 @@ them, and do not let programs change temperature limits.
  
  	trip->priv = np;
  
+--- a/drivers/thermal/thermal_sysfs.c
++++ b/drivers/thermal/thermal_sysfs.c
+@@ -61,26 +61,6 @@
+ 		str_enabled_disabled(tz->mode == THERMAL_DEVICE_ENABLED));
+ }
+ 
+-static ssize_t
+-mode_store(struct device *dev, struct device_attribute *attr,
+-	   const char *buf, size_t count)
+-{
+-	struct thermal_zone_device *tz = to_thermal_zone(dev);
+-	int result;
+-
+-	if (!strncmp(buf, "enabled", sizeof("enabled") - 1))
+-		result = thermal_zone_device_enable(tz);
+-	else if (!strncmp(buf, "disabled", sizeof("disabled") - 1))
+-		result = thermal_zone_device_disable(tz);
+-	else
+-		result = -EINVAL;
+-
+-	if (result)
+-		return result;
+-
+-	return count;
+-}
+-
+ #define thermal_trip_of_attr(_ptr_, _attr_)				\
+ 	({								\
+ 		struct thermal_trip_desc *td;				\
+@@ -191,23 +171,6 @@
+ }
+ 
+ static ssize_t
+-policy_store(struct device *dev, struct device_attribute *attr,
+-	     const char *buf, size_t count)
+-{
+-	struct thermal_zone_device *tz = to_thermal_zone(dev);
+-	char name[THERMAL_NAME_LENGTH];
+-	int ret;
+-
+-	strscpy(name, buf);
+-
+-	ret = thermal_zone_device_set_policy(tz, name);
+-	if (!ret)
+-		ret = count;
+-
+-	return ret;
+-}
+-
+-static ssize_t
+ policy_show(struct device *dev, struct device_attribute *devattr, char *buf)
+ {
+ 	struct thermal_zone_device *tz = to_thermal_zone(dev);
+@@ -330,12 +293,13 @@
+  */
+ static DEVICE_ATTR_RO(type);
+ static DEVICE_ATTR_RO(temp);
+-static DEVICE_ATTR_RW(policy);
++/* Surface X2 build: a zone cannot be switched off or left to a program. */
++static DEVICE_ATTR_RO(policy);
+ static DEVICE_ATTR_RO(available_policies);
+ static DEVICE_ATTR_RW(sustainable_power);
+ 
+ /* These thermal zone device attributes are created based on conditions */
+-static DEVICE_ATTR_RW(mode);
++static DEVICE_ATTR_RO(mode);
+ 
+ /* These attributes are unconditionally added to a thermal zone */
+ static struct attribute *thermal_zone_dev_attrs[] = {

@@ -149,7 +149,7 @@ unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-b
 # any program could start through a socket. The first one below only makes
 # turning off slower: there is no root disk to let go of.
 unit mask system-install.target factory-reset.target storage-target-mode.target \
-  mkinitcpio-generate-shutdown-ramfs.service systemd-sysinstall.service systemd-storagetm.service systemd-sysupdate.service systemd-sysupdate.timer \
+  mkinitcpio-generate-shutdown-ramfs.service systemd-sysinstall.service systemd-storagetm.service systemd-sysupdated.service systemd-sysupdate.service systemd-sysupdate.timer \
   systemd-{repart,sysinstall,bootctl,cryptenroll,factory-reset,storage-block,storage-fs,sysupdate,pcrlock}{.socket,@.service}
 rm -f "${root:?}/usr/bin/systemd-sysinstall"
 # Build leftovers, the signing key made above, and Qualcomm firmware for other

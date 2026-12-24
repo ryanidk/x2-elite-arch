@@ -97,6 +97,7 @@ class Machine:
         except AssertionError as e:
             if "the machine stopped" not in str(e):
                 raise AssertionError(f"it did not turn off within {seconds * SPEED:.0f} s") from None
+        assert "Kernel panic" not in self.text and "Power down" in self.text, "it stopped without turning itself off"
 
     def type(self, text):
         self.serial.sendall(text.encode())
@@ -284,6 +285,18 @@ def damaged_kernel(tmp, out):
         m.stop()
 
 
+def missing_hash(tmp, out):
+    """An empty hash file: GRUB does not take that for a match."""
+    m = Machine(tmp, make_stick(tmp, out, lambda base: open(f"{base}/boot.sha256", "w").close()))
+    try:
+        m.wait("safe mode", 120)
+        m.type("\r")
+        m.wait("damaged and was not started", 120)
+        assert "surface-x2-live" not in m.text
+    finally:
+        m.stop()
+
+
 def shipped_image(tmp, out):
     """The disk image as built: its loader and menu work. Its kernel needs a Surface and is not started."""
     disk, = glob.glob(f"{out}/surface-x2-*.img")
@@ -365,7 +378,7 @@ def missing(tmp, out):
     rescue(tmp, out, lambda base: os.remove(f"{base}/root.erofs"), "looking for the USB stick")
 
 
-CASES = {f.__name__: f for f in (live, safe_mode, fallback, damaged_kernel, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
+CASES = {f.__name__: f for f in (live, safe_mode, fallback, damaged_kernel, missing_hash, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
 
 
 def run(name, out):

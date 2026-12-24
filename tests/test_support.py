@@ -242,8 +242,8 @@ class Repository(Case):
             "9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch": ["+			supp_hw = BIT(4);"],
             "9008-power-supply-surface-battery-keep-the-alarm-local.patch": ["-	return ssam_retry(ssam_bat_set_btp, bat->sdev, &value_le);"],
             "9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch":
-                ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;"],
-            "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;"],
+                ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;", "+static DEVICE_ATTR_RO(mode);", "+			*temp = chip->crit_temp;"],
+            "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;", "+	if (rproc->state == RPROC_ATTACHED)"],
             "9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch": [],
         }.items():
             self.assertIn(name, series)
