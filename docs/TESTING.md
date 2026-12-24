@@ -10,13 +10,35 @@
 
 ## Results
 
+Run on 2026-12-24, on the OLED build of the code as it is now.
+
 | Check | Result |
 |---|---|
 | Unit tests | 94 run, 93 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
-| Kernel package, image, virtual machine | NOT RUN on the current code. An earlier build passed the first two; see the review log |
+| `make audit`, kernel package | 88 checks, 0 failed |
+| `make verify-image`, OLED image | 57 checks, 0 failed |
+| `make vm-test`, OLED image | 11 of 11 cases passed. One of them checks 19 rules in the running system |
+| `make sbom` | 403 entries |
+| Building the kernel and support packages twice | Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message |
+| LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
 | `namcap`, `shfmt` | NOT RUN: not installed in the build container |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |
+
+The virtual machine starts the same kernel, but no Surface hardware and not its device tree. It says nothing about
+whether the tablet starts.
+
+## Release gates
+
+| Gate | State |
+|---|---|
+| A Research | Done |
+| B Build | Done for OLED |
+| C Automated checks | Done for OLED |
+| D Safety review | **Not passed.** R17 (P1) in the [risk register](RISK-REGISTER.md) is open |
+| E External boot candidate | Waits for D |
+| F Tried on the tablet | Not started |
+| G Installation | Not started |

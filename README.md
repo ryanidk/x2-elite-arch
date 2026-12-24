@@ -4,7 +4,7 @@ A plain Arch Linux ARM port for one tablet, built on
 [Omarchy](https://github.com/omacom/omarchy)'s kernel and hardware work without its desktop.
 Unofficial: not a release of Arch Linux, Arch Linux ARM, Omarchy or Microsoft.
 
-> **Status: work in progress. Never started on a real tablet.** See [STATUS.md](STATUS.md).
+> **Status: builds and passes its tests in a virtual machine. Never started on a real tablet, and not cleared for it yet.** See [STATUS.md](STATUS.md).
 > It is a live system for a USB stick. There is no installer.
 
 The live system copies itself into memory and runs from there. It cannot see the internal SSD, and it
