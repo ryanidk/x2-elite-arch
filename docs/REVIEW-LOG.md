@@ -97,3 +97,22 @@ Found by the VM tests while they ran beside these fixes:
 
 Not changed: if a stick fails to read exactly the hash file once, and the boot image is damaged too, GRUB would start it.
 `usb-files.py verify` finds such a stick.
+
+## Cycle 4: following Omarchy
+
+A tenth reviewer read the change to GNOME, speakers, Omarchy's power profiles, touch daemon and video driver, and our Mesa and
+WebGPU settings, on 2026-12-24, and compared them with Omarchy's files. No P0.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | Mesa could not be configured: Arch's build wrapper turns on options that need libraries we do not have | Options switched off |
+| P1 | Git refused the downloaded sources in the build root, so packages from git could not be built | Allowed in that root only |
+| P2 | The text said nothing plays without the limiters. A "Pro Audio" profile and direct access go around them | Said plainly everywhere. The kernel's -18 dB limit covers these |
+| P2 | The WebGPU result was called Omarchy's result on this tablet. It came from another laptop with the same chip | Corrected |
+| P2 | Two checks could not fail, and one in the VM depended on timing | Replaced |
+| P3 | Two dependencies of the support package were missing | Added |
+| P3 | The recovery guide said that no setting goes to the embedded controller. The power profile and the charge limit do | Corrected |
+| P3 | Old version numbers in the patch overview | Corrected |
+
+This cycle replaces two earlier decisions. The speakers are now on, because the owner reports that they work on this same tablet
+with the same limiters, and the power profile driver is back, because GNOME's slider needs it.
