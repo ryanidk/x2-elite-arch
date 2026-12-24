@@ -56,7 +56,7 @@ support:
 
 # Needs root, like the image.
 arm-packages:
-	PROOT=$(PROOT) tools/build-arm.sh --sources $(B)/sources --out $(PKGDEST) --work $(B)/arm --cache $(B)/cache $(ARM_PACKAGES:%=packages/%)
+	PROOT=$(PROOT) tools/build-arm.sh --sources $(B)/sources --out $(PKGDEST) --work $(B)/arm --cache $(B)/cache --slow-tests omarchy-power-profiles-daemon $(ARM_PACKAGES:%=packages/%)
 
 test:
 	python3 -B -m unittest discover -b -s tests

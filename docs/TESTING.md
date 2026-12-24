@@ -24,6 +24,7 @@ Run on 2026-12-24, on the OLED build **before** GNOME, the speakers and the new 
 | `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message |
+| `power-profiles-daemon`'s own tests | 207 passed on x86_64. In emulation NOT RUN: they get stuck there. One, for AMD graphics, needed a second try |
 | LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
 | `namcap`, `shfmt` | NOT RUN: not installed in the build container |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |
