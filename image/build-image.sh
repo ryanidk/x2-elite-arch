@@ -156,7 +156,7 @@ find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path 
   ! -path "$qcom/glymur/GLYMUR-Microsoft-Surface*" -delete 2>/dev/null || :
 # The device tree and the command line already hide the internal SSD. Without a
 # driver nothing in the live system can bring it back.
-find "${root:?}/usr/lib/modules/$kernel/kernel/drivers/nvme" -name '*.ko*' -delete
+find "${root:?}/usr/lib/modules" -name 'nvme*.ko*' -delete
 inside depmod "$kernel"
 if find "$root/usr/lib/modules" -name 'nvme*.ko*' | grep -q .; then
   fail 'the image still has an NVMe driver'
