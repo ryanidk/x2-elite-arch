@@ -2,8 +2,8 @@
 
 **External boot candidate, OLED model only. It has never run on a Surface Pro 12.**
 
-That means: every check that is possible without the tablet has passed, and a first start from a USB stick can be decided
-on. It does not mean that it is known to start.
+That means: the checks marked as passed in [docs/TESTING.md](docs/TESTING.md) are the evidence, no serious software risk is
+open, and a first start from a USB stick can be decided on. It does not mean that it is known to start.
 
 | | |
 |---|---|
