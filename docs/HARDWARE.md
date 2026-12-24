@@ -17,7 +17,8 @@ The SKU does not identify the CPU or panel: 2076 covers both.
 ## The target unit
 
 Reported by its owner, not measured by this project: SKU `Surface_Pro_13in_12th_Ed_Snapdragon_2076`, panel `SDC423A`
-(OLED), UEFI **6.4600.155**. That UEFI is older than every unit in the table. Its CPU is reported as Snapdragon X2 Elite.
+(OLED), Snapdragon X2 Elite, UEFI **8.5140.155**, the same as report 60d9e07d. Until 2026-12-24 it had 6.4600.155, and was
+updated through Windows. Omarchy, installed on it with 8.5140.155, is reported to work completely.
 
 ## Board facts
 

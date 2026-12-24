@@ -38,7 +38,7 @@ def sha(path):
 
 
 class Machine:
-    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144):
+    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144, screen=False):
         self.tmp, self.text, self.seen = tmp, "", 0
         ssd = f"{tmp}/ssd.img"
         with open(ssd, "wb") as f:
@@ -61,6 +61,7 @@ class Machine:
             "-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1",
             "-smbios", f"type=1,manufacturer={vendor},product=Test,sku={sku}",
             "-serial", f"unix:{tmp}/serial,server=on,wait=on", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off",
+            *(["-device", "virtio-gpu-pci,id=gpu,xres=1440,yres=960"] if screen else []),
         ], stderr=open(f"{tmp}/qemu.err", "w"))
         for _ in range(100):
             if os.path.exists(f"{tmp}/serial"):
@@ -109,14 +110,19 @@ class Machine:
         return int(m[1]), self.text[start:m.start()]
 
     def unplug(self):
+        self.qmp("device_del", id="usbstick")
+
+    def qmp(self, command, **arguments):
         with socket.socket(socket.AF_UNIX) as s:
             s.connect(f"{self.tmp}/qmp")
             f = s.makefile("rw")
             f.readline()
-            for command in ({"execute": "qmp_capabilities"}, {"execute": "device_del", "arguments": {"id": "usbstick"}}):
+            for command in ({"execute": "qmp_capabilities"}, {"execute": command, "arguments": arguments}):
                 f.write(json.dumps(command) + "\n")
                 f.flush()
-                f.readline()
+                while not {"return", "error"} & (reply := json.loads(f.readline())).keys():
+                    pass
+                assert "return" in reply, reply
 
     def stop(self):
         with open(f"{self.tmp}/screen.txt", "w") as f:
@@ -134,7 +140,7 @@ def hash_again(base):
         f.write(f"{sha(base + '/linux.efi')}  linux.efi\n")
 
 
-def make_stick(tmp, out, change=None):
+def make_stick(tmp, out, change=None, desktop=False):
     """The stick from the build, with the kernel for virtual machines and a serial console.
 
     Its partition is marked as an EFI system partition, and the machine has a random number source. Only with both would
@@ -149,7 +155,7 @@ def make_stick(tmp, out, change=None):
     with open(f"{base}/cmdline") as f:
         cmdline = f.read().strip()
     with open(f"{base}/cmdline", "w") as f:
-        f.write(cmdline.replace("loglevel=5", "loglevel=4") + " console=ttyAMA0\n")
+        f.write(cmdline.replace("loglevel=5", "loglevel=4") + " console=ttyAMA0" + ("" if desktop else " systemd.unit=multi-user.target") + "\n")
     subprocess.run([sys.executable, "-I", f"{HERE}/../tools/usb-files.py", "menu", files], check=True, capture_output=True)
     if change:
         change(base)
@@ -183,8 +189,8 @@ def boot(m, key="\r"):
 
 
 def live(tmp, out):
-    """A normal start, then the rules of the running system."""
-    m = Machine(tmp, make_stick(tmp, out))
+    """A normal start with the desktop, then the rules of the running system."""
+    m = Machine(tmp, make_stick(tmp, out, desktop=True), screen=True)
     try:
         boot(m)
         m.unplug()
@@ -213,14 +219,29 @@ def live(tmp, out):
             "nothing listens for logins": "! pgrep sshd",
             "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
             "the health check reports the wrong machine": "surface-x2-check >/tmp/check; test $? = 1 && grep '^FAIL  device tree: booted with' /tmp/check",
+            "programs run at the lowest speed of the balanced profile": "sleep 2; uclampset -p $$ | tee /dev/stderr | grep -q 'min: 768'",
+            "no power profile was chosen": "surface-x2-power | grep 'nothing chosen'",
+            "a power profile needs the tablet": "! sudo surface-x2-power performance && surface-x2-power | grep 'nothing chosen'",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
+        checks |= {
+            "GNOME runs for the live user": "timeout 600 sh -c 'until pgrep -u live -x gnome-shell; do sleep 5; done' && sleep 60 && pgrep -u live -x gnome-shell",
+            "GNOME does not suspend, lock or mount by itself":
+                "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type | grep nothing && "
+                "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "
+                "gsettings get org.gnome.desktop.screensaver lock-enabled | grep false && "
+                "gsettings get org.gnome.desktop.media-handling automount | grep false",
+            "the disk service cannot be started": "! sudo systemctl start udisks2.service && ! busctl call org.freedesktop.UDisks2 / org.freedesktop.DBus.Peer Ping",
+        }
+        checks["no failed services"] = checks.pop("no failed services")
         bad = []
         for name, command in checks.items():
-            status, output = m.sh(command, 180)
+            status, output = m.sh(command, 720)
             print(f"  {'ok  ' if status == 0 else 'FAIL'} {name}" + ("" if status == 0 else f": {output.strip()[-300:]}"))
             if status:
                 bad.append(name)
+        m.qmp("screendump", filename=f"{tmp}/desktop.ppm", device="gpu")
+        shutil.copyfile(f"{tmp}/desktop.ppm", "/tmp/vm-desktop.ppm")
         assert not bad, ", ".join(bad)
         m.type("sudo poweroff\n")
         m.wait_for_end(300)

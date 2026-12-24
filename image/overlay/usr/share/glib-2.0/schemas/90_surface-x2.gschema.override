@@ -1,0 +1,15 @@
+# Suspend is experimental on this tablet, so it happens only when asked for.
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+power-button-action='interactive'
+
+# Nothing is mounted or started by itself.
+[org.gnome.desktop.media-handling]
+automount=false
+automount-open=false
+autorun-never=true
+
+# The live user has no password.
+[org.gnome.desktop.screensaver]
+lock-enabled=false

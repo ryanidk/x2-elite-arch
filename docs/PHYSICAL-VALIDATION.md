@@ -13,7 +13,7 @@
 | 6 | Unplug the stick, use the system | It keeps working | Report |
 | 7 | Keyboard, touchpad, touch, pen | Each works | Report |
 | 8 | Wi-Fi with `nmtui`, Bluetooth with `bluetoothctl` | Connects | Report |
-| 9 | `sway`, the brightness keys (or `brightnessctl set 50%`), attach a screen | Works | Report |
+| 9 | GNOME, the on-screen keyboard, the brightness keys (or `brightnessctl set 50%`), attach a screen | Works | Report |
 | 10 | Microphone: `arecord`, camera: `cam -l` | Listed | Report |
 | 11 | Load test, see below | Temperatures level off, at the latest near 95 °C | Turn off above 100 °C. Stop |
 | 12 | `systemctl suspend` for 10 minutes | Wakes, little battery used | Report |

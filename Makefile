@@ -49,7 +49,7 @@ test:
 
 lint:
 	shellcheck image/build-image.sh packages/linux-surface-x2/sums.sh \
-	  packages/surface-x2-support/bin/surface-x2-mkuki packages/surface-x2-support/lib/start-dsp
+	  packages/surface-x2-support/bin/surface-x2-{mkuki,power} packages/surface-x2-support/lib/start-dsp
 	shellcheck -s dash -e SC2034,SC3043,SC1008,SC2015 packages/surface-x2-support/initcpio/live.hook
 	for f in packages/*/PKGBUILD packages/surface-x2-support/initcpio/live.install; do bash -n $$f; done
 

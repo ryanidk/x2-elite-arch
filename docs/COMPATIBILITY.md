@@ -1,11 +1,15 @@
 # Hardware status
 
-For the 13-inch Surface Pro 12th Edition, X2 Elite, OLED SDC423A, SKU 2076, UEFI 6.4600.155.
-No line is "verified on this exact hardware", because nothing has run on it.
+For the 13-inch Surface Pro 12th Edition, X2 Elite, OLED SDC423A, SKU 2076, UEFI 8.5140.155.
+No line is "verified on this exact hardware", because this project has not run on it.
 
-**Most upstream reports come from the X2 Plus model with an LCD.** From an X2 Elite with this OLED panel there is one start of
-Omarchy's image from USB to a root shell, after which USB-C stopped working, and it had UEFI 8.5140.155. So read
-"reported working upstream" as "on a sister model, with other firmware, by someone else".
+**Its owner installed Omarchy on this very tablet, with this UEFI version, and reports that everything works.** This project
+uses the same kernel patches, drivers and board device tree, so that is the best evidence there is. It is a general report:
+parts that nobody named, such as the pen, stay "unknown" here. It also says nothing about what this project changed.
+
+**Most other reports come from the X2 Plus model with an LCD.** From an X2 Elite with this OLED panel there is one start of
+Omarchy's image from USB to a root shell, after which USB-C stopped working. This
+project runs from memory, so that would not stop it.
 
 The driver, firmware and early-start needs of each part are in [HARDWARE.md](HARDWARE.md), [FIRMWARE.md](FIRMWARE.md) and
 `packages/surface-x2-support/initcpio/surface-x2.conf`.
@@ -16,7 +20,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Processor, 12 cores | Reported working upstream | |
 | CPU throttling at 95 °C | Build validated | Ours |
 | OLED screen | Reported working upstream | Slower timings for this panel ID |
-| Graphics (Adreno X2) | Reported working upstream | Mostly on X2 Plus |
+| Graphics (Adreno X2) | Reported working upstream | |
 | Vulkan | Unknown | Driver (turnip) included |
 | 120 Hz | Unknown | The panel offers it. Upstream names it for the LCD model |
 | Brightness | Unknown | Through the panel on OLED. Keys use `brightnessctl` |
@@ -31,7 +35,8 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | USB4 | Experimental | Firmware now from Microsoft's download |
 | External display | Reported working upstream | |
 | Fan | Unknown | Run by the embedded controller. Linux only reads its speed |
-| Power profiles | Disabled for safety | They change a setting in the embedded controller |
+| Power profiles | Build validated | Omarchy's driver, but nothing is sent until you choose one with `surface-x2-power` |
+| Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
 | Microphones | Experimental | Audio profile changed here |
 | Speakers | Disabled for safety | |
@@ -43,7 +48,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Hibernation | Unsupported | |
 | Internal SSD | Disabled for safety | In the live system |
 | TPM (Pluton) | Disabled for safety | |
-| NPU | Unsupported | |
+| NPU | Experimental | Omarchy's access rule. No software included |
 | Light and motion sensors | Unsupported | |
 | Fingerprint, face sign-in | Unsupported | |
 | Mobile network | Unknown | Not looked into. The target unit is not known to have it |

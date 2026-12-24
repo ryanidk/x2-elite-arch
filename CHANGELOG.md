@@ -8,7 +8,10 @@
 - The TPM's secure storage drivers and device nodes are gone.
 - Speakers are off. An opt-in device tree turns them on, limited to -18 dB by the kernel.
 - The charge limit, the clock and the firmware storage are read-only. Raw I2C and firmware debug access are gone.
-- Nothing is stored in the embedded controller: no power profile, no battery alarm.
+- Nothing is stored in the embedded controller by itself: no battery alarm, and a power profile only when you choose one with
+  `surface-x2-power`.
+- The speed floor for programs and the NPU access rule are Omarchy's.
+- The live image has GNOME. Safe mode starts in text.
 - The power chips keep the temperature limits their firmware set, and no program can raise a temperature limit.
 - A crashed USB-C processor is left alone instead of shut down.
 - A frozen kernel restarts the tablet.

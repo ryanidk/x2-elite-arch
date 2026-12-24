@@ -10,3 +10,4 @@
 9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
 9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch
 9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch
+9013-platform-surface-profile-only-when-chosen.patch

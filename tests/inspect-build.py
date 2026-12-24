@@ -217,6 +217,9 @@ def kernel(package):
     check("kernel: every setting that must be off is off", not on, str(on))
     # Text that only our patches add shows that they are in the built files.
     check("kernel: UEFI variable patch is in", b"UEFI variable write refused" in image)
+    data = subprocess.run(["zstd", "-dcq", *glob.glob(f"{base}/kernel/**/surface_platform_profile.ko*", recursive=True)],
+                          capture_output=True).stdout
+    check("kernel: no power profile is sent at the start", data and b"failed to set the initial profile" not in data)
     for module, text in {"snd-soc-x1e80100": b"cannot limit '%s'"}.items():
         found = glob.glob(f"{base}/kernel/**/{module}.ko*", recursive=True)
         data = subprocess.run(["zstd", "-dcq", *found], capture_output=True).stdout if found else b""
@@ -226,7 +229,7 @@ def kernel(package):
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
     for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore", "efibc",
-                "i2c_dev", "qcomtee", "surface_platform_profile"):
+                "i2c_dev", "qcomtee"):
         check(f"kernel: no {bad}", bad not in names)
     aliases, soundwire = set(), set()
     for m in modules:
@@ -310,7 +313,7 @@ def image(out, panel):
         nvme = [p for p in glob.glob(root + "/usr/lib/modules/**/nvme*.ko*", recursive=True) if "/nvmem" not in p]
         check("image: no NVMe driver", not nvme, str(nvme))
         have = set(os.listdir(root + "/usr/bin"))
-        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "udisksctl", "systemd-sysinstall"):
+        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "partprobe", "udisksctl", "mdadm", "gparted", "gnome-disks", "systemd-sysinstall"):
             check(f"image: no {tool}", tool not in have)
         shadow = open(root + "/etc/shadow").read()
         users = {l.split(":")[0]: l.split(":")[1] for l in shadow.splitlines()}
@@ -322,7 +325,13 @@ def image(out, panel):
               not glob.glob(root + "/etc/ssh/ssh_host_*") and not os.path.exists(root + "/etc/pacman.d/gnupg"))
         units = {os.path.basename(p) for p in glob.glob(root + "/etc/systemd/system/*.wants/*")}
         check("image: processor, network and Bluetooth services on", {
-            "surface-x2-dsp.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
+            "surface-x2-dsp.service", "surface-x2-power.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
+        masked = {u for u in ("udisks2.service", "sshd.service", "mdmonitor.service")
+                  if os.path.islink(p := f"{root}/etc/systemd/system/{u}") and os.readlink(p) == "/dev/null"}
+        check("image: disk mounting, RAID and SSH services are masked", len(masked) == 3, str(masked))
+        check("image: the desktop starts", os.path.basename(os.readlink(f"{root}/etc/systemd/system/display-manager.service")) == "gdm.service")
+        check("image: GNOME's own settings are compiled in", os.path.getmtime(root + "/usr/share/glib-2.0/schemas/gschemas.compiled") > 0 and
+              b"interactive" in open(root + "/usr/share/glib-2.0/schemas/gschemas.compiled", "rb").read())
         # Whatever a future systemd adds must be looked at before it gets in.
         disks = re.compile(r"systemd-(repart|sysinstall|bootctl|cryptenroll.*|factory-reset.*|storage.*|sysupdate.*|growfs.*"
                            r"|bless-boot|boot-.*|tpm2-setup.*|pcrlock.*)(@?\.service|\.socket|\.timer)|(system-install|factory-reset|storage-target-mode)\.target")

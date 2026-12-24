@@ -5,7 +5,7 @@
   The internal SSD is hidden; nothing you do here is kept after a restart.
 
     sudo surface-x2-check     check the hardware (do this first)
-    sway                      start a desktop; Super+Enter opens a terminal
+    sudo systemctl start gdm  start the desktop, if it is not running
     nmtui                     connect to Wi-Fi
     poweroff                  turn off
 

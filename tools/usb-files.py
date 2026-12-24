@@ -149,7 +149,7 @@ def entries(base, version, newest):
         raise Error(f"{version}: unexpected characters in its command line")
     if "module_blacklist=nvme" not in cmdline.split():
         raise Error(f"{version}: its command line does not hide the internal SSD")
-    safe = cmdline.replace("module_blacklist=nvme", "module_blacklist=" + SAFE)
+    safe = cmdline.replace("module_blacklist=nvme", "module_blacklist=" + SAFE) + " systemd.unit=multi-user.target"
     out = ENTRY.format(title=f"Arch Linux ARM {version}", version=version, cmdline=cmdline)
     out += ENTRY.format(title=f"Arch Linux ARM {version}, safe mode (basic display)", version=version, cmdline=safe)
     if newest:

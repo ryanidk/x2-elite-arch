@@ -207,7 +207,7 @@ class Repository(Case):
                          r"of=/dev|>\s*/dev/(sd|nvme|mmc|vd)|mkfs\S*\s[^\n]*/dev/|remount,rw|/dev/(nvme|mmcblk|sd[a-z])\d")
         for path in self.tracked():
             if path.startswith(("image/", "tools/", "packages/surface-x2-", "packages/makepkg", "packages/linux-surface-x2/PKGBUILD",
-                                "Makefile")) and not path.endswith(".md"):
+                                "Makefile")) and not path.endswith((".md", "image/remove-files.list")):
                 with open(os.path.join(REPO, path)) as f:
                     for number, line in enumerate(f, 1):
                         self.assertIsNone(bad.search(line), f"{path}:{number}: {line.strip()}")
@@ -244,6 +244,8 @@ class Repository(Case):
             "9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch":
                 ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;", "+static DEVICE_ATTR_RO(mode);", "+			*temp = chip->crit_temp;"],
             "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;", "+	if (rproc->state == RPROC_ATTACHED)"],
+            "9013-platform-surface-profile-only-when-chosen.patch":
+                ["-		status = ssam_platform_profile_set(&sdev->dev, PLATFORM_PROFILE_BALANCED);"],
             "9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch": [],
         }.items():
             self.assertIn(name, series)

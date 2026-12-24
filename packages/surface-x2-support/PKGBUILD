@@ -9,7 +9,7 @@ pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
 license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
-depends=(alsa-ucm-conf bash bluez-utils findutils grep iproute2 mkinitcpio python sed systemd systemd-ukify util-linux)
+depends=(alsa-ucm-conf bash bluez-utils dbus findutils gawk grep iproute2 mkinitcpio procps-ng python sed systemd systemd-ukify util-linux)
 optdepends=('surface-x2-firmware: audio, compute, video and USB4 firmware'
             'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
             'linux-firmware-qcom: graphics firmware'
@@ -43,7 +43,7 @@ package() {
   local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
   install -Dt "$pkgdir/usr/bin" bin/*
   install -Dm755 -t "$lib/surface-x2" lib/start-dsp
-  install -Dm644 -t "$lib/systemd/system" lib/surface-x2-dsp.service "$up/surface-bluetooth-address@.service"
+  install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power}.service "$up/surface-bluetooth-address@.service"
   install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
   install -Dm644 initcpio/live.install "$lib/initcpio/install/surface-x2-live"
   # Used by surface-x2-mkuki only: in mkinitcpio.conf.d it would break the
@@ -53,7 +53,7 @@ package() {
   install -Dm755 -t "$lib/surface-snapdragon-addresses" $up/surface-{bluetooth,wifi}-address
   install -Dm644 -t "$lib/udev/rules.d" $up/60-surface-bluetooth-address.rules \
     $up/81-surface-wifi-address.rules $up/90-qualcomm-glymur-power.rules \
-    $up/60-surface-pro-12th-edition-ath12k-aspm.rules
+    $up/60-surface-pro-12th-edition-ath12k-aspm.rules $up/70-qualcomm-hexagon-npu.rules
   install -Dm644 lib/90-surface-x2-battery-wakeup.rules -t "$lib/udev/rules.d"
   install -Dm644 $up/60-qualcomm-glymur-sleep.conf "$lib/systemd/sleep.conf.d/60-surface-x2.conf"
   install -Dm755 $up/qualcomm-glymur-sleep "$lib/systemd/system-sleep/surface-x2"

@@ -12,13 +12,14 @@
 
 ## What blocks the first start
 
-1. **R17.** The target tablet has UEFI 6.4600.155. Every tablet in the upstream reports had 7.4560.155 or later. Linux relies
-   on that firmware for USB-C, charging and start-up. Either Windows Update brings a newer version, or the owner
-   accepts the risk knowingly.
+1. The image was changed on 2026-12-24 (GNOME, power profiles) and has to be rebuilt and pass every check again.
 2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup.
 
-After that the state becomes "external boot candidate", and the first start still needs the owner's explicit go-ahead.
-It follows [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md).
+The old UEFI version no longer blocks it (R17): the owner updated the tablet to 8.5140.155, installed Omarchy on it, and
+reports that everything works. Nothing of this project has run on it yet.
+
+The first start still needs the owner's explicit go-ahead. It follows
+[docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md).
 
 ## Decisions
 

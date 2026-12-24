@@ -10,7 +10,7 @@
 
 ## Results
 
-Run on 2026-12-24, on the OLED build of the code as it is now.
+Run on 2026-12-24, on the OLED build **before** GNOME and the power profiles were added. A new run is due.
 
 | Check | Result |
 |---|---|
@@ -38,7 +38,7 @@ whether the tablet starts.
 | A Research | Done |
 | B Build | Done for OLED |
 | C Automated checks | Done for OLED |
-| D Safety review | **Not passed.** R17 (P1) in the [risk register](RISK-REGISTER.md) is open |
+| D Safety review | Waits for the new run. R17 in the [risk register](RISK-REGISTER.md), which blocked it, is closed |
 | E External boot candidate | Waits for D |
 | F Tried on the tablet | Not started |
 | G Installation | Not started |

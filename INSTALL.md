@@ -20,10 +20,8 @@ Keep this page open on another device. Have [RECOVERY.md](RECOVERY.md) there too
    without telling you. If you use a Microsoft account, look at <https://account.microsoft.com/devices/recoverykey>.
 3. Make a Windows recovery stick with Microsoft's image for this exact model:
    <https://support.microsoft.com/surface-recovery-image>.
-4. **Look at your UEFI version** (Windows: `msinfo32`, "BIOS Version/Date"). Version 6.4600.155 is older than every tablet
-   this kernel was reported to run on; those start at 7.4560.155. What happens on an older one is not known. Either let
-   Windows Update install the newer firmware first, which is what we suggest, or accept that you are the first to try.
-   Windows Update cannot go back to the old version.
+4. **Look at your UEFI version** (Windows: `msinfo32`, "BIOS Version/Date"). It should be 8.5140.155, on which this hardware
+   support is reported to work. If it is older, let Windows Update install the newer firmware first. It cannot go back.
 5. Charge above 60 % and connect the keyboard cover.
 
 ## Make the stick
@@ -68,7 +66,7 @@ The image is not signed, so the tablet starts it only with Secure Boot off. This
    The first time, choose "show every boot message": it is the most cautious entry, and a problem can be read.
    If the keyboard does not work in the menu, turn the tablet off and use a wired USB keyboard in the other port.
 4. When it says the system is in memory, you may unplug the stick.
-5. Run this first:
+5. Safe mode ends in a text login, the normal entry in GNOME. Run this first, in GNOME with the Console app:
 
 ```bash
 sudo surface-x2-check

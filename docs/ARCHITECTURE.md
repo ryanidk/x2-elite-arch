@@ -18,7 +18,7 @@ live image
  |   +- surface-x2-firmware ..... optional: sound, video, USB4, compute
  |   +- linux-firmware-atheros .. optional: Wi-Fi, Bluetooth
  |   +- linux-firmware-qcom ..... optional: graphics
- +- sway, pipewire, ... ......... only in the live image, no package here needs them
+ +- GNOME, pipewire, ... ......... only in the live image, no package here needs them
 ```
 
 ## Decisions

@@ -1,0 +1,10 @@
+# Files that packages of the desktop bring along and the live image must not
+# have: tools that partition, mount or assemble disks, and an SSH server.
+/usr/bin/parted
+/usr/bin/partprobe
+/usr/bin/udisksctl
+/usr/bin/sshd
+/usr/bin/mdadm
+/usr/bin/mdmon
+/usr/lib/udev/rules.d/63-md-raid-arrays.rules
+/usr/lib/udev/rules.d/64-md-raid-assembly.rules

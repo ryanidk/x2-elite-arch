@@ -1,0 +1,77 @@
+#!/bin/bash
+# Show or choose the power profile.
+#
+# usage: surface-x2-power                show the profile
+#        sudo surface-x2-power PROFILE   low-power, balanced, balanced-performance or performance
+#
+# A profile sets two things: the tablet's own power and fan profile, the same as
+# the power slider in Windows, which the tablet may keep after a restart; and a
+# lowest speed for the cores while programs of logged-in users run. Without the
+# second, the cores speed up too late for short bursts of work. Idle cores still
+# slow down, and all cores still slow down when they are hot.
+#
+# At start-up only the second is set, for "balanced". The first is sent only when
+# you choose a profile here.
+#
+# The floors and the way they are applied are from Omarchy's
+# omarchy-powerprofiles-floor (MIT, see upstream/LICENSE in the sources).
+set -euo pipefail
+sys=${SURFACE_X2_SYS:-/sys}
+state=${SURFACE_X2_STATE:-/run/surface-x2-power}
+fail() { echo "surface-x2-power: $*" >&2; exit 1; }
+
+chosen() { if [[ -r $state ]]; then cat "$state"; else echo balanced; fi; }
+
+floor() {
+  case $1 in
+    performance) echo 1024 ;;
+    balanced | balanced-performance) echo 768 ;;
+    *) echo 0 ;;
+  esac
+}
+
+# New processes inherit the floor from the one that starts them.
+apply() {
+  local uid pid
+  for uid in $(loginctl list-users --no-legend | awk '{ print $1 }'); do
+    for pid in $(pgrep -U "$uid"); do
+      uclampset -m "$1" -a -p "$pid" >/dev/null 2>&1 || : # it may have ended by now
+    done
+  done
+}
+
+# The service: now, and whenever someone logs in.
+follow() {
+  local line listening=0
+  # Its first line says that it listens, so no login after that is missed.
+  while IFS= read -r line; do
+    if ((!listening)) || [[ $line == signal*member=SessionNew* ]]; then
+      listening=1
+      apply "$(floor "$(chosen)")"
+    fi
+  done < <(dbus-monitor --system "type='signal',sender='org.freedesktop.login1',interface='org.freedesktop.login1.Manager',member='SessionNew'")
+  fail 'the D-Bus monitor stopped'
+}
+
+case ${1:-show} in
+  show)
+    if [[ -e $state ]]; then
+      chosen
+    else
+      echo 'balanced (nothing chosen since the start; the tablet keeps the profile it had)'
+    fi ;;
+  follow) follow ;;
+  release) apply 0 ;;
+  low-power | balanced | balanced-performance | performance)
+    file=
+    for name in "$sys"/class/platform-profile/*/name; do
+      if [[ -r $name && $(<"$name") == 'Surface Platform Profile' ]]; then file=${name%/name}/profile; fi
+    done
+    [[ -n $file ]] || fail 'this system has no Surface power profiles'
+    [[ -w $file ]] || fail 'run this with sudo'
+    echo "$1" >"$file" || fail "the tablet refused '$1'"
+    echo "$1" >"$state"
+    apply "$(floor "$1")"
+    echo "$1" ;;
+  *) sed -n '2,5s/^# \?//p' "$0" >&2; exit 2 ;;
+esac

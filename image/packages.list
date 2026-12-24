@@ -14,12 +14,16 @@ networkmanager
 wpa_supplicant
 # graphics
 brightnessctl
-foot
+gdm
+gnome-console
+gnome-control-center
+gnome-shell
 mesa
 mesa-utils
-sway
+nautilus
 ttf-dejavu
 vulkan-freedreno
+xdg-desktop-portal-gnome
 # sound and cameras
 alsa-ucm-conf
 alsa-utils
@@ -27,6 +31,7 @@ libcamera
 libcamera-tools
 pipewire
 pipewire-alsa
+pipewire-jack
 pipewire-libcamera
 pipewire-pulse
 wireplumber

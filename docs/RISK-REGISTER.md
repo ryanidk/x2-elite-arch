@@ -19,20 +19,22 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | R8 | P1 | No keyboard | Cover drivers in the initramfs, build fails without them. USB keyboard works too | Closed in software |
 | R9 | P1 | Turning Secure Boot off triggers BitLocker recovery | Instructions put the recovery key first | **Owner's action** |
 | R10 | P1 | No usable recovery stick | Instructions | **Owner's action** |
-| R17 | P1 | UEFI older than any tested unit (6.4600.155; tested ones start at 7.4560.155) | None in software. The firmware's tables and USB-C processor may behave differently | **Open, accept or update through Windows** |
-| R11 | P2 | Screen dark when Linux drops unclaimed power | Three `_ignore_unused` options, safe mode | Open until tried |
+| R17 | P1 | UEFI older than any tested unit (6.4600.155; tested ones start at 7.4560.155) | None in software. The firmware's tables and USB-C processor may behave differently | Closed 2026-12-24: the owner updated through Windows to 8.5140.155, the version of three of the four upstream units, among them one with the same SKU, processor and panel |
+| R11 | P2 | Screen dark when Linux drops unclaimed power | Three `_ignore_unused` options, safe mode. Omarchy uses two of them and works on this tablet | Unlikely, settled at the first start |
 | R12 | P2 | Linux changes the clock Windows reads | No driver can set it (patch 9005) | Closed in software |
-| R13 | P2 | X2 Elite graphics differ from the tested X2 Plus | Safe mode without graphics | Open until tried |
+| R13 | P2 | X2 Elite graphics differ from the tested X2 Plus | Safe mode without graphics. Omarchy's driver works on this tablet | Unlikely, settled at the first start |
 | R14 | P2 | Upstream moves daily | Kernel, patches and firmware pinned. Arch packages are signed but not pinned; each image lists its versions | Accepted |
 | R15 | P3 | Firmware published by mistake | Not in the repository, ignored by git, tested, warnings | Closed |
 | R19 | P1 | The start-up image lacks a driver the USB port needs, so the stick is never found | A check follows every supplier in the device tree | Closed in software |
 | R20 | P1 | systemd's stub stores a permanent UEFI variable | GRUB starts it from memory, VM cases for both ways | Closed in software. On the tablet it depends on its UEFI behaving like others |
 | R21 | P2 | Camera and video power stays on because their drivers are missing | Drivers required by the policy | Closed in software |
 | R18 | P2 | First start with a fault nobody has seen, such as a hang while hot | Restart after a crash or a freeze, instructions to turn off. If all processors freeze at once nothing restarts it | Open until tried |
-| R22 | P1 | Linux changes a lasting setting in the embedded controller | Power profile driver left out, battery alarm and charge limit not sent (patches 9004, 9008) | Closed in software |
+| R22 | P1 | Linux changes a lasting setting in the embedded controller | A power profile is sent only when the user chooses one (patch 9013), battery alarm and charge limit are not sent (patches 9004, 9008) | Closed in software |
 | R23 | P2 | Linux weakens the power chips' own overheating shutdown | Their limits are read, never written, and logged (patch 9009). Which chip version and limits this tablet has is unknown | Closed in software. Read the log at the first start |
 | R24 | P2 | The USB-C processor crashes and is switched off | Left alone, also in a kernel panic (patch 9012) | Closed in software |
 | R25 | P1 | A damaged boot image starts with a wrong value in the device tree | GRUB checks its hash first | Closed in software |
 | R26 | P2 | systemd's own installer or partitioner is used on another USB disk | Removed or masked | Closed in software |
+| R27 | P2 | The desktop mounts, partitions or suspends by itself | Its disk, RAID and SSH services masked, their tools deleted, automatic mounting and suspend off | Closed in software |
+| R28 | P2 | The speed floor makes the tablet warmer | Only while programs run. Throttling at 95 °C still wins. Same values as Omarchy | Watch temperatures at the first start |
 
 A software project cannot guarantee that a device can never be made unbootable.

@@ -136,9 +136,10 @@ echo surface-x2 >"$root/etc/hostname"
 echo 'LANG=C.UTF-8' >"$root/etc/locale.conf"
 : >"$root/etc/fstab"
 : >"$root/etc/machine-id"
+inside glib-compile-schemas --strict /usr/share/glib-2.0/schemas
 unit() { inside systemctl --root=/ "$@"; }
 unit disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
-unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service pacman-keys.service
+unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service pacman-keys.service gdm.service
 # Nothing may repair, grow, encrypt or register anything on this computer.
 unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-bless-boot.service \
   systemd-firstboot.service systemd-growfs-root.service systemd-repart.service systemd-homed.service \
@@ -152,6 +153,13 @@ unit mask system-install.target factory-reset.target storage-target-mode.target 
   mkinitcpio-generate-shutdown-ramfs.service systemd-sysinstall.service systemd-storagetm.service systemd-sysupdated.service systemd-sysupdate.service systemd-sysupdate.timer \
   systemd-{repart,sysinstall,bootctl,cryptenroll,factory-reset,storage-block,storage-fs,sysupdate,pcrlock}{.socket,@.service}
 rm -f "${root:?}/usr/bin/systemd-sysinstall"
+# GNOME depends on these but starts without them: partitioning, mounting and
+# RAID tools, and an SSH server.
+unit mask udisks2.service sshd.service sshdgenkeys.service mdmonitor.service
+while read -r file; do
+  [[ -f $root$file ]] || fail "remove-files.list names $file, which is not there; look for its new name"
+  rm "${root:?}$file"
+done < <(list remove-files.list)
 # Build leftovers, the signing key made above, and Qualcomm firmware for other
 # devices (over 500 MB).
 cp "$work/pacman.conf" "$root/etc/pacman.conf"
