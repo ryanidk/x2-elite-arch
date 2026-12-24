@@ -1,0 +1,24 @@
+Subject: [PATCH] remoteproc: qcom_q6v5_pas: do not shut down processors UEFI started
+
+Recovery stops the processor and then looks for firmware that is not installed.
+That would switch off the USB-C ports, and perhaps charging, until power-off.
+---
+--- a/drivers/remoteproc/qcom_q6v5_pas.c
++++ b/drivers/remoteproc/qcom_q6v5_pas.c
+@@ -947,8 +947,15 @@
+ 	if (pas->dtb_pas_id)
+ 		pas->dtb_pas_ctx->use_tzmem = desc->needs_tzmem || rproc->has_iommu;
+ 
+-	if (desc->early_boot)
++	if (desc->early_boot) {
+ 		pas->rproc->state = RPROC_DETACHED;
++		/*
++		 * Surface X2 build: UEFI started this processor, which runs the
++		 * USB-C ports, and there is no firmware here to start it again.
++		 * After a crash leave it alone instead of shutting it down.
++		 */
++		pas->rproc->recovery_disabled = true;
++	}
+ 
+ 	ret = rproc_add(rproc);
+ 	if (ret)

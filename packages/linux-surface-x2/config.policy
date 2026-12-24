@@ -30,6 +30,13 @@ CONFIG_DEVPORT=n
 CONFIG_SPI_SPIDEV=n
 CONFIG_DEVMEM=n
 CONFIG_SURFACE_AGGREGATOR_CDEV=n
+CONFIG_NVMEM_SYSFS=n
+
+# This driver sets the fan and power profile in the embedded controller at every
+# start. The controller keeps running the fan by itself without it.
+CONFIG_SURFACE_PLATFORM_PROFILE=n
+CONFIG_SENSORS_SURFACE_FAN=m
+CONFIG_SENSORS_SURFACE_TEMP=m
 
 # No made-up temperatures, which would hide real ones.
 CONFIG_THERMAL_EMULATION=n
@@ -52,6 +59,15 @@ CONFIG_SC_LPASSCC_GLYMUR=m
 # A crashed kernel restarts after two minutes, long enough for a photo, instead
 # of running hot. The live command line shortens this.
 CONFIG_PANIC_TIMEOUT=120
+
+# So does a frozen one. Throttling is the kernel's work, so it stops too. The
+# usual detector needs an interrupt type that is off on arm64; in this one the
+# processors watch each other.
+CONFIG_SOFTLOCKUP_DETECTOR=y
+CONFIG_BOOTPARAM_SOFTLOCKUP_PANIC=2
+CONFIG_HARDLOCKUP_DETECTOR=y
+CONFIG_HARDLOCKUP_DETECTOR_PREFER_BUDDY=y
+CONFIG_BOOTPARAM_HARDLOCKUP_PANIC=y
 
 # Pieces the first boot cannot do without: a console on the firmware's
 # framebuffer, the pin controller and the USB and root filesystem path.

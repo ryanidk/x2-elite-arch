@@ -21,7 +21,8 @@ import shutil
 import sys
 
 VERSION = re.compile(r"\d{8}(\.\d+)?-(oled|lcd)")
-FILES = ("cmdline", "linux.efi", "packages.txt", "root.erofs")
+FILES = ("boot.sha256", "cmdline", "linux.efi", "packages.txt", "root.erofs")
+LOADER = ("EFI", "BOOT", "BOOTAA64.EFI")
 MARKERS = ("EFI/BOOT/BOOTAA64.EFI", "surface-x2")
 
 MENU = """\
@@ -42,7 +43,13 @@ if [ -n "$supported" ]; then
 """
 ENTRY = """\
 menuentry "{title}" {{
-  linux /surface-x2/{version}/linux.efi {cmdline}
+  echo "Checking the boot image..."
+  if hashsum --hash=sha256 --check=/surface-x2/{version}/boot.sha256 --prefix=/surface-x2/{version}; then
+    linux /surface-x2/{version}/linux.efi {cmdline}
+  else
+    echo "The boot image is damaged and was not started. Copy the files to the stick again."
+    sleep 10
+  fi
 }}
 """
 MENU_END = """\
@@ -103,6 +110,10 @@ def verify(folder):
             raise Error(f"{path} is missing or not a file")
         if digest(path) != want:
             raise Error(f"{path} is damaged")
+    # The menu checks the boot image with this file before it starts it.
+    with open(os.path.join(folder, "boot.sha256"), encoding="ascii") as f:
+        if f.read() != f"{sums['linux.efi']}  linux.efi\n":
+            raise Error(f"{folder}: boot.sha256 does not match linux.efi")
 
 
 def flush(path):
@@ -161,7 +172,7 @@ def verify_start(stick, base):
             want = f.read().split()[0]
     except (OSError, ValueError, IndexError):
         raise Error("loader.sha256 is missing or damaged; copy the files again")
-    if digest(os.path.join(stick, "EFI", "BOOT", "BOOTAA64.EFI")) != want:
+    if digest(os.path.join(stick, *LOADER)) != want:
         raise Error("BOOTAA64.EFI is damaged; copy the files again")
     names, first = versions(base), current_default(base)
     if first in names:
@@ -212,6 +223,8 @@ def update(source, stick):
     old = versions(base)
     if old and old[0].split("-")[1] != version.split("-")[1]:
         raise Error(f"the stick has {old[0]}, for another panel than {version}")
+    if old and version[:8] < old[0][:8]:
+        raise Error(f"{version} is older than {old[0]} on the stick. Are the two folders swapped? NEW comes first")
     need = sum(os.path.getsize(os.path.join(new, version, f)) for f in FILES) + (32 << 20)
     if shutil.disk_usage(base).free < need:
         raise Error(f"not enough space on the stick: {need >> 20} MiB needed")
@@ -237,6 +250,9 @@ def update(source, stick):
     except (Error, OSError) as e:
         raise Error(f"{version} is on the stick, but the menu still starts the old one ({e}). "
                     f"Run: usb-files.py menu STICK {version}")
+    if digest(os.path.join(source, *LOADER)) != digest(os.path.join(stick, *LOADER)):
+        print("Note: the stick keeps its own EFI/BOOT/BOOTAA64.EFI; the new files have another one. To replace it too,\n"
+              "copy EFI/BOOT/BOOTAA64.EFI and surface-x2/loader.sha256 by hand, then run 'verify'.")
     print(f"{version} starts by default. Older versions stay in the menu.")
     print("Eject the stick, plug it in again and run 'verify' before you rely on it.")
 

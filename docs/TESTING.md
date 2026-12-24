@@ -12,11 +12,11 @@
 
 | Check | Result |
 |---|---|
-| Unit tests | 86 run, 85 passed, 1 skipped (it needs a normal user; CI runs it) |
+| Unit tests | 93 run, 92 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
-| Device tree inspection, six trees | Passed |
-| Kernel package inspection | NOT RUN: the kernel is being built |
-| Image inspection | NOT RUN: needs the kernel |
-| Virtual machine, nine cases | NOT RUN: needs the image |
+| Kernel package, image, virtual machine | NOT RUN on the current code. An earlier build passed the first two; see the review log |
 | `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
+| `checkpatch.pl` on our patches | No errors |
+| `systemd-analyze verify` on our services | No message |
+| `namcap`, `shfmt` | NOT RUN: not installed in the build container |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |

@@ -38,3 +38,38 @@ told what the author thought of the design. None of them had hardware. P0 to P3 
 
 Not changed: `RandomSeed` handling aside, the 770 Omarchy patches are used as they are. No kernel headers package is
 built, so DKMS modules cannot be built.
+
+## Cycle 2: safety and failures, on the built image
+
+Two new reviewers read the first complete OLED image, its kernel and the guides on 2026-12-24. They were not told what the
+author thought of them. No P0.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | Linux set the power and fan profile in the embedded controller at every start, against this project's own promise | Driver left out |
+| P1 | The start-up guide did not mention the open risk of the old UEFI version | A step of its own in [INSTALL.md](../INSTALL.md) |
+| P2 | The battery alarm was stored in the embedded controller | Patch 9008 |
+| P2 | After a crash of the USB-C processor Linux would shut it down and could not start it again | Patch 9012, health check, guide |
+| P2 | A damaged boot image or device tree was started without a check | GRUB compares its hash. VM case with one changed bit |
+| P2 | A frozen kernel was never restarted, though the risk register said so | Lockup detection restarts it. The register names what remains |
+| P2 | systemd's installer, partitioner and enrolment services were listening | Removed or masked, checked in the image and in the VM |
+| P2 | Building a second time failed, and the upgrade guide did not say why | Guide rewritten |
+| P2 | An owner with only the tablet was not told that another computer is needed | Said in both guides |
+| P2 | On some power chips the driver turns the automatic overheating shutdown off (raised as unclear) | Patch 9009: their limits are never written |
+| P3 | Root could make read-only chip memory writable | Interface left out |
+| P3 | The boot image was readable by root only, so normal users could not copy it | Fixed |
+| P3 | `update` with swapped folders copied an old version over; a new loader was never mentioned | Refused; mentioned |
+| P3 | The first menu entry starts after 10 seconds, before a new owner has chosen | Guide says to press a key |
+| P3 | Steps in the validation list that could not be followed, no low battery warning, two false statements, missing rows | Fixed |
+
+Found by the author's own tests in this cycle:
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | The rule that deletes the SSD driver also deleted `nvmem_*`, small on-chip memories the system needs | Exact names |
+| P2 | The VM had no random number source, so systemd's stub could not have written its UEFI variable, and the check proved nothing | The VM now has one, and a partition type that provokes it |
+| P2 | The check for `/dev/mem` and the like passed if any one of them was missing | Rewritten |
+| P3 | Turning off was slow: the image built a shutdown RAM disk each time | Off |
+
+Not changed: Linux restarts the audio and compute processors after a crash without a limit. A lesser kernel error (oops) does
+not restart the tablet, so that it can be read. The chip's watchdog is not armed until it has been tested on the tablet.

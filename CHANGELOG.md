@@ -8,6 +8,12 @@
 - The TPM's secure storage drivers and device nodes are gone.
 - Speakers are off. An opt-in device tree turns them on, limited to -18 dB by the kernel.
 - The charge limit, the clock and the firmware storage are read-only. Raw I2C and firmware debug access are gone.
+- Nothing is stored in the embedded controller: no power profile, no battery alarm.
+- The power chips keep the temperature limits their firmware set, and no program can raise a temperature limit.
+- A crashed USB-C processor is left alone instead of shut down.
+- A frozen kernel restarts the tablet.
+- The menu checks the boot image's hash before starting it.
+- systemd's installer, partitioner and related services are removed or masked.
 - An X2 whose graphics speed grade is unknown runs at the lowest grade's clocks. Upstream allows every clock.
 - CPU cores slow down at 95 °C. The upstream trees only had a shutdown limit.
 - The unused USB controller that woke the tablet every five minutes is off

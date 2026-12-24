@@ -16,7 +16,10 @@ up files on the wrong computer; 5.4.0 crashed here at random. Build tag `v5.5.0`
 <https://github.com/proot-me/proot> and pass its path, for example `make image PANEL=oled PROOT=/path/to/proot`.
 
 `makepkg` refuses to run as root, and the image step needs root. So run everything up to `make audit` as a normal user,
-and the image step as root in the same container.
+and `make image`, `verify-image`, `vm-test` and `sbom` as root in the same container.
+
+The tablet is not enough: you need another computer with Linux. Windows with a Linux virtual machine should do, but
+nobody has tried it.
 
 ## Steps
 
@@ -55,6 +58,8 @@ make vm-test PANEL=oled
 ```bash
 make sbom PANEL=oled
 ```
+
+To build a second time, see [docs/UPGRADING.md](docs/UPGRADING.md#building-again).
 
 `PANEL` is `oled` or `lcd`. There is no default, because the wrong one can leave the screen dark.
 [docs/HARDWARE.md](docs/HARDWARE.md) shows how to read it in Windows.

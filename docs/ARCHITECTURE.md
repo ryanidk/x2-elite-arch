@@ -9,6 +9,18 @@ surface-x2-support --+          |
  health check, udev, audio
 ```
 
+```
+What needs what at run time
+
+live image
+ +- linux-surface-x2 ............ needs coreutils, kmod
+ +- surface-x2-support .......... needs mkinitcpio, systemd-ukify, python, alsa-ucm-conf, bluez-utils, iproute2
+ |   +- surface-x2-firmware ..... optional: sound, video, USB4, compute
+ |   +- linux-firmware-atheros .. optional: Wi-Fi, Bluetooth
+ |   +- linux-firmware-qcom ..... optional: graphics
+ +- sway, pipewire, ... ......... only in the live image, no package here needs them
+```
+
 ## Decisions
 
 | Decision | Why |

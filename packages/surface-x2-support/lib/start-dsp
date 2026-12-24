@@ -11,7 +11,8 @@ status=0
 for rproc in "$sys"/class/remoteproc/remoteproc*; do
   [[ -r $rproc/state ]] || continue
   name=$(<"$rproc/name") state=$(<"$rproc/state")
-  # UEFI already runs the USB-C processor; only ever attach to it.
+  # UEFI already runs the USB-C processor. The kernel only attaches to it, also
+  # after a crash (patch 9012), so there is nothing to start here.
   [[ $state == offline && $name != soccp ]] || { echo "$name: $state"; continue; }
   if echo start >"$rproc/state"; then
     echo "$name: started"

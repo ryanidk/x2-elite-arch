@@ -1,0 +1,34 @@
+Subject: [PATCH] thermal: keep the limits the firmware and the device tree set
+
+On some power chips the driver turns the automatic shutdown at stage 2 off and
+relies on Linux for it. Leave the thresholds and the shutdown as the firmware set
+them, and do not let programs change temperature limits.
+---
+--- a/drivers/thermal/qcom/qcom-spmi-temp-alarm.c
++++ b/drivers/thermal/qcom/qcom-spmi-temp-alarm.c
+@@ -742,9 +742,10 @@
+ 	int ret;
+ 	u8 reg;
+ 
+-	ret = chip->data->configure_trip_temps(chip);
+-	if (ret < 0)
+-		return ret;
++	/*
++	 * Surface X2 build: keep the limits and the automatic shutdown that the
++	 * firmware set up. The thresholds in use were read at probe.
++	 */
+ 
+ 	/* Enable the thermal alarm PMIC module in always-on mode. */
+ 	reg = ALARM_CTRL_FORCE_ENABLE;
+--- a/drivers/thermal/thermal_of.c
++++ b/drivers/thermal/thermal_of.c
+@@ -86,7 +86,8 @@
+ 		return ret;
+ 	}
+ 
+-	trip->flags = THERMAL_TRIP_FLAG_RW_TEMP;
++	/* Surface X2 build: temperature limits cannot be changed at run time. */
++	trip->flags = 0;
+ 
+ 	trip->priv = np;
+ 

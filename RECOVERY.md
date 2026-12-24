@@ -1,11 +1,14 @@
 # Recovery
 
-The live system writes nothing to the tablet, so the cure for most problems is to turn it off and start Windows.
+The live system stores nothing in the tablet, so the cure for most problems is to turn it off and start Windows.
 
 | Problem | What to do |
 |---|---|
 | Frozen or dark screen | Hold the power button until it turns off (up to 20 seconds). Unplug the stick. Start normally |
 | Panic text, then a restart after 30 seconds to 2 minutes | Expected. Photograph the text if you can |
+| "The boot image is damaged and was not started" | Copy the files to the stick again and run `verify` |
+| The picture freezes, then the tablet restarts after about a minute | Expected when Linux hangs. Choose safe mode. Report it |
+| USB-C or charging stops working under Linux | Turn the tablet off completely and on again |
 | "No usable system image" and a shell | Try the other port. Type `exit` to look again, or turn off |
 | The menu says "Not a Surface Pro 13-inch, 12th Edition" | The image is for another model. Nothing was started |
 | "Secure Boot violation" or straight to Windows | Secure Boot is on, or the stick was not found |
@@ -21,6 +24,7 @@ Microsoft's own instructions and recovery images are at <https://support.microso
 ## If something changed that should not have
 
 The design prevents lasting changes to the SSD, UEFI variables and the TPM. (Like any boot loader, it adds
-measurements to the TPM that disappear at the next restart.) If you see a sign of one, stop using the image, keep
+measurements to the TPM that disappear at the next restart. Linux also talks to the embedded
+controller, as Windows does, to receive its events and to run the keyboard cover. No setting is sent to it.) If you see a sign of one, stop using the image, keep
 the stick as it is, and open an issue with the report from `surface-x2-check --report`. Read the report first. It leaves
 out addresses and serial numbers, but check it yourself.

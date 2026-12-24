@@ -145,6 +145,13 @@ unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-b
   systemd-tpm2-setup.service systemd-tpm2-setup-early.service systemd-pcrphase.service \
   systemd-pcrphase-sysinit.service systemd-pcrmachine.service hibernate.target hybrid-sleep.target \
   suspend-then-hibernate.target
+# systemd's own installer, partitioner, boot loader writer and the like, which
+# any program could start through a socket. The first one below only makes
+# turning off slower: there is no root disk to let go of.
+unit mask system-install.target factory-reset.target storage-target-mode.target \
+  mkinitcpio-generate-shutdown-ramfs.service systemd-sysinstall.service systemd-storagetm.service systemd-sysupdate.service systemd-sysupdate.timer \
+  systemd-{repart,sysinstall,bootctl,cryptenroll,factory-reset,storage-block,storage-fs,sysupdate,pcrlock}{.socket,@.service}
+rm -f "${root:?}/usr/bin/systemd-sysinstall"
 # Build leftovers, the signing key made above, and Qualcomm firmware for other
 # devices (over 500 MB).
 cp "$work/pacman.conf" "$root/etc/pacman.conf"
@@ -186,14 +193,15 @@ inside surface-x2-mkuki --panel "$panel" --live --config /boot/mkinitcpio-live.c
 # The same boot image without a device tree, for the virtual machine test.
 inside surface-x2-mkuki --panel none --config /boot/mkinitcpio-live.conf --cmdline "$cmdline" --output /boot/linux-vm.efi
 inside grub-mkstandalone -O arm64-efi -o /boot/bootaa64.efi --locales= --fonts= --themes= \
-  --modules='part_gpt part_msdos fat regexp smbios linux chain configfile normal echo test read reboot halt sleep' \
+  --modules='part_gpt part_msdos fat regexp smbios linux chain configfile normal echo test read reboot halt sleep hashsum gcry_sha256' \
   boot/grub/grub.cfg=/boot/grub-early.cfg
 cp "$work/boot/linux.efi" "$files/linux.efi"
 cp "$work/boot/linux-vm.efi" "$out/test/"
 cp "$work/boot/bootaa64.efi" "$stick/EFI/BOOT/BOOTAA64.EFI"
 echo "$cmdline" >"$files/cmdline"
 cp "$work/packages.txt" "$files/packages.txt"
-(cd "$files" && sha256sum -- cmdline linux.efi packages.txt root.erofs >SHA256SUMS)
+(cd "$files" && sha256sum -- linux.efi >boot.sha256)
+(cd "$files" && sha256sum -- boot.sha256 cmdline linux.efi packages.txt root.erofs >SHA256SUMS)
 (cd "$stick" && sha256sum -- EFI/BOOT/BOOTAA64.EFI >surface-x2/loader.sha256)
 python3 -I "$here/../tools/usb-files.py" menu "$stick"
 

@@ -11,6 +11,7 @@
 | Sound over DisplayPort | Upstream wires it on other boards only. It would need a new audio topology tested on this board |
 | NPU | Upstream work is not finished |
 | Hibernation | Not supported on this chip |
+| Power profiles (quiet, balanced, performance) | They change a setting in the embedded controller, which Windows may keep |
 | Installation | Later milestone |
 
 ## Expected
@@ -23,5 +24,6 @@
 - `pacman` works after the signing keys are made, about a minute after the start. The package list must be fetched first
   with `pacman -Sy`. Everything installed is gone after a restart.
 - `ddcutil` and `i2cdetect` do not work. The interface they need can write to power chips.
+- The menu checks the boot image before it starts it. How long that takes on the tablet is not known.
 - The charge limit can be read but not set.
 - UEFI 6.4600.155 is older than every unit in the upstream reports.

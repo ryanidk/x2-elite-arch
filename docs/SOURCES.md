@@ -9,7 +9,7 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 | omacom/omarchy-iso | 7b7dd1cdfb1aa53376fc9525c498198b205ed10d | MIT | Live-boot reference |
 | systemd v262.2 | 63511d7283d7d0e2a2fc28075481afaf1a7be8f5 | LGPL-2.1-or-later | Device tree selection semantics |
 | Linux 7.3.8 | kernel.org tarball | GPL-2.0-only | Kernel base |
-| linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Touch daemon, later |
+| linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Not used. The touchscreen is meant to use the kernel's HID driver |
 | Arch Linux ARM base system | signature 68B3537F39A313B3E574D06777193F152BDBE6A6 | various | Live image |
 | linux-msm/audioreach-topology | b4c1510fe6686ab8053715a02c34bec875ca5c6c | BSD-3-Clause | Audio topology |
 | linux-firmware | tag 20261124 | see its WHENCE | Wi-Fi board data |

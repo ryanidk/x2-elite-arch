@@ -67,6 +67,10 @@ class Mkuki(Case):
         self.assertIn(reason, r.stderr)
         self.assertEqual(before, self.tree(self.esp), "a failed build must leave the old image alone")
 
+    def test_a_normal_user_can_copy_the_image(self):
+        self.assertEqual(self.mkuki("--panel", "oled", "--output", self.out).returncode, 0)
+        self.assertEqual(stat.S_IMODE(os.stat(self.out).st_mode), 0o644)
+
     def test_builds_and_keeps_the_previous_image(self):
         r = self.mkuki("--panel", "oled", "--output", self.out)
         self.assertEqual(r.returncode, 0, r.stderr)

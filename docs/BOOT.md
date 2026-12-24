@@ -6,9 +6,11 @@
 |---|---|---|
 | Normal | - | First choice |
 | Safe mode | No graphics, USB4 or processor drivers. The screen keeps the picture mode UEFI set | Dark or broken screen |
-| Show every boot message | Safe mode, all messages, does not restart after a crash | Photographs for a report |
+| Show every boot message | Safe mode, all messages, restarts 2 minutes after a crash instead of 30 seconds | Photographs for a report |
 
 Older versions on the stick have the first two entries.
+
+GRUB compares the SHA-256 of the boot image with `boot.sha256` before each start and refuses a damaged one.
 
 ## Kernel command line
 
@@ -28,6 +30,6 @@ Older versions on the stick have the first two entries.
 
 ## Not known until it runs on the tablet
 
-- How long UEFI takes to load a boot image of this size.
+- How long UEFI takes to load a boot image of this size, twice: once to check it, once to start it.
 - Whether the screen stays on between UEFI and the graphics driver.
 - Whether the USB port resets while the root image is being copied. The copy is retried, but this is untested.

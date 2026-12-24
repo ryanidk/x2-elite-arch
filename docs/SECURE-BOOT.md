@@ -6,7 +6,7 @@ This project never changes Secure Boot, its keys, BitLocker or the TPM. If you t
 UEFI settings (hold Volume Up while pressing the power button, then Security), and you should know this first:
 
 - Windows will probably ask for the BitLocker recovery key when it starts while Secure Boot is off. Save the key and
-  test that you can read it. Microsoft recommends suspending BitLocker before such a change; it resumes by itself after
+  test that you can read it (see [INSTALL.md](../INSTALL.md)). Microsoft recommends suspending BitLocker before such a change; it resumes by itself after
   the next start of Windows. That is a Windows setting and your decision.
 - The tablet shows an unlocked padlock at start-up while it is off.
 - Without it, any system on a USB stick can start. Turn it back on when you are done.

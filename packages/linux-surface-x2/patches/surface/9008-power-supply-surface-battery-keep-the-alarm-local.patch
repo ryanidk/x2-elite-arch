@@ -1,0 +1,35 @@
+Subject: [PATCH] power: supply: surface_battery: keep the alarm in the kernel
+
+The driver sends its low battery mark to the embedded controller at every start.
+Compare it in the kernel instead, so that nothing is stored in the controller.
+---
+--- a/drivers/power/supply/surface_battery.c
++++ b/drivers/power/supply/surface_battery.c
+@@ -102,12 +102,6 @@
+ 	.command_id      = 0x03,
+ });
+ 
+-/* Set battery trip point (_BTP). */
+-SSAM_DEFINE_SYNC_REQUEST_CL_W(ssam_bat_set_btp, __le32, {
+-	.target_category = SSAM_SSH_TC_BAT,
+-	.command_id      = 0x04,
+-});
+-
+ /*
+  * User charge mode: how the EC limits charging. Adaptive is the default; with a
+  * user-set limit, the EC holds the battery at that percentage, discharging down
+@@ -265,12 +259,11 @@
+ 
+ static int spwr_battery_set_alarm_unlocked(struct spwr_battery_device *bat, u32 value)
+ {
+-	__le32 value_le = cpu_to_le32(value);
+-
+ 	lockdep_assert_held(&bat->lock);
+ 
++	/* Surface X2 build: compared here only, never sent to the controller. */
+ 	bat->alarm = value;
+-	return ssam_retry(ssam_bat_set_btp, bat->sdev, &value_le);
++	return 0;
+ }
+ 
+ static int spwr_battery_update_bst_unlocked(struct spwr_battery_device *bat, bool cached)

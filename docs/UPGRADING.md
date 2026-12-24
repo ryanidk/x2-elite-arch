@@ -8,16 +8,40 @@ Build a new image, then add it. Older versions stay on the stick and in the menu
 python3 tools/usb-files.py update build/out-oled/usb-files /path/to/stick
 ```
 
-The new version is checked, copied under a temporary name, read back, and only then added to the menu. If the stick is
-pulled out half-way it still starts the version it had. An image for the other panel is refused.
+The new files come first, the stick second. The new version is checked, copied under a temporary name, read back, and
+only then added to the menu. If the stick is pulled out half-way it still starts the version it had. An image for the
+other panel, or one older than the stick's, is refused.
+
+The loader `BOOTAA64.EFI` is shared by all versions and is not replaced. The tool says so if the build has another one.
+
+## Building again
+
+Nothing here deletes your files, so a second build stops when it finds the first one. Move the old results away:
+
+```bash
+mv build/out-oled build/out-oled-old
+```
+
+A version is named after the day. For a second one on the same day add a number:
+
+```bash
+BUILD_NUMBER=2 make image PANEL=oled
+```
 
 ## Kernel and patches
 
-1. Change the version in `packages/linux-surface-x2/PKGBUILD` and the files under `patches`.
-2. Run `sums.sh` and read the difference in `SHA256SUMS`.
-3. Run `make kernel audit`. The build stops if a patch does not apply exactly or a policy setting does not hold.
-4. Read the changes to `arch/arm64/boot/dts/qcom`, `drivers/firmware/qcom`, `drivers/platform/surface` and
-   `sound/soc/qcom`. New nodes or drivers there can undo a safety rule without a conflict.
-5. Build an image, run `make verify-image vm-test PANEL=oled`, then test it from the stick with the old version still on it.
+1. In `packages/linux-surface-x2/PKGBUILD`, change `pkgver` and the tarball's checksum in `sha256sums`. Raise `pkgrel` if
+   only patches changed.
+2. Change the files under `patches`, then renew the checksums and read the difference:
 
-Never update the tablet's own firmware for this project. If you want newer UEFI, let Windows Update install it.
+```bash
+packages/linux-surface-x2/sums.sh && git diff packages/linux-surface-x2/SHA256SUMS
+```
+
+3. Move the old kernel package out of `build/packages`; the next steps expect one of each.
+4. Run `make kernel audit`. The build stops if a patch does not apply exactly or a policy setting does not hold.
+5. Read the changes to `arch/arm64/boot/dts/qcom`, `drivers/firmware/qcom`, `drivers/platform/surface`, `drivers/thermal`,
+   `drivers/remoteproc` and `sound/soc/qcom`. New nodes or drivers there can undo a safety rule without a conflict.
+6. Build an image, run `make verify-image vm-test PANEL=oled`, then test it from the stick with the old version still on it.
+
+Never update the tablet's own firmware for this project's sake. If you want newer UEFI, let Windows Update install it.

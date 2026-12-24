@@ -13,6 +13,7 @@ bluez-utils
 networkmanager
 wpa_supplicant
 # graphics
+brightnessctl
 foot
 mesa
 mesa-utils

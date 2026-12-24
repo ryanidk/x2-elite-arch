@@ -25,7 +25,7 @@ SOFTWARE.
 The MIT licence covers this project's own scripts and documents. Not covered:
 
 - packages/linux-surface-x2/patches, dts and config.*: GPL-2.0-only, the Linux
-  kernel's licence, or what a file's own header says. The authors are named in
+  kernel's licence, or what a file's own header says. The text is in COPYING there. The authors are named in
   each patch.
 - packages/surface-x2-support/upstream and ucm: see upstream/README.md and the
   header of each file.

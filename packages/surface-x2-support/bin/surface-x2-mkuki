@@ -41,7 +41,7 @@ trap 'rm -rf "${work:?}"; [[ -z $temp ]] || rm -f "$temp"' EXIT
 # Write $1 to $2 so that $2 is always either the old file or the whole new one.
 place() {
   temp=$(mktemp "$2.XXXXXX")
-  if ! { cat -- "$1" >"$temp" && sync -- "$temp" && cmp -s "$1" "$temp"; }; then
+  if ! { cat -- "$1" >"$temp" && sync -- "$temp" && cmp -s "$1" "$temp" && chmod 644 "$temp"; }; then
     fail "could not write $2; it was not changed"
   fi
   mv -fT -- "$temp" "$2"

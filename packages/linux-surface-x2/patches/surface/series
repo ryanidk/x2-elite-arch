@@ -5,5 +5,8 @@
 9005-rtc-surface-read-only.patch
 9006-firmware-qcom-scm-refuse-storage-writes.patch
 9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch
+9008-power-supply-surface-battery-keep-the-alarm-local.patch
+9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch
 9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
 9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch
+9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch

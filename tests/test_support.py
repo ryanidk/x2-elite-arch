@@ -94,6 +94,16 @@ class Check(Case):
         self.assertEqual(r.returncode, 1, r.stdout)
         self.assertRegex(r.stdout, "(?m)^FAIL +" + text)
 
+    def test_crashed_usb_c_processor(self):
+        self.write("sys/class/remoteproc/remoteproc0/name", "soccp\n")
+        self.write("sys/class/remoteproc/remoteproc0/state", "crashed\n")
+        self.fails("USB-C processor: crashed")
+
+    def test_low_battery(self):
+        for level, word in (("80", "ok"), ("15", "warn")):
+            self.write("sys/class/power_supply/BAT1/capacity", level + "\n")
+            self.assertRegex(self.check().stdout, rf"(?m)^{word} +battery level: {level} %")
+
     def test_good_system(self):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
@@ -230,6 +240,10 @@ class Repository(Case):
             "9005-rtc-surface-read-only.patch": ["-	.set_time = surface_rtc_set_time,"],
             "9006-firmware-qcom-scm-refuse-storage-writes.patch": ["+	return -EPERM;"],
             "9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch": ["+			supp_hw = BIT(4);"],
+            "9008-power-supply-surface-battery-keep-the-alarm-local.patch": ["-	return ssam_retry(ssam_bat_set_btp, bat->sdev, &value_le);"],
+            "9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch":
+                ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;"],
+            "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;"],
             "9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch": [],
         }.items():
             self.assertIn(name, series)

@@ -70,6 +70,16 @@
       "repo": "https://github.com/turbineBMW/omarchy-hardware-reports",
       "ref": "pull/95/head",
       "commit": "fc9c6fde8585fc26baac1f64b68de1507cb34041"
+    },
+    {
+      "repo": "https://github.com/linux-msm/audioreach-topology",
+      "ref": "commit",
+      "commit": "b4c1510fe6686ab8053715a02c34bec875ca5c6c"
+    },
+    {
+      "repo": "https://github.com/proot-me/proot",
+      "ref": "v5.5.0",
+      "commit": "25dc6a3134891f98a79f57ce1c2c1b23ff15cad1"
     }
   ],
   "packages": {
@@ -84,9 +94,29 @@
   },
   "files": [
     {
+      "url": "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz",
+      "sha256": "92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec",
+      "checked": "hash and signature 647F28654894E3BD457199BE38DBBDC86092693E, at every build"
+    },
+    {
       "url": "https://download.microsoft.com/download/85364b00-7e11-4a77-8115-bfcece673d91/SurfacePro12withSnapdragon_Win11_28000_26.091.14453.0.msi",
       "sha256": "a35da2faa0af7c05b701ac9b451b70c335d8795b025427da082739b665d2a51a",
-      "sha256_origin": "upstream PKGBUILD, not yet verified by download"
+      "checked": "hash, at every build"
+    },
+    {
+      "url": "https://softwarecenter.qualcomm.com/api/download/software/tools/Windows_Graphics_Driver/Windows/ARM64/2026.10.1/Qualcomm_Adreno_Driver-v2026.10.1.zip",
+      "sha256": "da37fef398373ffd797a3c15235324896fdd93224d4252e330cf302fa6399910",
+      "checked": "hash, at every build"
+    },
+    {
+      "url": "https://gitlab.com/kernel-firmware/linux-firmware/-/raw/20261124/ath12k/WCN7850/hw2.0/board-2.bin",
+      "sha256": "6a98237c743d864773a547e81e23f0c6dc721dcd7331926bee7381e2152e00fd",
+      "checked": "hash, at every build"
+    },
+    {
+      "url": "https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz",
+      "sha256": "42a4eeaa038994ffd31fa173256ef2f0ef511358eeb41b9ea1f8626391b9b319",
+      "checked": "signature 68B3537F39A313B3E574D06777193F152BDBE6A6, at every build. The file changes monthly, so the hash only records what was used here"
     }
   ]
 }

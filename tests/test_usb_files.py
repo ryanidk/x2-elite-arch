@@ -24,7 +24,7 @@ class UsbFiles(Case):
         self.write(f"{name}/EFI/BOOT/BOOTAA64.EFI", "grub")
         self.write(f"{name}/surface-x2/loader.sha256", hashlib.sha256(b"grub").hexdigest() + "  EFI/BOOT/BOOTAA64.EFI\n")
         sums = ""
-        for f, data in {"cmdline": cmdline + "\n", "linux.efi": "uki " + version, "packages.txt": "a 1\n",
+        for f, data in {"boot.sha256": hashlib.sha256(f"uki {version}".encode()).hexdigest() + "  linux.efi\n", "cmdline": cmdline + "\n", "linux.efi": "uki " + version, "packages.txt": "a 1\n",
                         "root.erofs": "root " + version * 100}.items():
             self.write(f"{name}/surface-x2/{version}/{f}", data)
             sums += f"{hashlib.sha256(data.encode()).hexdigest()}  {f}\n"
@@ -131,6 +131,34 @@ class UsbFiles(Case):
         new = self.files("new", "20260202-oled")
         os.remove(new + "/surface-x2/20260202-oled/linux.efi")
         self.fails("found 0", "update", new, self.stick)
+
+    def test_swapped_folders(self):
+        """An older version must not go into the folder with the new build."""
+        old = self.files("old", "20251231-oled")
+        self.fails("Are the two folders swapped", "update", old, self.stick)
+
+    def test_new_loader_is_mentioned(self):
+        new = self.files("new", "20260202-oled")
+        self.write("new/EFI/BOOT/BOOTAA64.EFI", "grub 2")
+        with mock.patch("builtins.print") as said:
+            usb.main(["update", new, self.stick])
+        self.assertIn("keeps its own EFI/BOOT/BOOTAA64.EFI", str(said.call_args_list))
+
+    def test_menu_checks_the_boot_image_before_starting_it(self):
+        menu = self.menu()
+        self.assertEqual(menu.count("linux.efi clk"), 3)
+        for block in menu.split("menuentry ")[1:4]:
+            check, start = block.index("if hashsum --hash=sha256 --check=/surface-x2/20260101-oled/boot.sha256"), block.index("    linux ")
+            self.assertLess(check, start)
+
+    def test_hash_for_the_menu_must_match(self):
+        name = "stick/surface-x2/20260101-oled/"
+        wrong = "0" * 64 + "  linux.efi\n"
+        with open(os.path.join(self.tmp, name, "SHA256SUMS")) as f:
+            sums = f.read()
+        self.write(name + "boot.sha256", wrong)
+        self.write(name + "SHA256SUMS", hashlib.sha256(wrong.encode()).hexdigest() + sums[64:])
+        self.fails("boot.sha256 does not match", "verify", self.stick)
 
     def test_other_panel(self):
         self.fails("another panel", "update", self.files("new", "20260202-lcd"), self.stick)

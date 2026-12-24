@@ -226,7 +226,7 @@ def kernel(package):
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
     for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore", "efibc",
-                "i2c_dev", "qcomtee"):
+                "i2c_dev", "qcomtee", "surface_platform_profile"):
         check(f"kernel: no {bad}", bad not in names)
     aliases, soundwire = set(), set()
     for m in modules:
@@ -274,7 +274,7 @@ def image(out, panel):
     top = sorted(os.path.relpath(os.path.join(d, f), stick) for d, _, fs in os.walk(stick) for f in fs)
     check("image: only the expected files on the stick", top == sorted(
         ["EFI/BOOT/BOOTAA64.EFI", "surface-x2/grub.cfg", "surface-x2/loader.sha256"] +
-        [f"surface-x2/{versions[0]}/{f}" for f in ("SHA256SUMS", "cmdline", "linux.efi", "packages.txt", "root.erofs")]), str(top))
+        [f"surface-x2/{versions[0]}/{f}" for f in ("SHA256SUMS", "boot.sha256", "cmdline", "linux.efi", "packages.txt", "root.erofs")]), str(top))
     with open(stick + "/EFI/BOOT/BOOTAA64.EFI", "rb") as f:
         check("image: loader is arm64", b"\x64\xaa" in f.read(512))
 
@@ -310,7 +310,7 @@ def image(out, panel):
         nvme = [p for p in glob.glob(root + "/usr/lib/modules/**/nvme*.ko*", recursive=True) if "/nvmem" not in p]
         check("image: no NVMe driver", not nvme, str(nvme))
         have = set(os.listdir(root + "/usr/bin"))
-        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "udisksctl"):
+        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "udisksctl", "systemd-sysinstall"):
             check(f"image: no {tool}", tool not in have)
         shadow = open(root + "/etc/shadow").read()
         users = {l.split(":")[0]: l.split(":")[1] for l in shadow.splitlines()}
@@ -323,6 +323,14 @@ def image(out, panel):
         units = {os.path.basename(p) for p in glob.glob(root + "/etc/systemd/system/*.wants/*")}
         check("image: processor, network and Bluetooth services on", {
             "surface-x2-dsp.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
+        # Whatever a future systemd adds must be looked at before it gets in.
+        disks = re.compile(r"systemd-(repart|sysinstall|bootctl|cryptenroll|factory-reset|storage\w*|sysupdate|growfs.*|bless-boot"
+                           r"|boot-.*|tpm2-setup.*|pcrlock)(@?\.service|\.socket|\.timer)|(system-install|factory-reset|storage-target-mode)\.target")
+        started = {os.path.basename(p) for d in ("usr/lib", "etc") for t_ in ("sockets", "timers", "sysinit", "basic", "multi-user", "local-fs")
+                   for p in glob.glob(f"{root}/{d}/systemd/system/{t_}.target.wants/*")}
+        open_ = sorted(u for u in started if disks.fullmatch(u) and
+                       not (os.path.islink(p := f"{root}/etc/systemd/system/{u}") and os.readlink(p) == "/dev/null"))
+        check("image: nothing that partitions, installs or enrolls is started or listening", started and not open_, str(open_))
         fw = root + "/usr/lib/firmware/"
         t = Tree(tmp + "/tree.dtb")
         named = {f for p in t.nodes if t.enabled(p) for f in re.findall(r'[^"\\]+', t.nodes[p].get("firmware-name", "").replace("\\0", '"')) if "/" in f}
@@ -357,7 +365,8 @@ def image(out, panel):
         with open(stick + "/surface-x2/grub.cfg") as f:
             menu = f.read()
         # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
-        check("image: the menu never uses chainloader", "\n  linux " in menu and "chainloader" not in menu)
+        check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
+        check("image: the menu checks every boot image first", menu.count("  if hashsum --hash=sha256") == menu.count("    linux ") >= 3)
         check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
 
 

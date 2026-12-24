@@ -9,7 +9,8 @@ SUPPORT = os.path.join(REPO, "packages/surface-x2-support")
 # Kernel options that must stay off, listed apart from config.policy on purpose.
 SETTINGS_OFF = ("QCOM_SPSS_NVM", "TCG_QCOM_SPSS", "TCG_QCOM_FTPM", "RPMSG_QCOM_GLINK_SPSS", "EFI_VARS_PSTORE", "EFI_CAPSULE_LOADER",
                 "EFI_BOOTLOADER_CONTROL", "EFI_TEST", "RTC_SYSTOHC", "MTD", "SPI_SPIDEV", "SPI_QCOM_QSPI", "I2C_CHARDEV", "DEVMEM",
-                "DEVPORT", "ARM_SCMI_RAW_MODE_SUPPORT", "QCOMTEE", "SURFACE_AGGREGATOR_CDEV", "THERMAL_EMULATION")
+                "DEVPORT", "ARM_SCMI_RAW_MODE_SUPPORT", "QCOMTEE", "SURFACE_AGGREGATOR_CDEV", "THERMAL_EMULATION",
+                "NVMEM_SYSFS", "SURFACE_PLATFORM_PROFILE")
 SKU = "Surface_Pro_13in_12th_Ed_Snapdragon_2076"
 
 

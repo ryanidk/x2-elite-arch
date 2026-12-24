@@ -7,21 +7,53 @@
 |---|---|---|---|
 | 1 | Choose "show every boot message" | Text, then a login | Photograph the last lines. Stop |
 | 2 | `sudo surface-x2-check` | No `FAIL` | Stop on SSD, UEFI variables, temperature, CPU sensors or throttling |
-| 3 | Leave it idle for 10 minutes, repeat step 2 | Hottest sensor below 70 °C | Turn off above 90 °C. Stop |
+| 3 | Leave it idle for 10 minutes, repeat step 2 | Hottest sensor below 70 °C | 70 to 90 °C: check again after 5 minutes, and stop if it still rises. Above 90 °C: turn off. Stop |
 | 4 | Restart into Windows | Windows as before. It may ask for the BitLocker key while Secure Boot is off | Stop if it still asks after Secure Boot is back on and the key was entered once. See RECOVERY.md |
 | 5 | Choose the normal entry, repeat step 2 | Screen comes back after a short blank | Use safe mode |
 | 6 | Unplug the stick, use the system | It keeps working | Report |
 | 7 | Keyboard, touchpad, touch, pen | Each works | Report |
 | 8 | Wi-Fi with `nmtui`, Bluetooth with `bluetoothctl` | Connects | Report |
-| 9 | `sway`, change brightness, attach a screen | Works | Report |
+| 9 | `sway`, the brightness keys (or `brightnessctl set 50%`), attach a screen | Works | Report |
 | 10 | Microphone: `arecord`, camera: `cam -l` | Listed | Report |
-| 11 | Load one core for 1 minute, then all for 1 minute, and watch temperatures | Frequency drops near 95 °C | Turn off above 100 °C. Stop |
+| 11 | Load test, see below | Temperatures level off, at the latest near 95 °C | Turn off above 100 °C. Stop |
 | 12 | `systemctl suspend` for 10 minutes | Wakes, little battery used | Report |
 
-Save the evidence to another USB stick, and read it before you share it:
+## Load test
+
+Do not leave the tablet while this runs. Start `tmux`, press Ctrl+B then `"` for a second pane, and show the four highest
+temperatures there, in thousandths of a degree:
+
+```bash
+watch -n1 "cat /sys/class/thermal/thermal_zone*/temp | sort -n | tail -4"
+```
+
+In the first pane (Ctrl+B, then an arrow key), load one core for 10 seconds, then for a minute, then all of them:
+
+```bash
+openssl speed -seconds 10 -bytes 16384 -evp sha256
+```
+
+```bash
+openssl speed -seconds 60 -bytes 16384 -evp sha256
+```
+
+```bash
+openssl speed -seconds 60 -bytes 16384 -multi 12 -evp sha256
+```
+
+`surface-x2-check` calls 90 °C a failure. That is right for an idle tablet. During this test it is expected, because the
+processor starts to slow down only at 95 °C. Ctrl+C ends the test at once.
+
+## Keeping the evidence
 
 ```bash
 sudo surface-x2-check --report /tmp/report.txt
+```
+
+Read the report before you share it. To keep it, plug in another stick, find its name with `lsblk`, and replace `sdX1`:
+
+```bash
+sudo mount /dev/sdX1 /mnt && cp /tmp/report.txt /mnt/ && sudo umount /mnt
 ```
 
 Speakers and installation are not part of this list.

@@ -15,6 +15,13 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | A new kernel drops a safety setting | Loss of a layer | Build stops, other layers remain | 4 | 1 | 1 | 4 |
 | A patch adds a node that undoes a rule | Loss of a layer | Tree inspection fails | 4 | 2 | 2 | 16 |
 | Owner has no BitLocker key | Data out of reach | Instructions | 5 | 2 | 1 | 10 |
+| USB-C processor crashes | USB-C and perhaps charging stop | Linux leaves it alone (patch 9012); the check says to turn off | 2 | 2 | 2 | 8 |
+| Linux freezes while hot | No throttling by Linux | Processors watch each other, restart after a freeze. Firmware limits stay on | 4 | 2 | 2 | 16 |
+| All processors freeze at once | No restart | Firmware limits, power button | 4 | 1 | 2 | 8 |
+| Embedded controller keeps a profile from Linux | Fan or speed differ in Windows | The driver that sets it is left out | 2 | 1 | 4 | 8 |
+| UEFI variable written by the start-up code | Lasting change | GRUB starts the kernel from memory; the kernel refuses writes | 3 | 1 | 4 | 12 |
+| UEFI refuses the unsigned loader | Windows starts | Expected with Secure Boot on; nothing changes | 1 | 4 | 1 | 4 |
+| Battery runs empty | Sudden power-off, only memory is lost | Level in the check | 1 | 3 | 2 | 6 |
 | ADSP crashes | No sound, maybe a USB reset | System in memory | 1 | 3 | 1 | 3 |
 | Firmware file replaced at the source | Build stops | SHA-256 | 1 | 2 | 1 | 2 |
 
@@ -25,7 +32,9 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | Kernel does not start | Dark or frozen screen, or restart | Power off, Windows starts as before | High until tried |
 | Device tree wrong for this unit | Dark screen, dead ports, or a crash | Same | Medium: the tree is reported to work on other units |
 | Start-up image lacks a driver | "No usable system image" | Shell, power off | Low: every supplier is checked |
-| Boot image damaged on the stick | UEFI or GRUB error, then the older version | Older version | Low |
+| Boot image damaged on the stick | GRUB compares its hash and refuses it, then starts the older version | Older version | Low |
+| Loader damaged on the stick | UEFI error, or Windows starts | Copy the files again | Low |
+| Encrypted Linux root cannot be opened | Not possible: there is no installed system | - | Later milestone |
 | Keyboard not found | No typing | USB keyboard, power button | Medium |
 | Storage controller appears after all | `surface-x2-check` fails | Power off. No driver for it is present | Low |
 | Graphics crash | Frozen picture | Safe mode | Medium |

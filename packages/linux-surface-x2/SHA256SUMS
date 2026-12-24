@@ -1,5 +1,5 @@
 822fe9302f3bee6b49fbe9ce24ef87ae548e7628caab8741ef4558ee2cd19f7d  config.omarchy
-c8d6fc54e51dd8517086b8fbd05dada37a609b5346efe6c7e7e229868a21ddb8  config.policy
+7a56276c011050d3101c8f9d40b496a0d5d61d77c5bceb98aada4af69d45912f  config.policy
 eb37dd4c8ebb1c5ebb09003b4136838c8c5ed9550dcbda44d27b468fcd774a45  config.trim
 1d3a22541b078fede855b38d2ffa031471c101e3a3a4020b61f4fbf8f79dfcaf  dts/surface-pro-12-lcd-live.dts
 5542f4a429e62023369385d2a5bec5bdfaa8a18f07f908dcdda2e9e84e1e4729  dts/surface-pro-12-lcd-speakers.dts
@@ -805,6 +805,9 @@ df06be67602a2e6aba2021761ad24bf887885de469730585c52597ca63b06ca9  patches/surfac
 0af793b1668e89e847401093c711534fe025848d25ff84de3268bd73cae0f567  patches/surface/9005-rtc-surface-read-only.patch
 713547a5df76855834cf444ff0139a2741686d52910b7a86fe75df263d04c880  patches/surface/9006-firmware-qcom-scm-refuse-storage-writes.patch
 a73a85a7759f66b9850b6aeea003aa1f0e19dfd0d41615cc8dd3bd484dcd7f21  patches/surface/9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch
+40b5aada5dd1408f175f896667a3a9d8efe07c6ec62a3810e54f074bb4c9be41  patches/surface/9008-power-supply-surface-battery-keep-the-alarm-local.patch
+4f8319b43b56f7e3a3f2270f14dffe54c34ba510334f79f38830c57532bcd1be  patches/surface/9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch
 6f67b4bc5d4be610d8051bed8f8ddde4f8c19b3987a353f03c3d3a25f0f72df1  patches/surface/9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch
 a3ff270e0a1e6fd096130e11e9c70e0867115798ab8c6f395b2966f0a5dc237d  patches/surface/9011-arm64-dts-surface-pro-12-label-the-speaker-link.patch
-66078d690fa128b0619ffa3c1b6c61abd197b5590a93a495142cfd5bdee6e206  patches/surface/series
+7a7cb57f7dc4287706773bb2080444c958c8d28b8a41106a2268615967d4820a  patches/surface/9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch
+dcc3649ac3ea73afd043b2a6a7e36ab3497be14e744f605856c3c0c0022e90c4  patches/surface/series

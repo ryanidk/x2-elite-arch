@@ -53,7 +53,7 @@ class Machine:
         shutil.copyfile("/usr/share/AAVMF/AAVMF_VARS.fd", f"{tmp}/vars.fd")
         self.process = subprocess.Popen([
             "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi",
-            "-smp", "2", "-m", str(memory), "-display", "none", "-nodefaults", "-no-reboot", "-nic", "none",
+            "-smp", "2", "-m", str(memory), "-display", "none", "-nodefaults", "-no-reboot", "-nic", "none", "-device", "virtio-rng-pci",
             "-drive", f"if=pflash,format=raw,readonly=on,file={FIRMWARE}",
             "-drive", f"if=pflash,format=raw,file={tmp}/vars.fd",
             "-drive", f"if=none,id=ssd,format=raw,file={ssd}", "-device", "nvme,drive=ssd,serial=ssd",
@@ -90,6 +90,14 @@ class Machine:
             self.text += re.sub(r"\x1b(\[[0-9;?=]*[A-Za-z]|\][^\x07\x1b]*(\x07|\x1b\\)?|[()][A-Z0-9])", "",
                                 data.decode("utf-8", "replace")).replace("\r", "")
 
+    def wait_for_end(self, seconds):
+        """Read on until the machine turns itself off."""
+        try:
+            self.wait("(?!)", seconds)
+        except AssertionError as e:
+            if "the machine stopped" not in str(e):
+                raise AssertionError(f"it did not turn off within {seconds * SPEED:.0f} s") from None
+
     def type(self, text):
         self.serial.sendall(text.encode())
 
@@ -110,20 +118,33 @@ class Machine:
                 f.readline()
 
     def stop(self):
+        with open(f"{self.tmp}/screen.txt", "w") as f:
+            f.write(self.text)
+        self.serial.close()
         if self.process.poll() is None:
             self.process.terminate()
-        self.process.wait(30)
+        self.process.wait(120)
         for path, before in self.disks.items():
             assert sha(path) == before, f"{os.path.basename(path)} was written to"
 
 
+def hash_again(base):
+    with open(f"{base}/boot.sha256", "w") as f:
+        f.write(f"{sha(base + '/linux.efi')}  linux.efi\n")
+
+
 def make_stick(tmp, out, change=None):
-    """The stick from the build, with the kernel for virtual machines and a serial console."""
+    """The stick from the build, with the kernel for virtual machines and a serial console.
+
+    Its partition is marked as an EFI system partition, and the machine has a random number source. Only with both would
+    systemd's stub store its permanent variable, so this is the worst case.
+    """
     files = f"{tmp}/files"
     shutil.copytree(f"{out}/usb-files", files)
     version = os.path.basename(glob.glob(f"{files}/surface-x2/*-*")[0])
     base = f"{files}/surface-x2/{version}"
     shutil.copyfile(f"{out}/test/linux-vm.efi", f"{base}/linux.efi")
+    hash_again(base)
     with open(f"{base}/cmdline") as f:
         cmdline = f.read().strip()
     with open(f"{base}/cmdline", "w") as f:
@@ -136,7 +157,7 @@ def make_stick(tmp, out, change=None):
     with open(image, "wb") as f:
         f.truncate((size + 2) << 20)
     env = {**os.environ, "MTOOLS_SKIP_CHECK": "1"}
-    subprocess.run(["sgdisk", f"-n1:2048:+{size}M", "-t1:0700", image], check=True, capture_output=True)
+    subprocess.run(["sgdisk", f"-n1:2048:+{size}M", "-t1:ef00", image], check=True, capture_output=True)
     subprocess.run(["mformat", "-i", f"{image}@@1M", "-F", "-T", str(size * 2048), "-h", "255", "-s", "63", "::"], check=True, env=env)
     subprocess.run(["mcopy", "-s", "-Q", "-i", f"{image}@@1M", *glob.glob(f"{files}/*"), "::"], check=True, env=env)
     shutil.rmtree(files)
@@ -183,7 +204,9 @@ def live(tmp, out):
             "UEFI variables cannot be deleted":
                 "sudo chattr -i /sys/firmware/efi/efivars/BootOrder-*; ! sudo rm -f /sys/firmware/efi/efivars/BootOrder-* || "
                 "ls /sys/firmware/efi/efivars | grep -q BootOrder",
-            "no memory or register access": "! ls /dev/mem /dev/kmem /dev/port /dev/mtd* /dev/spidev* 2>/dev/null",
+            "no memory or register access": "! { ls /dev/mem /dev/kmem /dev/port /dev/mtd* /dev/spidev* /dev/i2c-* 2>/dev/null || :; } | grep .",
+            "no installer or partitioner answers":
+                "! { sudo find /run/systemd /run/varlink || :; } | grep -iE 'sysinstall|repart|bootcontrol|cryptenroll|factoryreset|storage|sysupdate|pcrlock'",
             "no TPM device": "! ls /dev/tpm* 2>/dev/null",
             "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
             "nothing listens for logins": "! pgrep sshd",
@@ -199,7 +222,7 @@ def live(tmp, out):
                 bad.append(name)
         assert not bad, ", ".join(bad)
         m.type("sudo poweroff\n")
-        m.process.wait(180 * SPEED)
+        m.wait_for_end(300)
     finally:
         m.stop()
     assert not permanent_variables(tmp), "the start wrote a UEFI variable"
@@ -231,7 +254,31 @@ def fallback(tmp, out):
     m = Machine(tmp, make_stick(tmp, out, change))
     try:
         m.wait("20990101", 120)
-        m.type("\r")
+        # No key: GRUB falls back only when its countdown starts the default.
+        m.wait("the system is in memory", 900)
+    finally:
+        m.stop()
+
+
+def damaged_kernel(tmp, out):
+    """One changed bit in the newest boot image: GRUB refuses it and starts the older version."""
+    def change(base):
+        new = os.path.join(os.path.dirname(base), "20990101-" + base.rsplit("-", 1)[1])
+        shutil.copytree(base, new, copy_function=os.link)
+        files = os.path.dirname(os.path.dirname(base))
+        subprocess.run([sys.executable, "-I", f"{HERE}/../tools/usb-files.py", "menu", files, os.path.basename(new)],
+                       check=True, capture_output=True)
+        with open(base + "/linux.efi", "rb") as f:
+            data = bytearray(f.read())
+        data[-4096] ^= 1
+        os.remove(new + "/linux.efi")  # a hard link so far
+        with open(new + "/linux.efi", "wb") as f:
+            f.write(data)
+        os.remove(new + "/root.erofs")
+    m = Machine(tmp, make_stick(tmp, out, change))
+    try:
+        m.wait("20990101", 120)
+        m.wait("damaged and was not started", 120)
         m.wait("the system is in memory", 900)
     finally:
         m.stop()
@@ -318,16 +365,21 @@ def missing(tmp, out):
     rescue(tmp, out, lambda base: os.remove(f"{base}/root.erofs"), "looking for the USB stick")
 
 
-CASES = {f.__name__: f for f in (live, safe_mode, fallback, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
+CASES = {f.__name__: f for f in (live, safe_mode, fallback, damaged_kernel, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
 
 
 def run(name, out):
+    error = None
     with tempfile.TemporaryDirectory(prefix="vm-") as tmp:
         try:
             CASES[name](tmp, out)
-            return name, None
         except Exception as e:
-            return name, f"{type(e).__name__}: {e}"
+            error = f"{type(e).__name__}: {e}"
+            if os.path.exists(f"{tmp}/screen.txt"):
+                kept = shutil.copyfile(f"{tmp}/screen.txt", os.path.join(tempfile.gettempdir(), f"vm-{name}.txt"))
+                error += f" (screen: {kept})"
+    print(f"{'ok  ' if error is None else 'FAIL'} {name}: {error or CASES[name].__doc__}", flush=True)
+    return error
 
 
 if __name__ == "__main__":
@@ -335,7 +387,4 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     names = sys.argv[2:] or list(CASES)
     with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("VM_JOBS", "2"))) as pool:
-        results = list(pool.map(lambda n: run(n, sys.argv[1].rstrip("/")), names))
-    for name, error in results:
-        print(f"{'ok  ' if error is None else 'FAIL'} {name}: {error or CASES[name].__doc__}")
-    sys.exit(any(e for _, e in results))
+        sys.exit(any(list(pool.map(lambda n: run(n, sys.argv[1].rstrip("/")), names))))

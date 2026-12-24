@@ -137,13 +137,16 @@ def check_devices():
     for rproc in files("/sys/class/remoteproc/remoteproc*"):
         rel = os.path.relpath(rproc, ROOT)
         name, state = read(f"{rel}/name"), read(f"{rel}/state")
-        say("ok" if state in ("running", "attached") else "warn", f"processor {name}", state)
+        if name == "soccp" and state == "crashed":
+            say("FAIL", "USB-C processor", "crashed: USB-C and charging may not work until you turn the tablet off")
+        else:
+            say("ok" if state in ("running", "attached") else "warn", f"processor {name}", state)
     wanted = {
         "display": "/sys/class/drm/card*-eDP-*/enabled",
         "GPU": "/dev/dri/renderD*",
         "Wi-Fi": "/sys/class/net/*/wireless",
         "Bluetooth": "/sys/class/bluetooth/hci*",
-        "battery": "/sys/class/power_supply/*bat*",
+        "battery": "/sys/class/power_supply/*[bB][aA][tT]*",
         "USB-C ports": "/sys/class/typec/port[0-9]",
         "cameras": "/dev/media*",
         "USB4 routers": "/sys/bus/thunderbolt/devices/[0-9]-0",
@@ -151,6 +154,11 @@ def check_devices():
     for name, pattern in wanted.items():
         found = len(files(pattern))
         say("ok" if found else "warn", name, f"{found} found" if found else "not found")
+    for supply in files("/sys/class/power_supply/*[bB][aA][tT]*/capacity"):
+        level = read(os.path.relpath(supply, ROOT))
+        if level.isdigit():
+            say("ok" if int(level) > 15 else "warn", "battery level",
+                f"{level} %" + ("" if int(level) > 15 else ": charge now, the live system gives no other warning"))
     inputs = " ".join(read(os.path.relpath(p, ROOT)) for p in files("/sys/class/input/input*/name"))
     for name, word in {"keyboard cover": "Surface", "touchscreen": "04F3:4504"}.items():
         say("ok" if word.lower() in inputs.lower() else "warn", name,
