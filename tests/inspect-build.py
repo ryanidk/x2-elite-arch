@@ -333,6 +333,7 @@ def image(out, panel):
         for lib in ("libvulkan_freedreno.so", "libgallium-*.so"):
             found = glob.glob(f"{root}/usr/lib/{lib}")
             check(f"image: {lib} knows the Adreno X2-45", len(found) == 1 and b"Adreno (TM) X2-45" in open(found[0], "rb").read(), str(found))
+        check("image: touch and pen daemon", os.path.exists(root + "/usr/bin/iptsd") and bool(glob.glob(root + "/usr/lib/udev/rules.d/50-iptsd.rules")))
         check("image: hardware video for VA-API", os.path.exists(root + "/usr/lib/dri/msm_drv_video.so"))
         # Without its limiters the speaker chain does not load, and nothing plays.
         chain = open(root + "/usr/share/pipewire/pipewire.conf.d/50-surface-pro-12th-edition-speakers.conf").read()

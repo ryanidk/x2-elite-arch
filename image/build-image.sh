@@ -38,7 +38,7 @@ mkdir -p "$cache"; cache=$(realpath "$cache")
 work=$(mktemp -d "$(realpath "$work")/build.XXXXXX")
 
 mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' | sort)
-for name in linux-surface-x2 surface-x2-support mesa-surface-x2 omarchy-power-profiles-daemon qcom-va-driver; do
+for name in linux-surface-x2 surface-x2-support mesa-surface-x2 omarchy-power-profiles-daemon qcom-va-driver iptsd; do
   count=$(printf '%s\n' "${local[@]}" | grep -cE "/$name-[0-9][^/]*\.pkg" || :)
   ((count == 1)) || fail "expected one $name package in $packages, found $count"
 done

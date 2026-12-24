@@ -13,7 +13,7 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 | Mesa merge requests !46961, !45928 | patches in `packages/mesa-surface-x2` | MIT | Adreno X2-45, shader compile time. !46901 and !47011, which WebGPU also needs, are already in 26.3.3 |
 | power-profiles-daemon 0.30 | pinned by Omarchy's recipe | GPL-3.0-only | Power slider |
 | radxa-pkg/qcom-va-driver | f71edf3e38431fc23644f52c6f9db9772535cbe6 | MIT | Hardware video |
-| linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Not used. The touchscreen is meant to use the kernel's HID driver |
+| linux-surface/iptsd 3.1.2 | 9bdc77d9a633080ed3dc8d491c2ab1c7bc33272a | GPL-2.0-only | Touch and pen, with Omarchy's recipe. It starts only for a digitizer it knows |
 | Arch Linux ARM base system | signature 68B3537F39A313B3E574D06777193F152BDBE6A6 | various | Live image |
 | linux-msm/audioreach-topology | b4c1510fe6686ab8053715a02c34bec875ca5c6c | BSD-3-Clause | Audio topology |
 | linux-firmware | tag 20261124 | see its WHENCE | Wi-Fi board data |

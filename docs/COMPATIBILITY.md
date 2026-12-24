@@ -29,7 +29,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
 | Power button, lid | Unknown | |
 | Touch | Reported working upstream | |
-| Pen | Unknown | |
+| Pen | Unknown | `iptsd` included, as in Omarchy |
 | Wi-Fi, Bluetooth | Reported working upstream | |
 | USB-C data | Reported working upstream | Ports can reset once during start-up |
 | USB network adapters, docks | Unknown | Common drivers included |

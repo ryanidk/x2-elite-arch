@@ -20,7 +20,7 @@ doctor:
 	[[ $$bad == 0 ]] && echo "all tools found"
 
 # Built inside an emulated Arch Linux ARM system.
-ARM_PACKAGES := qcom-va-driver omarchy-power-profiles-daemon mesa-surface-x2
+ARM_PACKAGES := qcom-va-driver iptsd omarchy-power-profiles-daemon mesa-surface-x2
 
 # Downloads and checks every source without building.
 fetch: fetch-key fetch-arm
@@ -34,9 +34,9 @@ fetch-key:
 	GNUPGHOME=$(B)/gnupg gpg --batch --import packages/mesa-surface-x2/keys/pgp/*.asc
 
 # Debian's makepkg computes the checksum of a git source differently from Arch's,
-# so arm-packages checks that one.
+# so arm-packages checks those two.
 fetch-arm: fetch-key
-	for p in $(ARM_PACKAGES); do skip=; if [[ $$p == omarchy-power-profiles-daemon ]]; then skip=--skipchecksums; fi; \
+	for p in $(ARM_PACKAGES); do skip=; if [[ $$p == @(iptsd|omarchy-power-profiles-daemon) ]]; then skip=--skipchecksums; fi; \
 	  (cd packages/$$p && $(MAKEPKG) --verifysource $$skip); done
 
 verify-sources:

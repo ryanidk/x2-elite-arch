@@ -46,7 +46,7 @@ packages/linux-surface-x2/sums.sh && git diff packages/linux-surface-x2/SHA256SU
 
 ## Omarchy's packages
 
-`packages/omarchy-power-profiles-daemon`, `packages/qcom-va-driver` and `packages/surface-x2-support/upstream` are unchanged
+`packages/omarchy-power-profiles-daemon`, `packages/qcom-va-driver`, `packages/iptsd` and `packages/surface-x2-support/upstream` are unchanged
 copies. To take newer ones, copy them again and write the new commit into `upstream/README.md` and `docs/SOURCES.md`.
 
 `packages/mesa-surface-x2` is needed until Arch Linux ARM ships a Mesa that lists "Adreno (TM) X2-45". Rebuild it when Arch
