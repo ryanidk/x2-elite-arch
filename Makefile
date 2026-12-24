@@ -9,7 +9,7 @@ PKGDEST ?= $(B)/packages
 PROOT ?= proot
 MAKEPKG = env SRCDEST=$(B)/sources PKGDEST=$(PKGDEST) BUILDDIR=$(B)/makepkg GNUPGHOME=$(B)/gnupg \
   makepkg $(if $(filter aarch64,$(shell uname -m)),,--config $(CURDIR)/packages/makepkg-cross.conf) -d -f -C --noconfirm
-TOOLS := 7z alsatplg bc bison bsdtar curl dtc flex fsck.erofs gawk git gpg m4 makepkg mcopy mformat mkfs.erofs \
+TOOLS := 7z alsatplg bc bison bsdtar curl dtc flex fsck.erofs gawk git gpg grub-script-check m4 makepkg mcopy mformat mkfs.erofs \
   modinfo msiextract python3 qemu-system-aarch64 sgdisk shellcheck xz zstd
 
 doctor:

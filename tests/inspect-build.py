@@ -366,7 +366,9 @@ def image(out, panel):
             menu = f.read()
         # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
         check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
-        check("image: the menu checks every boot image first", menu.count("/boot.sha256 ] && hashsum --hash=sha256") == menu.count("    linux ") >= 3)
+        r = subprocess.run(["grub-script-check", stick + "/surface-x2/grub.cfg"], capture_output=True, text=True)
+        check("image: GRUB understands the menu", r.returncode == 0, r.stderr)
+        check("image: the menu checks every boot image first", menu.count('if [ "$whole" = "1" ]; then\n    linux ') == menu.count("    linux ") >= 3)
         check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
 
 

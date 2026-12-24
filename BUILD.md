@@ -8,7 +8,7 @@ UEFI variables. The kernel takes about an hour on four cores and 25 GB of disk.
 Debian or Ubuntu names:
 
 ```bash
-sudo apt install bc bison gawk flex build-essential gcc-aarch64-linux-gnu libssl-dev libelf-dev dwarves cpio rsync python3 python3-pefile device-tree-compiler makepkg pacman-package-manager libarchive-tools zstd xz-utils 7zip msitools alsa-utils m4 git gnupg curl erofs-utils mtools gdisk qemu-user-static qemu-system-arm qemu-efi-aarch64 shellcheck
+sudo apt install bc bison gawk flex build-essential gcc-aarch64-linux-gnu libssl-dev libelf-dev dwarves cpio rsync python3 python3-pefile device-tree-compiler makepkg pacman-package-manager libarchive-tools zstd xz-utils 7zip msitools alsa-utils m4 git gnupg curl erofs-utils mtools gdisk grub-common qemu-user-static qemu-system-arm qemu-efi-aarch64 shellcheck
 ```
 
 `proot` must be version 5.5.0. Debian and Ubuntu ship 5.1, which misses a system call and makes programs look

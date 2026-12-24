@@ -12,7 +12,7 @@
 
 | Check | Result |
 |---|---|
-| Unit tests | 93 run, 92 passed, 1 skipped (it needs a normal user; CI runs it) |
+| Unit tests | 94 run, 93 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
 | Kernel package, image, virtual machine | NOT RUN on the current code. An earlier build passed the first two; see the review log |
 | `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |

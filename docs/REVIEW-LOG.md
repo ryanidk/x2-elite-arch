@@ -89,5 +89,11 @@ A ninth reviewer read everything changed since cycle 2 and compared it with the 
 | P3 | The command that saves the report failed on a FAT stick | Fixed |
 | P3 | Root could switch a temperature zone off, though the audit said no program could raise a limit | Read-only now (patch 9009) |
 
+Found by the VM tests while they ran beside these fixes:
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | The first version of the empty-file fix used `&&`, which GRUB's language does not have. The menu would have offered nothing | Rewritten. GRUB's own syntax checker now runs in the unit tests, in CI and on the image |
+
 Not changed: if a stick fails to read exactly the hash file once, and the boot image is damaged too, GRUB would start it.
 `usb-files.py verify` finds such a stick.

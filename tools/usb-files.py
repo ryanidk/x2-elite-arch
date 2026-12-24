@@ -44,7 +44,11 @@ if [ -n "$supported" ]; then
 ENTRY = """\
 menuentry "{title}" {{
   echo "Checking the boot image..."
-  if [ -s /surface-x2/{version}/boot.sha256 ] && hashsum --hash=sha256 --check=/surface-x2/{version}/boot.sha256 --prefix=/surface-x2/{version}; then
+  set whole=
+  if [ -s /surface-x2/{version}/boot.sha256 ]; then
+    if hashsum --hash=sha256 --check=/surface-x2/{version}/boot.sha256 --prefix=/surface-x2/{version}; then set whole=1; fi
+  fi
+  if [ "$whole" = "1" ]; then
     linux /surface-x2/{version}/linux.efi {cmdline}
   else
     echo "The boot image is damaged and was not started. Copy the files to the stick again."

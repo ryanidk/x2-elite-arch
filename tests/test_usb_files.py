@@ -3,6 +3,8 @@ import hashlib
 import importlib.util
 import os
 import shutil
+import subprocess
+import unittest
 from unittest import mock
 
 from common import REPO, Case
@@ -151,8 +153,18 @@ class UsbFiles(Case):
         menu = self.menu()
         self.assertEqual(menu.count("linux.efi clk"), 3)
         for block in menu.split("menuentry ")[1:4]:
-            check, start = block.index("if [ -s /surface-x2/20260101-oled/boot.sha256 ] && hashsum --hash=sha256 --check=/surface-x2/20260101-oled/boot.sha256"), block.index("    linux ")
-            self.assertLess(check, start)
+            steps = [block.index(s) for s in (
+                "set whole=\n", "if [ -s /surface-x2/20260101-oled/boot.sha256 ]; then",
+                "if hashsum --hash=sha256 --check=/surface-x2/20260101-oled/boot.sha256 --prefix=/surface-x2/20260101-oled; then set whole=1; fi",
+                'if [ "$whole" = "1" ]; then\n    linux ')]
+            self.assertEqual(steps, sorted(steps))
+
+    @unittest.skipUnless(shutil.which("grub-script-check"), "needs grub-script-check")
+    def test_grub_understands_the_menu(self):
+        usb.main(["update", self.files("new", "20260202-oled"), self.stick])
+        for path in (self.stick + "/surface-x2/grub.cfg", f"{REPO}/image/grub-early.cfg"):
+            r = subprocess.run(["grub-script-check", path], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_hash_for_the_menu_must_match(self):
         name = "stick/surface-x2/20260101-oled/"
