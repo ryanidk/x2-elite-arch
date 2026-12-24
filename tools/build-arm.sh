@@ -50,6 +50,9 @@ MAKEFLAGS=-j${JOBS:-$(nproc)} NINJAFLAGS=-j${JOBS:-$(nproc)}
 PACKAGER='surface-x2 local build'
 OPTIONS+=(!debug)
 CONF
+# The git sources belong to whoever downloaded them, which git distrusts.
+mkdir -p "$root/etc/makepkg.d"
+printf '[safe]\n\tdirectory = *\n' >"$root/etc/makepkg.d/gitconfig"
 binds=(-b "$work/build:/build")
 
 step 'tools and libraries'
@@ -80,6 +83,6 @@ for recipe in "${recipes[@]}"; do
   # shellcheck disable=SC2016
   inside bash -c 'cd "/build/$1" && exec makepkg --noconfirm --skippgpcheck --holdver -d -f' - "$name" ||
     fail "$name did not build; look in $work/build/work"
+  cp --no-preserve=ownership "$work/build/packages/"*.pkg.tar.zst "$out/"
 done
-cp --no-preserve=ownership "$work/build/packages/"*.pkg.tar.zst "$out/"
 ls -l "$out"

@@ -83,7 +83,7 @@
     }
   ],
   "packages": {
-    "linux-omarchy": "7.3.8-29",
+    "linux-omarchy": "7.3.8-32",
     "linux-omarchy-dtbs": "7.3-196",
     "microsoft-surface-pro-12th-edition-support": "1-7",
     "microsoft-surface-pro-12th-edition-firmware": "20261208-1",

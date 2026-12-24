@@ -44,13 +44,18 @@ build() {
   # The CPU driver (llvmpipe) stays for virtual machines and as a fallback.
   arch-meson "mesa-$pkgver" build \
     --optimization 2 \
+    -D android-libbacktrace=disabled \
     -D b_ndebug=true \
+    -D display-info=disabled \
     -D freedreno-kmds=msm \
     -D gallium-drivers=freedreno,llvmpipe,zink \
+    -D gallium-mediafoundation=disabled \
     -D gallium-va=disabled \
     -D html-docs=disabled \
+    -D intel-rt=disabled \
     -D libunwind=disabled \
     -D lmsensors=disabled \
+    -D microsoft-clc=disabled \
     -D platforms=x11,wayland \
     -D valgrind=disabled \
     -D vulkan-drivers=freedreno \

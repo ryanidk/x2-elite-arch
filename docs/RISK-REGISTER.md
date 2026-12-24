@@ -9,7 +9,7 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | ID | Sev | Risk | Control | Status |
 |---|---|---|---|---|
 | R1 | P0 | Pluton/SPSS storage writes disturb the TPM or BitLocker | Drivers and nodes removed | Closed in software |
-| R2 | P0 | Speakers damaged | Omarchy's limiters, copied from Windows' tuning. Without them nothing plays. The kernel caps programs that go around them at -18 dB | Closed in software. The owner reports that the speakers work with the same limiters in Omarchy, at a higher cap |
+| R2 | P0 | Speakers damaged | Omarchy's limiters, copied from Windows' tuning. The normal output does not play without them. Whatever goes around them (a "Pro Audio" profile, direct access) is capped by the kernel at -18 dB | Closed in software. The owner reports that the speakers work with the same limiters in Omarchy, at a higher cap |
 | R3 | P0 | Internal SSD modified | Five layers, see the audit | Closed in software |
 | R4 | P0 | Overheating | 95 °C throttling, sensors early, forced power-off | Closed in software. Watch temperatures at the first start |
 | R16 | P0 | Keyboard cover flashed by a tool | Interface removed | Closed in software |

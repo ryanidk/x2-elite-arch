@@ -25,6 +25,7 @@ Microsoft's own instructions and recovery images are at <https://support.microso
 
 The design prevents lasting changes to the SSD, UEFI variables and the TPM. (Like any boot loader, it adds
 measurements to the TPM that disappear at the next restart. Linux also talks to the embedded
-controller, as Windows does, to receive its events and to run the keyboard cover. No setting is sent to it.) If you see a sign of one, stop using the image, keep
+controller, as Windows does, to receive its events and to run the keyboard cover. The
+only settings sent to it are the power profile and, if you set one, the charge limit. Windows has both switches too.) If you see a sign of one, stop using the image, keep
 the stick as it is, and open an issue with the report from `surface-x2-check --report`. Read the report first. It leaves
 out addresses and serial numbers, but check it yourself.

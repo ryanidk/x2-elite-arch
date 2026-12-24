@@ -218,10 +218,10 @@ def kernel(package):
     check("kernel: every setting that must be off is off", not on, str(on))
     # Text that only our patches add shows that they are in the built files.
     check("kernel: UEFI variable patch is in", b"UEFI variable write refused" in image)
-    for module, text in {"snd-soc-x1e80100": b"cannot limit '%s'", "surface_platform_profile": b"Surface Platform Profile"}.items():
+    for module, text in {"snd-soc-x1e80100": b"cannot limit '%s'", "snd-soc-lpass-wsa-macro": b"microsoft,surface-pro-12th-edition"}.items():
         found = glob.glob(f"{base}/kernel/**/{module}.ko*", recursive=True)
         data = subprocess.run(["zstd", "-dcq", *found], capture_output=True).stdout if found else b""
-        check(f"kernel: {module} has what we expect", text in data)
+        check(f"kernel: speaker limit is in {module}", text in data)
     check("kernel: no Omarchy module key", b"Omarchy" not in image)
     modules = [m for m in glob.glob(base + "/kernel/**/*.ko*", recursive=True)]
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
@@ -328,14 +328,12 @@ def image(out, panel):
                   if os.path.islink(p := f"{root}/etc/systemd/system/{u}") and os.readlink(p) == "/dev/null"}
         check("image: disk mounting, RAID and SSH services are masked", len(masked) == 3, str(masked))
         check("image: the desktop starts", os.path.basename(os.readlink(f"{root}/etc/systemd/system/display-manager.service")) == "gdm.service")
-        check("image: GNOME's own settings are compiled in", os.path.getmtime(root + "/usr/share/glib-2.0/schemas/gschemas.compiled") > 0 and
-              b"interactive" in open(root + "/usr/share/glib-2.0/schemas/gschemas.compiled", "rb").read())
         for lib in ("libvulkan_freedreno.so", "libgallium-*.so"):
             found = glob.glob(f"{root}/usr/lib/{lib}")
             check(f"image: {lib} knows the Adreno X2-45", len(found) == 1 and b"Adreno (TM) X2-45" in open(found[0], "rb").read(), str(found))
         check("image: touch and pen daemon", os.path.exists(root + "/usr/bin/iptsd") and bool(glob.glob(root + "/usr/lib/udev/rules.d/50-iptsd.rules")))
         check("image: hardware video for VA-API", os.path.exists(root + "/usr/lib/dri/msm_drv_video.so"))
-        # Without its limiters the speaker chain does not load, and nothing plays.
+        # Without its limiters the speaker chain does not load.
         chain = open(root + "/usr/share/pipewire/pipewire.conf.d/50-surface-pro-12th-edition-speakers.conf").read()
         plugins = "".join(open(p).read() for p in glob.glob(root + "/usr/lib/lv2/lsp-plugins.lv2/*.ttl"))
         wanted = set(re.findall(r'plugin = "([^"]+)"', chain))

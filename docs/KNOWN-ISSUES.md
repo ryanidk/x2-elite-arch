@@ -26,11 +26,12 @@
 - **The speakers are quieter than in Omarchy or Windows.** The sound goes through Omarchy's limiters, which copy Windows'
   tuning. On top of that the kernel stops at -18 dB, for programs that go around the limiters. If the sound is clean, you
   can lift that to Omarchy's level by adding `snd_soc_x1e80100.surface_full_volume=1` to the kernel command line: press
-  `e` on the menu entry, add it to the end of the line that starts with `linux`, and press Ctrl+X.
+  `e` on the menu entry, add it to the end of the line that starts with `linux`, and press Ctrl+X. After that, nothing protects the speakers from programs that
+  go around the limiters, or from the "Pro Audio" profile, just as in Omarchy.
 - A charge limit you set is kept by the tablet and also holds in Windows. Limits below 50 % are refused.
 - GNOME's power slider changes the tablet's own power mode, as the one in Windows does. "Balanced" is set at every start.
-- WebGPU is on in Chromium through `/etc/chromium-flags.conf`. Nobody has tried this exact combination on this tablet. The
-  file also has the switches that Omarchy measured as working, in case a page finds no graphics adapter.
+- WebGPU is on in Chromium through `/etc/chromium-flags.conf`. Nobody has tried these exact switches on this tablet. The
+  file also has the ones that Omarchy measured as working on another laptop with this graphics chip, in case a page finds no graphics adapter.
 - Google Chrome does not read that file. Copy its switches to `~/.config/chrome-flags.conf`.
 - Do not replace `mesa-surface-x2` with Arch's `mesa`: that one does not know this graphics chip yet, and the CPU would draw
   everything.

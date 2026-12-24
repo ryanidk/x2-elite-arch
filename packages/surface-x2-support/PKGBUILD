@@ -10,7 +10,7 @@ arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
 license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
 depends=(alsa-ucm-conf bash bluez-utils dbus findutils gawk grep iproute2 lsp-plugins-lv2 mkinitcpio pipewire
-  power-profiles-daemon procps-ng python sed systemd systemd-ukify util-linux wireplumber)
+  pipewire-audio power-profiles-daemon procps-ng python python-gobject sed systemd systemd-ukify util-linux wireplumber)
 optdepends=('surface-x2-firmware: audio, compute, video and USB4 firmware'
             'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
             'linux-firmware-qcom: graphics firmware'

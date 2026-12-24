@@ -32,8 +32,7 @@ CONFIG_DEVMEM=n
 CONFIG_SURFACE_AGGREGATOR_CDEV=n
 CONFIG_NVMEM_SYSFS=n
 
-# Fan and temperatures are only read. Patch 9013 keeps the profile driver from
-# choosing a power profile by itself.
+# The power slider, as in Omarchy. Fan and temperatures are only read.
 CONFIG_SURFACE_PLATFORM_PROFILE=m
 CONFIG_SENSORS_SURFACE_FAN=m
 CONFIG_SENSORS_SURFACE_TEMP=m

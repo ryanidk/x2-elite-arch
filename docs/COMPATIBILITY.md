@@ -22,7 +22,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | OLED screen | Reported working upstream | Slower timings for this panel ID |
 | Graphics (Adreno X2) | Reported working upstream | |
 | OpenGL, Vulkan | Reported working upstream | Needs our `mesa-surface-x2`, with the same patch as Omarchy's |
-| WebGPU in Chromium | Experimental | Omarchy measured it working with other switches. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| WebGPU in Chromium | Experimental | Omarchy measured it working on another laptop with this chip, with other switches. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | 120 Hz | Unknown | The panel offers it. Upstream names it for the LCD model |
 | Brightness | Unknown | Through the panel on OLED. Keys use `brightnessctl` |
 | Keyboard cover, touchpad | Reported working upstream | |
