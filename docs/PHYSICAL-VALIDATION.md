@@ -6,7 +6,7 @@
 | # | Step | Expect | Otherwise |
 |---|---|---|---|
 | 1 | Choose "show every boot message" | Text, then a login | Photograph the last lines. Stop |
-| 2 | `sudo surface-x2-check` | No `FAIL` | Stop on SSD, UEFI variables, temperature, CPU sensors or throttling |
+| 2 | `sudo surface-x2-check` | No `FAIL` | Mute the sound if speakers `FAIL`. Stop on SSD, UEFI variables, temperature, CPU sensors or throttling |
 | 3 | Leave it idle for 10 minutes, repeat step 2 | Hottest sensor below 70 °C | 70 to 90 °C: check again after 5 minutes, and stop if it still rises. Above 90 °C: turn off. Stop |
 | 4 | Restart into Windows | Windows as before. It may ask for the BitLocker key while Secure Boot is off | Stop if it still asks after Secure Boot is back on and the key was entered once. See RECOVERY.md |
 | 5 | Choose the normal entry, repeat step 2 | Screen comes back after a short blank | Use safe mode |
@@ -16,7 +16,10 @@
 | 9 | GNOME, the on-screen keyboard, the brightness keys (or `brightnessctl set 50%`), attach a screen | Works | Report |
 | 10 | Microphone: `arecord`, camera: `cam -l` | Listed | Report |
 | 11 | Load test, see below | Temperatures level off, at the latest near 95 °C | Turn off above 100 °C. Stop |
-| 12 | `systemctl suspend` for 10 minutes | Wakes, little battery used | Report |
+| 12 | Speakers: volume at 20 %, play a voice, then music. Raise it slowly | Clean sound | Crackling, buzzing or a smell: mute at once, turn off. Stop |
+| 13 | In Chromium open <https://webgpureport.org> | Shows a Qualcomm Adreno adapter | Use the other switches in `/etc/chromium-flags.conf`, report which worked |
+| 14 | Move GNOME's power slider, run `powerprofilesctl` | Follows the slider | Report |
+| 15 | `systemctl suspend` for 10 minutes | Wakes, little battery used | Report |
 
 Also at step 2, note what the power chips' firmware allows. Three rising numbers per chip are expected, in thousandths of
 a degree. Report them:
@@ -63,4 +66,4 @@ Read the report before you share it. To keep it, plug in another stick, find its
 sudo mount /dev/sdX1 /mnt && sudo cp /tmp/report.txt /mnt/; sudo umount /mnt
 ```
 
-Speakers and installation are not part of this list.
+Installation is not part of this list.

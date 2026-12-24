@@ -1,6 +1,7 @@
 Unchanged files from [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs)
-`a3080a17aea75b50a5a3856b7a0db4af810c9771`, packages
+`a66ab2e87a21d53ab90b972958cb7221a71d2e9a`, packages
 `microsoft-surface-pro-12th-edition-support`, `microsoft-surface-snapdragon-addresses`
-and `qualcomm-glymur-power`. `70-qualcomm-hexagon-npu.rules` is
-`default/udev/qualcomm-hexagon-npu.rules` from [omarchy](https://github.com/omacom/omarchy)
-`60218e8173cae21d6bcc3e3146223216e6e00ef8`. MIT, except where a file's header says otherwise.
+and `qualcomm-glymur-power`, and from [omarchy](https://github.com/omacom/omarchy)
+`7a14176846f5edd3a3a353bf55f53cb480007848`:
+`70-qualcomm-hexagon-npu.rules` (there `default/udev/qualcomm-hexagon-npu.rules`) and
+`omarchy-powerprofiles-floor`. MIT, except where a file's header says otherwise.

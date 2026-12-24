@@ -1,0 +1,66 @@
+# Arch Linux ARM's mesa and vulkan-freedreno for the Surface Pro 12th Edition,
+# whose Adreno X2-45 graphics no Mesa release knows yet: without this package the
+# CPU draws everything. Based on Omarchy's mesa recipe, which does the same.
+# Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
+#
+# It has its own name so that an update cannot quietly bring back Arch's build,
+# and only the drivers this tablet can use. Drop it when Arch Linux ARM's mesa
+# lists "Adreno (TM) X2-45" (Mesa 26.4 will).
+pkgname=mesa-surface-x2
+pkgver=26.3.3
+pkgrel=1
+pkgdesc='OpenGL and Vulkan drivers with Adreno X2-45 support (Snapdragon X2)'
+url='https://www.mesa3d.org/'
+arch=(aarch64)
+license=('MIT AND BSD-3-Clause AND SGI-B-2.0')
+depends=(expat glibc libdrm libelf libgcc libglvnd libstdc++ libx11 libxcb libxext libxshmfence libxxf86vm llvm-libs libLLVM.so
+  spirv-tools systemd-libs vulkan-icd-loader wayland xcb-util-keysyms zlib zstd)
+makedepends=(glslang libxrandr llvm meson python-mako python-packaging python-yaml wayland-protocols xorgproto)
+provides=("mesa=1:$pkgver" "vulkan-freedreno=1:$pkgver" "mesa-libgl=1:$pkgver" opengl-driver vulkan-driver)
+conflicts=(mesa vulkan-freedreno mesa-libgl)
+options=(!debug !lto)
+source=("https://archive.mesa3d.org/mesa-$pkgver.tar.xz"{,.sig}
+        # Both are upstream, after 26.3: 02d8e720ee76 and merge request 45928. The
+        # second makes large WebGPU shaders compile in a second instead of 40.
+        0001-freedreno-Add-chip-id-support-for-Adreno-X2-45.patch
+        0002-ir3-keep-separate-dominance-stacks.patch)
+sha256sums=('36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025'
+            'SKIP'
+            'eaff14298057da1b353396e75da52dc1c5aa9f02b6285018600638c043041dad'
+            '6a2af8fca0a6d8ececca1dc3fba837c69586b89e971d0a161e483208a603ee05')
+validpgpkeys=(71C4B75620BC75708B4BDB254C95FAAB3EB073EC) # Dylan Baker
+
+prepare() {
+  cd "mesa-$pkgver"
+  local patch
+  for patch in "$srcdir"/*.patch; do
+    patch -Np1 --fuzz=0 --no-backup-if-mismatch <"$patch"
+  done
+  # Chromium drops its shader cache when this text changes.
+  echo "$pkgver-surface-x2.$pkgrel" >VERSION
+}
+
+build() {
+  # The CPU driver (llvmpipe) stays for virtual machines and as a fallback.
+  arch-meson "mesa-$pkgver" build \
+    --optimization 2 \
+    -D b_ndebug=true \
+    -D freedreno-kmds=msm \
+    -D gallium-drivers=freedreno,llvmpipe,zink \
+    -D gallium-va=disabled \
+    -D html-docs=disabled \
+    -D libunwind=disabled \
+    -D lmsensors=disabled \
+    -D platforms=x11,wayland \
+    -D valgrind=disabled \
+    -D vulkan-drivers=freedreno \
+    -D vulkan-loader-rpath= \
+    -D vulkan-manifest-per-architecture=false
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  ln -s libGLX_mesa.so.0 "$pkgdir/usr/lib/libGLX_indirect.so.0"
+  install -Dm644 "mesa-$pkgver/docs/license.rst" -t "$pkgdir/usr/share/licenses/$pkgname"
+}

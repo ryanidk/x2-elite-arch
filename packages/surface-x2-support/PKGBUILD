@@ -9,12 +9,16 @@ pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
 license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
-depends=(alsa-ucm-conf bash bluez-utils dbus findutils gawk grep iproute2 mkinitcpio procps-ng python sed systemd systemd-ukify util-linux)
+depends=(alsa-ucm-conf bash bluez-utils dbus findutils gawk grep iproute2 lsp-plugins-lv2 mkinitcpio pipewire
+  power-profiles-daemon procps-ng python sed systemd systemd-ukify util-linux wireplumber)
 optdepends=('surface-x2-firmware: audio, compute, video and USB4 firmware'
             'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
             'linux-firmware-qcom: graphics firmware'
+            'mesa-surface-x2: graphics driver for the Adreno X2-45'
+            'qcom-va-driver: hardware video for programs that use VA-API'
             'pipewire-libcamera: cameras')
 makedepends=(alsa-utils git m4 python)
+backup=(etc/chromium-flags.conf)
 options=(!strip !debug)
 install=surface-x2-support.install
 _topology=b4c1510fe6686ab8053715a02c34bec875ca5c6c
@@ -42,7 +46,7 @@ package() {
   cd "$startdir"
   local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
   install -Dt "$pkgdir/usr/bin" bin/*
-  install -Dm755 -t "$lib/surface-x2" lib/start-dsp
+  install -Dm755 -t "$lib/surface-x2" lib/start-dsp $up/omarchy-powerprofiles-floor
   install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power}.service "$up/surface-bluetooth-address@.service"
   install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
   install -Dm644 initcpio/live.install "$lib/initcpio/install/surface-x2-live"
@@ -66,14 +70,17 @@ package() {
   find "$lib/firmware" -type f -exec xz -C crc32 {} +
 
   local ucm="$share/alsa/ucm2"
-  install -Dm644 -t "$ucm/Qualcomm/surface-x2" ucm/*.conf $up/SpeakerSeq.conf
+  install -Dm644 -t "$ucm/Qualcomm/surface-pro-12th-edition" $up/{HiFi,SpeakerSeq,WSAInit,GLYMUR-Microsoft-Surface-Pro-12}.conf
   install -d "$ucm/conf.d/glymur"
   for f in MicrosoftCorporation-SurfacePro13in12thEdSnapdragon-124I00138T000M0000000F0 \
     GLYMUR-Microsoft-Surface-Laptop-8; do
-    ln -s ../../Qualcomm/surface-x2/surface-pro-12.conf "$ucm/conf.d/glymur/$f.conf"
+    ln -s ../../Qualcomm/surface-pro-12th-edition/GLYMUR-Microsoft-Surface-Pro-12.conf "$ucm/conf.d/glymur/$f.conf"
   done
-  install -Dm644 $up/50-surface-pro-12th-edition-cameras.conf \
-    "$share/wireplumber/wireplumber.conf.d/50-surface-x2-cameras.conf"
+  # The speaker tuning and limiters, and the rule that hides the way around them.
+  install -Dm644 -t "$share/pipewire/pipewire.conf.d" $up/50-surface-pro-12th-edition-speakers.conf
+  install -Dm644 -t "$share/wireplumber/wireplumber.conf.d" $up/51-surface-pro-12th-edition-speakers.conf \
+    $up/50-surface-pro-12th-edition-cameras.conf
+  install -Dm644 -t "$pkgdir/etc" lib/chromium-flags.conf
   install -Dm644 -t "$share/libcamera/ipa/simple" $up/imx681.yaml
 
   install -Dm644 -t "$share/licenses/$pkgname" $up/LICENSE*

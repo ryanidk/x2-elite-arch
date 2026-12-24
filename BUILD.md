@@ -15,8 +15,8 @@ sudo apt install bc bison gawk flex build-essential gcc-aarch64-linux-gnu libssl
 up files on the wrong computer; 5.4.0 crashed here at random. Build tag `v5.5.0` of
 <https://github.com/proot-me/proot> and pass its path, for example `make image PANEL=oled PROOT=/path/to/proot`.
 
-`makepkg` refuses to run as root, and the image step needs root. So run everything up to `make audit` as a normal user,
-and `make image`, `verify-image`, `vm-test` and `sbom` as root in the same container.
+`makepkg` refuses to run as root, and the steps after `make audit` need root. So run everything up to `make audit` as a normal user,
+and `make arm-packages`, `make image`, `verify-image`, `vm-test` and `sbom` as root in the same container.
 
 The tablet is not enough: you need another computer with Linux. Windows with a Linux virtual machine should do, but
 nobody has tried it.
@@ -41,7 +41,13 @@ make audit
 
 `make audit` checks the sources, runs the unit tests and inspects the kernel package.
 
-The image step needs root for file ownership, so run it in a container. It refuses to run where UEFI variables are visible.
+The next steps need root for file ownership, so run them in a container. They refuse to run where UEFI variables are visible.
+This one builds the graphics driver, the power slider's service and the video driver inside an emulated Arch Linux ARM
+system. On an x86_64 computer that takes an hour or more.
+
+```bash
+make arm-packages
+```
 
 ```bash
 make image PANEL=oled
@@ -72,7 +78,8 @@ The result is `build/out-oled/usb-files` (copy to a stick) and an `.img` with th
 | Input | Pinned by |
 |---|---|
 | Linux 7.3.8 | SHA-256 and Greg Kroah-Hartman's signature |
-| 785 Omarchy patches and the configuration | `packages/linux-surface-x2/SHA256SUMS` |
+| 788 Omarchy patches and the configuration | `packages/linux-surface-x2/SHA256SUMS` |
+| Mesa 26.3.3 and the other two packages' sources | SHA-256; Mesa also by signature |
 | Microsoft's MSI, Qualcomm's driver, each file taken from them | SHA-256 |
 | Wi-Fi board data, audio topology | SHA-256 of source and result |
 | Arch Linux ARM base system | Signature |

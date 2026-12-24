@@ -15,7 +15,8 @@ class BuildImage(Case):
         super().setUp()
         for name in TOOLS:
             os.chmod(self.write("bin/" + name, "#!/bin/sh\necho --kill-on-exit\n"), 0o755)
-        for name in ("linux-surface-x2-1-1-aarch64", "surface-x2-support-1-1-aarch64"):
+        for name in ("linux-surface-x2-1-1-aarch64", "surface-x2-support-1-1-aarch64", "mesa-surface-x2-26.3.3-1-aarch64",
+                     "omarchy-power-profiles-daemon-0.30-12-aarch64", "qcom-va-driver-1.2.0.r0.gf71edf3-1-aarch64"):
             self.write(f"packages/{name}.pkg.tar.zst", "")
         self.args = {"--panel": "oled", "--packages": self.tmp + "/packages", "--work": self.tmp + "/work", "--out": self.tmp + "/out"}
 

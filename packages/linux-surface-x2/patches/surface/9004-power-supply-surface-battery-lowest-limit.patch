@@ -1,0 +1,17 @@
+Subject: [PATCH] power: supply: surface_battery: refuse charge limits below 50 %
+
+The embedded controller keeps the limit, shares it with Windows, and discharges
+the battery on mains power to reach it. Below 50 %, the lowest limit Surface
+tablets offer in their own settings, that would only empty the tablet.
+---
+--- a/drivers/power/supply/surface_battery.c
++++ b/drivers/power/supply/surface_battery.c
+@@ -942,7 +942,7 @@
+ 		/* 100% means no limit: go back to the default, adaptive charging. */
+ 		if (val->intval == 100) {
+ 			status = spwr_battery_set_ucm(bat, SAM_BATTERY_UCM_ADAPTIVE, 0);
+-		} else if (val->intval < 1 || val->intval > 100) {
++		} else if (val->intval < 50 || val->intval > 100) {
+ 			status = -EINVAL;
+ 		} else {
+ 			/* The EC rejects limits outside the range it supports. */

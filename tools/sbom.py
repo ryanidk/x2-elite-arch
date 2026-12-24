@@ -33,7 +33,7 @@ def main(out):
     with open(f"{REPO}/packages/linux-surface-x2/SHA256SUMS", "rb") as f:
         patches = hashlib.sha256(f.read()).hexdigest()
     packages.append(package("linux-surface-x2-patches", patches[:12], "GPL-2.0-only",
-                            "https://github.com/omacom/omarchy-pkgs/tree/a3080a17aea75b50a5a3856b7a0db4af810c9771"))
+                            "https://github.com/omacom/omarchy-pkgs/tree/a66ab2e87a21d53ab90b972958cb7221a71d2e9a"))
     if any(p["name"] == "surface-x2-firmware" for p in packages):
         with open(f"{REPO}/packages/surface-x2-firmware/firmware.list") as f:
             for line in f:

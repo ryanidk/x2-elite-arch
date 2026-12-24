@@ -5,7 +5,8 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | Failure | Effect | Control | S | L | D | RPN |
 |---|---|---|---|---|---|---|
 | CPU sensors report wrong values | No throttling | Several independent zones, firmware limits, 115 °C shutdown, `surface-x2-check` | 5 | 1 | 4 | 20 |
-| Speaker cap wrong by design | Speaker damage | Speakers off by default | 4 | 1 | 4 | 16 |
+| Speaker limiters wrong or missing | Speaker damage | Nothing plays without them, kernel limit of -18 dB, health check | 4 | 1 | 3 | 12 |
+| Arch's graphics driver gets installed | Slow, warm | It conflicts with ours, health check | 2 | 2 | 1 | 4 |
 | Screen stays dark | Cannot use it | Safe mode, power button | 2 | 3 | 1 | 6 |
 | USB port resets during the copy | Start-up shell | Retry three times, other port | 1 | 3 | 1 | 3 |
 | Stick has a bad block | Copy refused | SHA-256 before use | 1 | 2 | 1 | 2 |
@@ -18,7 +19,7 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | USB-C processor crashes | USB-C and perhaps charging stop | Linux leaves it alone (patch 9012); the check says to turn off | 2 | 2 | 2 | 8 |
 | Linux freezes while hot | No throttling by Linux | Processors watch each other, restart after a freeze. Firmware limits stay on | 4 | 2 | 2 | 16 |
 | All processors freeze at once | No restart | Firmware limits, power button | 4 | 1 | 2 | 8 |
-| Embedded controller keeps a profile from Linux | Fan or speed differ in Windows | The driver that sets it is left out | 2 | 1 | 4 | 8 |
+| Embedded controller keeps a profile or charge limit from Linux | Fan, speed or charge differ in Windows | Same switches in Windows, no limit below 50 % | 1 | 3 | 2 | 6 |
 | UEFI variable written by the start-up code | Lasting change | GRUB starts the kernel from memory; the kernel refuses writes | 3 | 1 | 4 | 12 |
 | UEFI refuses the unsigned loader | Windows starts | Expected with Secure Boot on; nothing changes | 1 | 4 | 1 | 4 |
 | Battery runs empty | Sudden power-off, only memory is lost | Level in the check | 1 | 3 | 2 | 6 |

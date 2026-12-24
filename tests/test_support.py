@@ -65,7 +65,10 @@ class Check(Case):
         self.tablet()
         for path, data in {
             "proc/device-tree/compatible": BOARD,
-            "proc/device-tree/sound/wsa-dai-link/status": "disabled\0",
+            "usr/lib/lv2/lsp-plugins.lv2/manifest.ttl": "",
+            "usr/share/pipewire/pipewire.conf.d/50-surface-pro-12th-edition-speakers.conf": "",
+            "usr/lib/libvulkan_freedreno.so": b"\0Adreno (TM) X2-45\0",
+            "usr/lib/libgallium-26.3.3-surface-x2.1.so": b"\0Adreno (TM) X2-45\0",
             "proc/sys/kernel/osrelease": "7.3.8-1-surface-x2\n",
             "proc/self/mounts": "x2-root / overlay rw 0 0\nefivarfs /sys/firmware/efi/efivars efivarfs ro,nosuid 0 0\n",
             "proc/swaps": "Filename Type\n",
@@ -108,7 +111,16 @@ class Check(Case):
         r = self.check()
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("matching device tree", r.stdout)
-        self.assertRegex(r.stdout, "ok +speakers: off")
+        self.assertRegex(r.stdout, "ok +speakers: behind the limiters.*-18 dB")
+
+    def test_speakers_without_limiters(self):
+        os.remove(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2/manifest.ttl")
+        os.rmdir(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2")
+        self.fails("speakers: the limiters")
+
+    def test_graphics_driver_from_arch(self):
+        self.write("usr/lib/libvulkan_freedreno.so", b"\0Adreno (TM) X2-85\0")
+        self.fails("graphics driver libvulkan_freedreno.so: does not know")
 
     def test_tree_for_the_other_panel(self):
         self.tablet(edid("LGD07CF"))
@@ -235,8 +247,8 @@ class Repository(Case):
             "9001-efi-make-uefi-variables-read-only.patch": ["+	return EFI_WRITE_PROTECTED;"] * 2 + ["+		status = EFI_WRITE_PROTECTED;"],
             "9002-surface-aggregator-drop-cover-firmware-update.patch": [],
             "9003-asoc-x1e80100-cap-surface-pro-12-speakers.patch":
-                ['+		{ "WSA WSA_RX0 Digital Volume", 66 },', '+		{ "WSA WSA_RX1_MIX Digital Volume", 1 },'] + ["+		return -EPERM;"] * 2,
-            "9004-power-supply-surface-battery-read-only.patch": ["-	.set_property		= spwr_battery_ext_set_prop,"],
+                ['+		{ "WSA WSA_RX0 Digital Volume", main_max },', "+	int main_max = surface_full_volume ? 84 : 66;", '+		{ "WSA WSA_RX1_MIX Digital Volume", 1 },'] + ["+		return -EPERM;"] * 2,
+            "9004-power-supply-surface-battery-lowest-limit.patch": ["+		} else if (val->intval < 50 || val->intval > 100) {"],
             "9005-rtc-surface-read-only.patch": ["-	.set_time = surface_rtc_set_time,"],
             "9006-firmware-qcom-scm-refuse-storage-writes.patch": ["+	return -EPERM;"],
             "9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch": ["+			supp_hw = BIT(4);"],
@@ -244,8 +256,6 @@ class Repository(Case):
             "9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch":
                 ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;", "+static DEVICE_ATTR_RO(mode);", "+			*temp = chip->crit_temp;"],
             "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;", "+	if (rproc->state == RPROC_ATTACHED)"],
-            "9013-platform-surface-profile-only-when-chosen.patch":
-                ["-		status = ssam_platform_profile_set(&sdev->dev, PLATFORM_PROFILE_BALANCED);"],
             "9010-arm64-dts-surface-pro-12-disable-unused-multiport-usb.patch": [],
         }.items():
             self.assertIn(name, series)

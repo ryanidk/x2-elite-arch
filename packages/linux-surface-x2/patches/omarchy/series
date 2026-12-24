@@ -768,3 +768,5 @@
 3118-usb-typec-samsung-emuec-Accept-VBUS-as-an-attached-source-on-Galaxy-Book4-Edge-16.patch
 3119-media-qcom-camss-csiphy-Lower-the-settle-count-on-Galaxy-Book4-Edge-16.patch
 3120-ASoC-qcom-x1e80100-raise-the-Zenbook-A14-UX3407NA-dig.patch
+3121-ASoC-wsa884x-apply-3S-4-ohm-profile-on-Zenbook-A14-U.patch
+3124-drm-msm-dpu-Don-t-reuse-an-SSPP-that-another-CRTC-still-scans-out.patch

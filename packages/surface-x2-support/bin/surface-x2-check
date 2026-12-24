@@ -127,10 +127,25 @@ def check_sound():
     node = read("/proc/device-tree/sound/wsa-dai-link/status", "okay")
     controls = files("/proc/asound/card*")
     if node == "disabled":
-        say("ok", "speakers", "off")
+        say("warn", "speakers", "off")
+    elif not files("/usr/lib/lv2/lsp-plugins.lv2") or not files("/usr/share/pipewire/pipewire.conf.d/50-surface-pro-12th-edition-speakers.conf"):
+        say("FAIL", "speakers", "the limiters that protect them are not installed: do not play sound")
     else:
-        say("warn", "speakers", "on, limited to -18 dB; the protection chain is not verified")
+        full = read("/sys/module/snd_soc_x1e80100/parameters/surface_full_volume") == "Y"
+        say("ok", "speakers", "behind the limiters from Windows' tuning; the kernel allows " + ("full volume" if full else "-18 dB"))
     say("ok" if controls else "warn", "sound card", "present" if controls else "none")
+
+
+def check_graphics():
+    """Arch's own Mesa does not know this tablet's graphics chip."""
+    for name in ("libvulkan_freedreno.so", "libgallium-*.so"):
+        found = files("/usr/lib/" + name)
+        known = False
+        for path in found:
+            with open(path, "rb") as f:
+                known |= b"X2-45" in f.read()
+        say("ok" if known else "FAIL", f"graphics driver {name}", "knows the Adreno X2-45" if known else
+            "does not know the Adreno X2-45, so the CPU draws everything; install mesa-surface-x2")
 
 
 def check_devices():
@@ -177,7 +192,7 @@ def main(argv):
     if argv and (len(argv) != 2 or argv[0] != "--report"):
         sys.exit(__doc__)
     for check in (check_identity, check_kernel, check_efi, check_storage, check_heat,
-                  check_sound, check_devices):
+                  check_sound, check_graphics, check_devices):
         check()
     print("\n".join(results))
     if argv:

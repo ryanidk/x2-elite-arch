@@ -1,9 +1,8 @@
 #!/bin/bash
 # Build one bootable EFI file (kernel, initramfs, device tree, command line).
 #
-# usage: surface-x2-mkuki --panel oled|lcd|none [--live] [--speakers]
-#                         [--config MKINITCPIO_CONF] [--cmdline TEXT]
-#                         [--kernel RELEASE] --output FILE
+# usage: surface-x2-mkuki --panel oled|lcd|none [--live] [--config MKINITCPIO_CONF]
+#                         [--cmdline TEXT] [--kernel RELEASE] --output FILE
 #        surface-x2-mkuki --mark-good --output FILE
 #
 # Writes FILE and nothing else. FILE is replaced in one step, once the new one
@@ -21,12 +20,11 @@ set -euo pipefail
 
 fail() { echo "surface-x2-mkuki: $*" >&2; exit 1; }
 
-panel='' live='' speakers='' good='' config='' cmdline='' kernel='' output=''
+panel='' live='' good='' config='' cmdline='' kernel='' output=''
 modules=${SURFACE_X2_MODULES:-/usr/lib/modules}
 while (($#)); do
   case $1 in
     --live) live=1; shift; continue ;;
-    --speakers) speakers=1; shift; continue ;;
     --mark-good) good=1; shift; continue ;;
     --panel | --config | --cmdline | --kernel | --output)
       (($# >= 2)) || fail "$1 needs a value"
@@ -50,7 +48,6 @@ place() {
 }
 
 [[ -n $output ]] || fail '--output is required'
-[[ -z $live || -z $speakers ]] || fail '--speakers cannot be combined with --live'
 [[ $output != /dev/* && ! -L $output ]] || fail "refusing to write to $output"
 [[ ! -e $output || -f $output ]] || fail "$output is not a regular file"
 outdir=$(dirname -- "$output")
@@ -89,7 +86,7 @@ dir=$modules/$kernel
 args=()
 if [[ $panel != none ]]; then
   # The tree must come from the same build as the kernel.
-  tree=$dir/dtb/surface-pro-12-$panel${live:+-live}${speakers:+-speakers}.dtb
+  tree=$dir/dtb/surface-pro-12-$panel${live:+-live}.dtb
   [[ -s $tree ]] || fail "$tree is missing"
   [[ $(od -An -tx1 -N4 "$tree" | tr -d ' ') == d00dfeed ]] || fail "$tree is not a device tree"
   args+=("--devicetree=$tree")

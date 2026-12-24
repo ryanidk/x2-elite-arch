@@ -21,7 +21,8 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | CPU throttling at 95 °C | Build validated | Ours |
 | OLED screen | Reported working upstream | Slower timings for this panel ID |
 | Graphics (Adreno X2) | Reported working upstream | |
-| Vulkan | Unknown | Driver (turnip) included |
+| OpenGL, Vulkan | Reported working upstream | Needs our `mesa-surface-x2`, with the same patch as Omarchy's |
+| WebGPU in Chromium | Experimental | Omarchy measured it working with other switches. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | 120 Hz | Unknown | The panel offers it. Upstream names it for the LCD model |
 | Brightness | Unknown | Through the panel on OLED. Keys use `brightnessctl` |
 | Keyboard cover, touchpad | Reported working upstream | |
@@ -35,14 +36,15 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | USB4 | Experimental | Firmware now from Microsoft's download |
 | External display | Reported working upstream | |
 | Fan | Unknown | Run by the embedded controller. Linux only reads its speed |
-| Power profiles | Build validated | Omarchy's driver, but nothing is sent until you choose one with `surface-x2-power` |
+| Power profiles | Reported working upstream | Omarchy's driver and `power-profiles-daemon` |
+| Charge limit | Reported working upstream | Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
-| Microphones | Experimental | Audio profile changed here |
-| Speakers | Disabled for safety | |
+| Microphones | Reported working upstream | |
+| Speakers | Reported working upstream | By the owner, on this tablet. Quieter here, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
 | Cameras | Experimental | |
-| Video decoding | Experimental | |
+| Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
 | Processor idle states | Unknown | |
 | Suspend | Experimental | Includes the fix for the five-minute wake-ups |
 | Hibernation | Unsupported | |

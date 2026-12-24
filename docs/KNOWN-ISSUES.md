@@ -4,12 +4,11 @@
 
 | Feature | Why |
 |---|---|
-| Speakers | Off for safety. The full protection chain is not verified for this board |
 | Internal SSD | Hidden in the live system |
 | TPM, BitLocker volumes, fingerprint and face sign-in | TPM storage writes are a risk to Windows. No drivers for the rest |
 | Light, rotation and other sensors | They need a DSP registry that the DSP writes to. Only done upstream for another model |
 | Sound over DisplayPort | Upstream wires it on other boards only. It would need a new audio topology tested on this board |
-| NPU | The device is there for the logged-in user, but the image has no software for it |
+| NPU | The device is there for the logged-in user, but the image has no software for it, and neither does Omarchy. Its `fastrpc` recipe is a start |
 | Hibernation | Not supported on this chip |
 | Installation | Later milestone |
 
@@ -24,5 +23,14 @@
   with `pacman -Sy`. Everything installed is gone after a restart.
 - `ddcutil` and `i2cdetect` do not work. The interface they need can write to power chips.
 - The menu checks the boot image before it starts it. How long that takes on the tablet is not known.
-- The charge limit can be read but not set.
-- The power slider in GNOME is missing. Use `sudo surface-x2-power PROFILE`.
+- **The speakers are quieter than in Omarchy or Windows.** The sound goes through Omarchy's limiters, which copy Windows'
+  tuning. On top of that the kernel stops at -18 dB, for programs that go around the limiters. If the sound is clean, you
+  can lift that to Omarchy's level by adding `snd_soc_x1e80100.surface_full_volume=1` to the kernel command line: press
+  `e` on the menu entry, add it to the end of the line that starts with `linux`, and press Ctrl+X.
+- A charge limit you set is kept by the tablet and also holds in Windows. Limits below 50 % are refused.
+- GNOME's power slider changes the tablet's own power mode, as the one in Windows does. "Balanced" is set at every start.
+- WebGPU is on in Chromium through `/etc/chromium-flags.conf`. Nobody has tried this exact combination on this tablet. The
+  file also has the switches that Omarchy measured as working, in case a page finds no graphics adapter.
+- Google Chrome does not read that file. Copy its switches to `~/.config/chrome-flags.conf`.
+- Do not replace `mesa-surface-x2` with Arch's `mesa`: that one does not know this graphics chip yet, and the CPU would draw
+  everything.

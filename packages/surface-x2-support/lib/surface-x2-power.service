@@ -1,13 +1,14 @@
+# Omarchy's omarchy-powerprofiles-floor.service with another path.
 [Unit]
-Description=Lowest processor speed for programs of logged-in users
-After=systemd-logind.service
+Description=Lowest processor speed for the power profile
+After=power-profiles-daemon.service systemd-logind.service
 
 [Service]
-ExecStart=/usr/bin/surface-x2-power follow
-ExecStopPost=/usr/bin/surface-x2-power release
+ExecStart=/usr/lib/surface-x2/omarchy-powerprofiles-floor monitor
+ExecStopPost=/usr/lib/surface-x2/omarchy-powerprofiles-floor release
 Restart=on-failure
 RestartSec=2
-# Setting another process's floor needs CAP_SYS_NICE, and only that.
+# Setting another process's utilisation clamp needs CAP_SYS_NICE, and only that
 CapabilityBoundingSet=CAP_SYS_NICE
 NoNewPrivileges=yes
 PrivateTmp=yes
@@ -15,4 +16,6 @@ ProtectHome=yes
 ProtectSystem=strict
 
 [Install]
-WantedBy=multi-user.target
+# power-profiles-daemon orders itself after multi-user.target, so wanting this
+# there would make a cycle.
+WantedBy=graphical.target

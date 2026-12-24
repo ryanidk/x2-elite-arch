@@ -4,7 +4,7 @@
     {
       "repo": "https://github.com/omacom/omarchy",
       "ref": "quattro",
-      "commit": "60218e8173cae21d6bcc3e3146223216e6e00ef8"
+      "commit": "7a14176846f5edd3a3a353bf55f53cb480007848"
     },
     {
       "repo": "https://github.com/omacom/omarchy",
@@ -19,7 +19,7 @@
     {
       "repo": "https://github.com/omacom/omarchy-pkgs",
       "ref": "master",
-      "commit": "a3080a17aea75b50a5a3856b7a0db4af810c9771"
+      "commit": "a66ab2e87a21d53ab90b972958cb7221a71d2e9a"
     },
     {
       "repo": "https://github.com/omacom/omarchy-pkgs",
@@ -44,7 +44,7 @@
     {
       "repo": "https://github.com/omacom/omarchy-iso",
       "ref": "HEAD",
-      "commit": "7b7dd1cdfb1aa53376fc9525c498198b205ed10d"
+      "commit": "117898e3957d74c66b1bd25064ff198246e0faad"
     },
     {
       "repo": "https://github.com/systemd/systemd",

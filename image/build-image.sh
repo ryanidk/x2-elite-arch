@@ -13,8 +13,9 @@
 # is among the packages. Do not publish it.
 set -euo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-fail() { echo "build-image: $*" >&2; exit 1; }
-step() { echo "== $*"; }
+me=build-image
+# shellcheck source=image/arm-root.sh
+. "$here/arm-root.sh"
 
 panel='' packages='' work='' out='' rootfs='' cache=''
 while (($#)); do
@@ -28,21 +29,8 @@ done
 [[ $panel == oled || $panel == lcd ]] || fail '--panel must be oled or lcd'
 [[ -d $packages ]] || fail '--packages must be a directory'
 cache=${cache:-${work:+$work/cache}}
-for dir in "$work" "$out" "$cache"; do
-  case $(realpath -m -- "${dir:-/}") in
-    / | /dev* | /boot* | /efi* | /proc* | /sys* | /etc* | /usr*) fail "unusable directory '$dir'" ;;
-  esac
-done
-((EUID == 0)) || fail 'run this as root inside a container or virtual machine'
-# Package scripts run as root under proot, which redirects paths but is no
-# security boundary.
-[[ -n ${X2_ALLOW_HOST:-} ]] || systemd-detect-virt -q 2>/dev/null || [[ -e /.dockerenv || -e /run/.containerenv ]] ||
-  fail 'this looks like a real computer; use a container or virtual machine'
-[[ ! -d /sys/firmware/efi/efivars || -z $(ls -A /sys/firmware/efi/efivars) ]] ||
-  fail 'EFI variables are visible here; use a container that hides them'
-for tool in bsdtar curl gpg mkfs.erofs mformat mcopy sgdisk sha256sum; do
-  command -v "$tool" >/dev/null || fail "$tool is not installed"
-done
+for dir in "$work" "$out" "$cache"; do check_folder "$dir"; done
+check_computer mkfs.erofs mformat mcopy sgdisk
 mkdir -p "$work" "$out"
 [[ -z $(ls -A "$out") ]] || fail "$out is not empty"
 out=$(realpath "$out") packages=$(realpath "$packages")
@@ -50,63 +38,24 @@ mkdir -p "$cache"; cache=$(realpath "$cache")
 work=$(mktemp -d "$(realpath "$work")/build.XXXXXX")
 
 mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' | sort)
-for name in linux-surface-x2 surface-x2-support; do
+for name in linux-surface-x2 surface-x2-support mesa-surface-x2 omarchy-power-profiles-daemon qcom-va-driver; do
   count=$(printf '%s\n' "${local[@]}" | grep -cE "/$name-[0-9][^/]*\.pkg" || :)
   ((count == 1)) || fail "expected one $name package in $packages, found $count"
 done
 printf '%s\n' "${local[@]}" | grep -q /surface-x2-firmware- ||
   echo 'build-image: no surface-x2-firmware: sound, battery details and USB4 will not work' >&2
 
-# Version 5.1, which Debian and Ubuntu ship, does not translate statx: programs
-# of the image then look up files on this computer instead.
-proot=${PROOT:-$(command -v proot)} || fail 'proot is not installed'
-"$proot" --help | grep -q -- --kill-on-exit || fail "$proot is too old; version 5.5 or newer is needed"
-emulate=()
-if [[ $(uname -m) != aarch64 ]]; then
-  command -v qemu-aarch64-static >/dev/null || fail 'qemu-aarch64-static is needed'
-  emulate=(-q qemu-aarch64-static)
-fi
-root=$work/root
+find_proot
+binds=(-b "$packages:/packages")
 epoch=${SOURCE_DATE_EPOCH:-$(date +%s)}
 # BUILD_NUMBER tells builds of one day apart.
 version=$(date -u -d "@$epoch" +%Y%m%d)${BUILD_NUMBER:+.$BUILD_NUMBER}-$panel
-extra=()
-# Run a program of the image. It gets a clean environment and a /dev without disks.
-inside() {
-  env -i PATH=/usr/bin HOME=/root LANG=C.UTF-8 TERM=dumb SOURCE_DATE_EPOCH="$epoch" "${extra[@]}" \
-    "$proot" --kill-on-exit "${emulate[@]}" -r "$root" -b /proc -b "$work/dev:/dev" -b "$work/boot:/boot" \
-    -b "$cache:/var/cache/pacman/pkg" -b "$packages:/packages" -b "$work/resolv.conf:/etc/resolv.conf" -w / "$@"
-}
 
 step 'Arch Linux ARM base system'
-if [[ -z $rootfs ]]; then
-  rootfs=$cache/ArchLinuxARM-aarch64-latest.tar.gz
-  for f in "$rootfs" "$rootfs.sig"; do
-    [[ -s $f ]] && continue
-    curl -fsSL -o "$f.part" "https://os.archlinuxarm.org/os/${f##*/}"
-    mv "$f.part" "$f"
-  done
-fi
-export GNUPGHOME=$work/gnupg
-mkdir -m700 "$GNUPGHOME"
-gpg --batch -q --import "$here/archlinuxarm.asc"
-gpg --batch --status-fd 1 --verify "$rootfs.sig" "$rootfs" 2>/dev/null |
-  grep -q '^\[GNUPG:\] VALIDSIG 68B3537F39A313B3E574D06777193F152BDBE6A6 ' || fail "$rootfs has no valid signature; delete it to download it again"
-mkdir -p "$root" "$work/dev/shm" "$work/boot"
-bsdtar -xpf "$rootfs" -C "$root"
-for dev in 'null 3' 'zero 5' 'full 7' 'random 8' 'urandom 9'; do
-  mknod -m666 "$work/dev/${dev% *}" c 1 "${dev#* }"
-done
-ln -s /proc/self/fd "$work/dev/fd"
-for n in 0:stdin 1:stdout 2:stderr; do ln -s "/proc/self/fd/${n%:*}" "$work/dev/${n#*:}"; done
-cp -L /etc/resolv.conf "$work/resolv.conf"
+make_root
 
 step 'packages'
 list() { grep -vE '^\s*(#|$)' "$here/$1"; }
-cp "$root/etc/pacman.conf" "$work/pacman.conf"
-sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\nDisableSandbox/' "$root/etc/pacman.conf"
-inside bash -c 'pacman-key --init && pacman-key --populate archlinuxarm' >"$work/keys.log" 2>&1 ||
-  { cat "$work/keys.log" >&2; fail 'could not set up the package signing keys'; }
 mapfile -t remove < <(list remove.list)
 for name in "${remove[@]}"; do
   if inside pacman -Qq "$name" >/dev/null 2>&1; then
@@ -117,9 +66,12 @@ done
 mkdir -p "$root/etc/pacman.d/hooks"
 ln -sf /dev/null "$root/etc/pacman.d/hooks/90-mkinitcpio-install.hook"
 mapfile -t add < <(list packages.list)
-inside pacman -Syu --noconfirm --needed "${add[@]}"
-# Built here a moment ago, so unsigned.
+# First, or pacman would pick another package that provides JACK.
+inside pacman -Syu --noconfirm --needed pipewire-jack
+# Built here a moment ago, so unsigned. Before the rest, which would otherwise
+# bring Arch's own graphics driver and power profiles.
 inside pacman -U --noconfirm "${local[@]/#"$packages"//packages}"
+inside pacman -S --noconfirm --needed "${add[@]}"
 inside pacman -Q | sort >"$work/packages.txt"
 kernel=$(basename "$(dirname "$root"/usr/lib/modules/*/surface-x2)")
 [[ $(ls "$root/usr/lib/modules") == "$kernel" ]] || fail 'the image has more than one kernel'
@@ -139,7 +91,7 @@ echo 'LANG=C.UTF-8' >"$root/etc/locale.conf"
 inside glib-compile-schemas --strict /usr/share/glib-2.0/schemas
 unit() { inside systemctl --root=/ "$@"; }
 unit disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
-unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service pacman-keys.service gdm.service
+unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service power-profiles-daemon.service pacman-keys.service gdm.service
 # Nothing may repair, grow, encrypt or register anything on this computer.
 unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-bless-boot.service \
   systemd-firstboot.service systemd-growfs-root.service systemd-repart.service systemd-homed.service \

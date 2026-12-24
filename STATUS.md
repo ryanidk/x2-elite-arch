@@ -7,12 +7,12 @@
 | Phase | Software finished for the OLED model. Three review cycles done |
 | Works in a virtual machine | Loader, menu, start-up from memory, refusal on other computers and of damaged files |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
-| Sources | Linux 7.3.8, Omarchy packages `a3080a17`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
+| Sources | Linux 7.3.8, Omarchy packages `a66ab2e8`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
 
 ## What blocks the first start
 
-1. The image was changed on 2026-12-24 (GNOME, power profiles) and has to be rebuilt and pass every check again.
+1. The image was changed on 2026-12-24 (GNOME, speakers, graphics driver, WebGPU) and has to be rebuilt and pass every check again.
 2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup.
 
 The old UEFI version no longer blocks it (R17): the owner updated the tablet to 8.5140.155, installed Omarchy on it, and

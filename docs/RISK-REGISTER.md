@@ -9,7 +9,7 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | ID | Sev | Risk | Control | Status |
 |---|---|---|---|---|
 | R1 | P0 | Pluton/SPSS storage writes disturb the TPM or BitLocker | Drivers and nodes removed | Closed in software |
-| R2 | P0 | Speakers damaged | Off by default. Opt-in capped at -18 dB | Closed in software. Opt-in unvalidated |
+| R2 | P0 | Speakers damaged | Omarchy's limiters, copied from Windows' tuning. Without them nothing plays. The kernel caps programs that go around them at -18 dB | Closed in software. The owner reports that the speakers work with the same limiters in Omarchy, at a higher cap |
 | R3 | P0 | Internal SSD modified | Five layers, see the audit | Closed in software |
 | R4 | P0 | Overheating | 95 °C throttling, sensors early, forced power-off | Closed in software. Watch temperatures at the first start |
 | R16 | P0 | Keyboard cover flashed by a tool | Interface removed | Closed in software |
@@ -29,12 +29,14 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | R20 | P1 | systemd's stub stores a permanent UEFI variable | GRUB starts it from memory, VM cases for both ways | Closed in software. On the tablet it depends on its UEFI behaving like others |
 | R21 | P2 | Camera and video power stays on because their drivers are missing | Drivers required by the policy | Closed in software |
 | R18 | P2 | First start with a fault nobody has seen, such as a hang while hot | Restart after a crash or a freeze, instructions to turn off. If all processors freeze at once nothing restarts it | Open until tried |
-| R22 | P1 | Linux changes a lasting setting in the embedded controller | A power profile is sent only when the user chooses one (patch 9013), battery alarm and charge limit are not sent (patches 9004, 9008) | Closed in software |
+| R22 | P1 | Linux changes a lasting setting in the embedded controller | Two are left, both with a switch in Windows too: the power profile, which is "balanced" at every start, and a charge limit, only if the user sets one and not below 50 % (patch 9004). The battery alarm is not sent (patch 9008) | Accepted. Omarchy does the same on this tablet |
 | R23 | P2 | Linux weakens the power chips' own overheating shutdown | Their limits are read, never written, and logged (patch 9009). Which chip version and limits this tablet has is unknown | Closed in software. Read the log at the first start |
 | R24 | P2 | The USB-C processor crashes and is switched off | Left alone, also in a kernel panic (patch 9012) | Closed in software |
 | R25 | P1 | A damaged boot image starts with a wrong value in the device tree | GRUB checks its hash first | Closed in software |
 | R26 | P2 | systemd's own installer or partitioner is used on another USB disk | Removed or masked | Closed in software |
 | R27 | P2 | The desktop mounts, partitions or suspends by itself | Its disk, RAID and SSH services masked, their tools deleted, automatic mounting and suspend off | Closed in software |
 | R28 | P2 | The speed floor makes the tablet warmer | Only while programs run. Throttling at 95 °C still wins. Same values as Omarchy | Watch temperatures at the first start |
+| R29 | P1 | An update replaces the graphics driver with Arch's, which does not know this chip | Own package name that conflicts with Arch's, checked in the image and by `surface-x2-check` | Closed in software |
+| R30 | P2 | WebGPU gives websites more of the graphics driver to attack | On because the owner asked for it. Two lines in `/etc/chromium-flags.conf` turn it off | Accepted |
 
 A software project cannot guarantee that a device can never be made unbootable.

@@ -3,14 +3,14 @@
 | Command | What it shows | What it cannot show |
 |---|---|---|
 | `make test` | Detection, health check, boot image and stick tools on made-up data, including failures | Real hardware |
-| `make audit` | The above, plus the built kernel: settings, safety patches, drivers for every device, values in all six trees | That a driver works |
+| `make audit` | The above, plus the built kernel: settings, safety patches, drivers for every device, values in all four trees | That a driver works |
 | `make verify-image` | Contents of the image: drivers, firmware, users, services, tools that must be absent, all start-up drivers | That it starts |
 | `make vm-test` | The real loader, menu, start-up image and system in a virtual ARM machine with a pretend Windows SSD | Anything about Surface hardware. The kernel is the same, the device tree is not used |
 | [PHYSICAL-VALIDATION.md](PHYSICAL-VALIDATION.md) | The tablet itself | |
 
 ## Results
 
-Run on 2026-12-24, on the OLED build **before** GNOME and the power profiles were added. A new run is due.
+Run on 2026-12-24, on the OLED build **before** GNOME, the speakers and the new graphics driver were added. A new run is due.
 
 | Check | Result |
 |---|---|

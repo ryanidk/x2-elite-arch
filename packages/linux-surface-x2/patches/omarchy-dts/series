@@ -13,3 +13,4 @@
 0132-arm64-dts-qcom-mahua-microsoft-surface-pro-12th-edition-Enable-GPU-and-HBR3.patch
 0133-arm64-dts-qcom-glymur-Add-SPSS-GLINK-and-shared-memory.patch
 0135-arm64-dts-qcom-mahua-microsoft-surface-pro-12th-edition-Add-cameras.patch
+0164-arm64-dts-qcom-glymur-Make-the-ADSP-remote-heap-no-map.patch

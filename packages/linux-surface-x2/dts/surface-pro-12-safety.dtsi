@@ -16,19 +16,6 @@
 };
 
 /*
- * Speakers off. surface-pro-12-speakers.dtsi turns them on for the opt-in
- * tree. The sound card waits for every codec it names, so the speaker link
- * goes too.
- */
-&swr0 {
-	status = "disabled";
-};
-
-&surface_wsa_link {
-	status = "disabled";
-};
-
-/*
  * The SoC tree gives the CPUs only a 115 C critical trip. Slow a cluster down
  * from 95 C, the temperature and hysteresis the same tree uses for the GPU.
  */
@@ -61,12 +48,6 @@
 	};
 
 / {
-	sound {
-		/* Microphones only: routes to missing speakers would fail the card. */
-		audio-routing = "VA DMIC0", "vdd-micb",
-				"VA DMIC1", "vdd-micb";
-	};
-
 	thermal-zones {
 		cpu-0-0-0-thermal { PASSIVE(cpu_0_0_0_passive, CLUSTER0) };
 		cpu-0-0-1-thermal { PASSIVE(cpu_0_0_1_passive, CLUSTER0) };

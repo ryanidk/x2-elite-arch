@@ -4,11 +4,15 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 
 | Source | Pin | Licence | Use |
 |---|---|---|---|
-| omacom/omarchy, branch `quattro` | 60218e8173cae21d6bcc3e3146223216e6e00ef8 | MIT | Setup logic, reference |
-| omacom/omarchy-pkgs, branch `master` | a3080a17aea75b50a5a3856b7a0db4af810c9771 | MIT (packaging) | Kernel patches, DTBs, support files |
-| omacom/omarchy-iso | 7b7dd1cdfb1aa53376fc9525c498198b205ed10d | MIT | Live-boot reference |
+| omacom/omarchy, branch `quattro` | 7a14176846f5edd3a3a353bf55f53cb480007848 | MIT | Setup logic, reference |
+| omacom/omarchy-pkgs, branch `master` | a66ab2e87a21d53ab90b972958cb7221a71d2e9a | MIT (packaging) | Kernel patches, DTBs, support files |
+| omacom/omarchy-iso | 117898e3957d74c66b1bd25064ff198246e0faad | MIT | Live-boot reference |
 | systemd v262.2 | 63511d7283d7d0e2a2fc28075481afaf1a7be8f5 | LGPL-2.1-or-later | Device tree selection semantics |
 | Linux 7.3.8 | kernel.org tarball | GPL-2.0-only | Kernel base |
+| Mesa 26.3.3 | 36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025, signature 71C4B75620BC75708B4BDB254C95FAAB3EB073EC | MIT and others | Graphics driver |
+| Mesa merge requests !46961, !45928 | patches in `packages/mesa-surface-x2` | MIT | Adreno X2-45, shader compile time. !46901 and !47011, which WebGPU also needs, are already in 26.3.3 |
+| power-profiles-daemon 0.30 | pinned by Omarchy's recipe | GPL-3.0-only | Power slider |
+| radxa-pkg/qcom-va-driver | f71edf3e38431fc23644f52c6f9db9772535cbe6 | MIT | Hardware video |
 | linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Not used. The touchscreen is meant to use the kernel's HID driver |
 | Arch Linux ARM base system | signature 68B3537F39A313B3E574D06777193F152BDBE6A6 | various | Live image |
 | linux-msm/audioreach-topology | b4c1510fe6686ab8053715a02c34bec875ca5c6c | BSD-3-Clause | Audio topology |
@@ -45,6 +49,6 @@ Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json
 ## Not inspected
 
 - Attachments that GitHub serves only when signed in, such as the photo in report issue 88.
-- Full contents of all 770 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
+- Full contents of all 772 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
   read. The rest were checked only by hash, by applying cleanly, and by compiling.
 - lore.kernel.org threads. Mainline and linux-next trees were checked instead.

@@ -52,7 +52,7 @@ class Mkuki(Case):
         base = f"modules/{release}/"
         self.write(base + "surface-x2", "linux-surface-x2 7.3.8-1\n")
         self.write(base + "vmlinuz", image)
-        for tree in ("oled", "oled-live", "oled-speakers", "lcd", "lcd-live", "lcd-speakers"):
+        for tree in ("oled", "oled-live", "lcd", "lcd-live"):
             self.write(f"{base}dtb/surface-pro-12-{tree}.dtb", DTB)
 
     def mkuki(self, *args, env=None, **kw):
@@ -86,8 +86,7 @@ class Mkuki(Case):
         self.assertEqual(sorted(os.listdir(self.esp)), ["linux.efi", "linux.efi.old"])
 
     def test_each_panel_gets_its_own_tree(self):
-        for args, tree in ((["oled"], "oled"), (["lcd"], "lcd"), (["lcd", "--live"], "lcd-live"),
-                           (["oled", "--speakers"], "oled-speakers")):
+        for args, tree in ((["oled"], "oled"), (["lcd"], "lcd"), (["lcd", "--live"], "lcd-live")):
             self.assertEqual(self.mkuki("--panel", *args, "--output", self.out).returncode, 0)
             with open(self.out) as f:
                 self.assertIn(f"/surface-pro-12-{tree}.dtb\n", f.read())
@@ -95,9 +94,6 @@ class Mkuki(Case):
     def test_panel_must_be_named(self):
         self.refuses("--panel is required", "--output", self.out)
         self.refuses("unknown panel", "--panel", "auto", "--output", self.out)
-
-    def test_live_system_never_gets_speakers(self):
-        self.refuses("cannot be combined", "--panel", "oled", "--live", "--speakers", "--output", self.out)
 
     def test_wrong_architecture(self):
         self.kernel("7.3.8-1-surface-x2", b"MZ" + bytes(200))

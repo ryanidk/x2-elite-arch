@@ -44,4 +44,12 @@ packages/linux-surface-x2/sums.sh && git diff packages/linux-surface-x2/SHA256SU
    `drivers/remoteproc` and `sound/soc/qcom`. New nodes or drivers there can undo a safety rule without a conflict.
 6. Build an image, run `make verify-image vm-test PANEL=oled`, then test it from the stick with the old version still on it.
 
+## Omarchy's packages
+
+`packages/omarchy-power-profiles-daemon`, `packages/qcom-va-driver` and `packages/surface-x2-support/upstream` are unchanged
+copies. To take newer ones, copy them again and write the new commit into `upstream/README.md` and `docs/SOURCES.md`.
+
+`packages/mesa-surface-x2` is needed until Arch Linux ARM ships a Mesa that lists "Adreno (TM) X2-45". Rebuild it when Arch
+moves to a new major version of LLVM.
+
 Never update the tablet's own firmware for this project's sake. If you want newer UEFI, let Windows Update install it.

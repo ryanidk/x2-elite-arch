@@ -1,13 +1,16 @@
 Subject: [PATCH] ASoC: qcom: cap Surface Pro 12 speakers at -18 dB
 
 The Windows speaker protection was only reproduced in a PipeWire filter chain,
-which programs using ALSA directly bypass. Cap the volume in the kernel instead:
+which programs using ALSA directly bypass. Cap the volume in the kernel too:
 the main path at -18 dB and the mix path, which had no limit, at -83 dB. Refuse
 the two settings that raise the level behind those limits.
+
+snd_soc_x1e80100.surface_full_volume=1 lifts the main cap to 0 dB, the level
+Omarchy uses, for people who rely on the filter chain alone.
 ---
 --- a/sound/soc/qcom/x1e80100.c
 +++ b/sound/soc/qcom/x1e80100.c
-@@ -30,6 +30,38 @@
+@@ -30,6 +30,43 @@
  	bool jack_setup;
  };
  
@@ -17,14 +20,19 @@ the two settings that raise the level behind those limits.
 + * path is added to the main one, so it is turned down to -83 dB. Without every
 + * limit in place there is no sound card.
 + */
++static bool surface_full_volume;
++module_param(surface_full_volume, bool, 0444);
++MODULE_PARM_DESC(surface_full_volume, "Surface Pro 12: allow 0 dB instead of -18 dB");
++
 +static int surface_pro_12_limit_speakers(struct snd_soc_card *card)
 +{
-+	static const struct {
++	int main_max = surface_full_volume ? 84 : 66;
++	const struct {
 +		const char *control;
 +		int max;
 +	} limits[] = {
-+		{ "WSA WSA_RX0 Digital Volume", 66 },
-+		{ "WSA WSA_RX1 Digital Volume", 66 },
++		{ "WSA WSA_RX0 Digital Volume", main_max },
++		{ "WSA WSA_RX1 Digital Volume", main_max },
 +		{ "WSA WSA_RX0_MIX Digital Volume", 1 },
 +		{ "WSA WSA_RX1_MIX Digital Volume", 1 },
 +		{ "SpkrLeft PA Volume", 6 },
@@ -46,7 +54,7 @@ the two settings that raise the level behind those limits.
  static int x1e80100_snd_init(struct snd_soc_pcm_runtime *rtd)
  {
  	struct x1e80100_snd_data *data = snd_soc_card_get_drvdata(rtd->card);
-@@ -37,7 +69,7 @@
+@@ -37,7 +74,7 @@
  	struct snd_soc_card *card = rtd->card;
  	struct snd_soc_jack *dp_jack = NULL;
  	int dp_pcm_id = 0;
@@ -55,7 +63,7 @@ the two settings that raise the level behind those limits.
  
  	switch (cpu_dai->id) {
  	case WSA_CODEC_DMA_RX_0:
-@@ -67,6 +99,13 @@
+@@ -67,6 +104,13 @@
  		 * cap sc8280xp uses for the same amplifiers. Digital Volume is
  		 * allowed to 0 dB (84), the value its four-speaker UCM requests.
  		 */

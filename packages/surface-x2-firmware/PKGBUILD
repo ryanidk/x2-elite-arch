@@ -5,7 +5,7 @@
 #
 # These files are loaded into RAM by Linux at each boot. Nothing is flashed.
 # File list and hashes from Omarchy's microsoft-surface-pro-12th-edition-firmware
-# and -support packages (omarchy-pkgs a3080a17).
+# and -support packages (omarchy-pkgs a66ab2e8).
 pkgname=surface-x2-firmware
 pkgver=26.091.14453.0
 pkgrel=1

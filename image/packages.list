@@ -12,23 +12,24 @@ bluez
 bluez-utils
 networkmanager
 wpa_supplicant
-# graphics
+# graphics (the driver is packages/mesa-surface-x2)
 brightnessctl
+chromium
 gdm
 gnome-console
 gnome-control-center
 gnome-shell
-mesa
 mesa-utils
 nautilus
 ttf-dejavu
-vulkan-freedreno
+vulkan-tools
 xdg-desktop-portal-gnome
 # sound and cameras
 alsa-ucm-conf
 alsa-utils
 libcamera
 libcamera-tools
+libva-utils
 pipewire
 pipewire-alsa
 pipewire-jack

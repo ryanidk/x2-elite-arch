@@ -18,6 +18,8 @@ read [docs/SAFETY-AUDIT.md](docs/SAFETY-AUDIT.md) first.
 |---|---|
 | `packages/linux-surface-x2` | Linux 7.3.8 with Omarchy's patches, a smaller configuration, and this project's safety changes |
 | `packages/surface-x2-support` | Hardware detection, health check, boot images, audio, cameras, sleep, network addresses |
+| `packages/mesa-surface-x2` | Graphics driver that knows this tablet's chip, which Arch's does not yet |
+| `packages/omarchy-power-profiles-daemon`, `packages/qcom-va-driver` | Omarchy's recipes, unchanged: power slider and hardware video |
 | `packages/surface-x2-firmware` | Downloads and unpacks firmware from Microsoft and Qualcomm on your computer |
 | `image` | Builds the live USB files |
 | `tools/usb-files.py` | Verifies and updates a stick, and keeps the previous version |
