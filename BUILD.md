@@ -1,0 +1,63 @@
+# Building
+
+Build on Linux, x86_64 or aarch64, in a container or virtual machine. No step needs a real disk, a mount or
+UEFI variables. The kernel takes about an hour on four cores and 25 GB of disk.
+
+## Tools
+
+Debian or Ubuntu names:
+
+```bash
+sudo apt install bc bison flex build-essential gcc-aarch64-linux-gnu libssl-dev libelf-dev dwarves cpio rsync python3 python3-pefile device-tree-compiler makepkg pacman-package-manager libarchive-tools zstd xz-utils 7zip msitools alsa-utils m4 git gnupg curl erofs-utils mtools gdisk qemu-user-static qemu-system-arm qemu-efi-aarch64 shellcheck
+```
+
+`proot` must be version 5.5.0. Debian and Ubuntu ship 5.1, which misses a system call and makes programs look
+up files on the wrong computer; 5.4.0 crashed here at random. Build tag `v5.5.0` of
+
+## Steps
+
+```bash
+make doctor
+```
+
+```bash
+make fetch-key
+```
+
+```bash
+make packages
+```
+
+```bash
+make test
+```
+
+The image step needs root for file ownership, so run it in a container. It refuses to run where UEFI variables are visible.
+
+```bash
+make image PANEL=oled
+```
+
+```bash
+make verify-image PANEL=oled
+```
+
+`PANEL` is `oled` or `lcd`. There is no default, because the wrong one can leave the screen dark.
+[docs/HARDWARE.md](docs/HARDWARE.md) shows how to read it in Windows.
+
+The result is `build/out-oled/usb-files` (copy to a stick) and an `.img` with the same content.
+**Both contain Microsoft's and Qualcomm's firmware. Do not publish them.**
+
+## What is pinned
+
+| Input | Pinned by |
+|---|---|
+| Linux 7.3.8 | SHA-256 and Greg Kroah-Hartman's signature |
+| 785 Omarchy patches and the configuration | `packages/linux-surface-x2/SHA256SUMS` |
+| Microsoft's MSI, Qualcomm's driver, each file taken from them | SHA-256 |
+| Wi-Fi board data, audio topology | SHA-256 of source and result |
+| Arch Linux ARM base system | Signature |
+| Arch Linux ARM packages | Signatures. **Versions are whatever the mirror has that day** |
+
+Arch Linux ARM keeps no archive, so an image cannot be rebuilt bit for bit later. Each image lists its exact package
+versions in `packages.txt`.

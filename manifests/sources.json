@@ -1,0 +1,92 @@
+{
+  "retrieved": "2026-12-24",
+  "git": [
+    {
+      "repo": "https://github.com/omacom/omarchy",
+      "ref": "quattro",
+      "commit": "60218e8173cae21d6bcc3e3146223216e6e00ef8"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy",
+      "ref": "pull/23585/head",
+      "commit": "8520e232758fc148638fbe2cf037ff9a7afc424b"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy",
+      "ref": "pull/23850/head",
+      "commit": "8d0305f8247d6fc33f0816f15355d5dcb5827f3a"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-pkgs",
+      "ref": "master",
+      "commit": "a3080a17aea75b50a5a3856b7a0db4af810c9771"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-pkgs",
+      "ref": "pull/6009/head",
+      "commit": "c8e90d74abf470d73f7fbc13a2bcf8554f9f0264"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-pkgs",
+      "ref": "pull/6089/head",
+      "commit": "c8ee1b8674d1e0a4bfaf526987557fda774d7fa4"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-pkgs",
+      "ref": "pull/6388/head",
+      "commit": "24c8f1788ad7ac160f80afc032bddd86ba7c3eb2"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-pkgs",
+      "ref": "pull/5510/head",
+      "commit": "f766973cce82c252f4a021b5a8878e08f1f42941"
+    },
+    {
+      "repo": "https://github.com/omacom/omarchy-iso",
+      "ref": "HEAD",
+      "commit": "7b7dd1cdfb1aa53376fc9525c498198b205ed10d"
+    },
+    {
+      "repo": "https://github.com/systemd/systemd",
+      "ref": "v262.2",
+      "commit": "63511d7283d7d0e2a2fc28075481afaf1a7be8f5"
+    },
+    {
+      "repo": "https://github.com/turbineBMW/omarchy-hardware-reports",
+      "ref": "pull/69/head",
+      "commit": "5dd18695aac0f16444156d461b0961c5c88efc69"
+    },
+    {
+      "repo": "https://github.com/turbineBMW/omarchy-hardware-reports",
+      "ref": "pull/87/head",
+      "commit": "b137ebe2d7606cc8fc29c2ad5b05229035783deb"
+    },
+    {
+      "repo": "https://github.com/turbineBMW/omarchy-hardware-reports",
+      "ref": "pull/89/head",
+      "commit": "d73f428013471583b43f02c3a1e1d6fd93d572d2"
+    },
+    {
+      "repo": "https://github.com/turbineBMW/omarchy-hardware-reports",
+      "ref": "pull/95/head",
+      "commit": "fc9c6fde8585fc26baac1f64b68de1507cb34041"
+    }
+  ],
+  "packages": {
+    "linux-omarchy": "7.3.8-29",
+    "linux-omarchy-dtbs": "7.3-196",
+    "microsoft-surface-pro-12th-edition-support": "1-7",
+    "microsoft-surface-pro-12th-edition-firmware": "20261208-1",
+    "systemd-stub-omarchy": "262.2-2",
+    "alarm:linux-aarch64": "7.4-3",
+    "alarm:systemd": "262.3-1",
+    "alarm:mkinitcpio": "42.2-1"
+  },
+  "files": [
+    {
+      "url": "https://download.microsoft.com/download/85364b00-7e11-4a77-8115-bfcece673d91/SurfacePro12withSnapdragon_Win11_28000_26.091.14453.0.msi",
+      "sha256": "a35da2faa0af7c05b701ac9b451b70c335d8795b025427da082739b665d2a51a",
+      "sha256_origin": "upstream PKGBUILD, not yet verified by download"
+    }
+  ]
+}

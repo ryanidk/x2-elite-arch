@@ -1,0 +1,14 @@
+# Changelog
+
+## Unreleased
+
+- Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` 7.3.8-29 patches, with about a quarter of its modules.
+- UEFI variables are read-only in the kernel.
+- The keyboard cover's firmware update interface is gone.
+- The TPM's secure storage drivers and device nodes are gone.
+- Speakers are off. An opt-in device tree turns them on, limited to -18 dB by the kernel.
+- CPU cores slow down at 95 °C. The upstream trees only had a shutdown limit.
+- The unused USB controller that woke the tablet every five minutes is off
+  ([omarchy-pkgs#6089](https://github.com/omacom/omarchy-pkgs/pull/6089)).
+- USB4 firmware comes from Microsoft's download. Upstream reads it from the Windows partition.
+- Live system that runs from memory, with verified updates and older versions in the menu.

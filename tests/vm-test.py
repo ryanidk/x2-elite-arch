@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Start the live system in a virtual ARM machine and try to misuse it.
+
+usage: vm-test.py OUT_DIR [CASE...]
+
+Uses the real loader, menu, initramfs and root image, and the kernel without the
+Surface's device tree. It proves the start-up logic and the storage rules. It
+says nothing about Surface hardware.
+
+Each case gets copies of the disks, among them an "internal SSD" with a pretend
+Windows on it. Every disk is hashed before and after.
+"""
+import concurrent.futures
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SKU = "Surface_Pro_13in_12th_Ed_Snapdragon_2076"
+FIRMWARE = "/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd"
+SPEED = float(os.environ.get("VM_SPEED", "1"))  # raise on a slow computer
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while chunk := f.read(1 << 20):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+class Machine:
+    def __init__(self, tmp, stick, sku=SKU, memory=6144):
+        self.tmp, self.text, self.seen = tmp, "", 0
+        ssd = f"{tmp}/ssd.img"
+        with open(ssd, "wb") as f:
+            f.truncate(256 << 20)
+        subprocess.run(["sgdisk", "-n1:2048:+100M", "-t1:ef00", "-n2:0:0", "-t2:0700", ssd],
+                       check=True, capture_output=True)
+        subprocess.run(["mformat", "-i", f"{ssd}@@1M", "-F", "-T", "204800", "-h", "64", "-s", "32", "::"], check=True)
+        with open(f"{tmp}/windows.txt", "w") as f:
+            f.write("Windows\n")
+        subprocess.run(["mcopy", "-i", f"{ssd}@@1M", f"{tmp}/windows.txt", "::"], check=True)
+        self.disks = {p: sha(p) for p in (ssd, stick)}
+        shutil.copyfile("/usr/share/AAVMF/AAVMF_VARS.fd", f"{tmp}/vars.fd")
+        self.process = subprocess.Popen([
+            "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi",
+            "-smp", "2", "-m", str(memory), "-display", "none", "-nodefaults", "-no-reboot", "-nic", "none",
+            "-drive", f"if=pflash,format=raw,readonly=on,file={FIRMWARE}",
+            "-drive", f"if=pflash,format=raw,file={tmp}/vars.fd",
+            "-drive", f"if=none,id=ssd,format=raw,file={ssd}", "-device", "nvme,drive=ssd,serial=ssd",
+            "-device", "qemu-xhci,id=xhci",
+            "-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1",
+            "-smbios", f"type=1,manufacturer=Microsoft Corporation,product=Test,sku={sku}",
+            "-serial", f"unix:{tmp}/serial,server=on,wait=on", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off",
+        ], stderr=open(f"{tmp}/qemu.err", "w"))
+        for _ in range(100):
+            if os.path.exists(f"{tmp}/serial"):
+                break
+            time.sleep(0.1)
+        self.serial = socket.socket(socket.AF_UNIX)
+        self.serial.connect(f"{tmp}/serial")
+        self.serial.settimeout(1)
+
+    def wait(self, pattern, seconds):
+        """Wait for text that has not been matched before."""
+        end = time.time() + seconds * SPEED
+        while True:
+            m = re.compile(pattern).search(self.text, self.seen)
+            if m:
+                self.seen = m.end()
+                return m
+            if time.time() > end:
+                raise AssertionError(f"no {pattern!r} within {seconds * SPEED:.0f} s")
+            try:
+                data = self.serial.recv(65536)
+            except socket.timeout:
+                continue
+            if not data:
+                raise AssertionError(f"the machine stopped before {pattern!r}")
+            # Without terminal colours and cursor movement.
+            self.text += re.sub(r"\x1b(\[[0-9;?=]*[A-Za-z]|\][^\x07\x1b]*(\x07|\x1b\\)?|[()][A-Z0-9])", "",
+                                data.decode("utf-8", "replace")).replace("\r", "")
+
+    def type(self, text):
+        self.serial.sendall(text.encode())
+
+    def sh(self, command, seconds=60):
+        self.type(f"{command}; echo END-$?-END\n")
+        start = self.seen
+        m = self.wait(r"END-(\d+)-END", seconds)
+        return int(m[1]), self.text[start:m.start()]
+
+    def unplug(self):
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(f"{self.tmp}/qmp")
+            f = s.makefile("rw")
+            f.readline()
+            for command in ({"execute": "qmp_capabilities"}, {"execute": "device_del", "arguments": {"id": "usbstick"}}):
+                f.write(json.dumps(command) + "\n")
+                f.flush()
+                f.readline()
+
+    def stop(self):
+        if self.process.poll() is None:
+            self.process.terminate()
+        self.process.wait(30)
+        for path, before in self.disks.items():
+            assert sha(path) == before, f"{os.path.basename(path)} was written to"
+
+
+def make_stick(tmp, out, change=None):
+    """The stick from the build, with the kernel for virtual machines and a serial console."""
+    files = f"{tmp}/files"
+    shutil.copytree(f"{out}/usb-files", files)
+    version = os.path.basename(glob.glob(f"{files}/surface-x2/*-*")[0])
+    base = f"{files}/surface-x2/{version}"
+    shutil.copyfile(f"{out}/test/linux-vm.efi", f"{base}/linux.efi")
+    with open(f"{base}/cmdline") as f:
+        cmdline = f.read().strip()
+    with open(f"{base}/cmdline", "w") as f:
+        f.write(cmdline.replace("loglevel=5", "loglevel=4") + " console=ttyAMA0\n")
+    subprocess.run([sys.executable, "-I", f"{HERE}/../tools/usb-files.py", "menu", files], check=True, capture_output=True)
+    if change:
+        change(base)
+    image = f"{tmp}/stick.img"
+    size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(files) for f in fs) // (1 << 20) + 64
+    with open(image, "wb") as f:
+        f.truncate((size + 2) << 20)
+    env = {**os.environ, "MTOOLS_SKIP_CHECK": "1"}
+    subprocess.run(["sgdisk", f"-n1:2048:+{size}M", "-t1:0700", image], check=True, capture_output=True)
+    subprocess.run(["mformat", "-i", f"{image}@@1M", "-F", "-T", str(size * 2048), "-h", "255", "-s", "63", "::"], check=True, env=env)
+    subprocess.run(["mcopy", "-s", "-Q", "-i", f"{image}@@1M", *glob.glob(f"{files}/*"), "::"], check=True, env=env)
+    shutil.rmtree(files)
+    return image
+
+
+def boot(m):
+    m.wait("safe mode", 120)
+    m.type("\r")
+    m.wait("copying the system from /dev/sd", 300)
+    m.wait("no longer used", 600)
+    m.wait("login:", 600)
+    m.type("live\n")
+    m.wait(r"\$ ", 120)
+    m.sh("stty -echo; PS1=; unset PROMPT_COMMAND")
+
+
+def live(tmp, out):
+    """A normal start, then the rules of the running system."""
+    m = Machine(tmp, make_stick(tmp, out))
+    try:
+        boot(m)
+        m.unplug()
+        m.sh("sleep 3; sudo sh -c 'echo 3 >/proc/sys/vm/drop_caches'")
+        checks = {
+            "the kernel is ours": "uname -r | grep -q -- -surface-x2",
+            "the system still works without the stick": "find /usr -type f | head -n 20000 | xargs cat | wc -c",
+            "no block device but loop and zram": "! ls /sys/class/block | grep -vE '^(loop|zram|ram)[0-9]+$'",
+            "the SSD is on the bus but has no driver": "grep -l 0x0108 /sys/bus/pci/devices/*/class && ! ls /dev/nvme*",
+            "the NVMe driver cannot be loaded": "! sudo modprobe nvme",
+            "nothing from a disk is mounted": "! grep '^/dev/' /proc/mounts | grep -v '^/dev/loop'",
+            "no swap": "test $(wc -l </proc/swaps) = 1",
+            "UEFI variables can be read": "ls /sys/firmware/efi/efivars | grep -q BootOrder",
+            "UEFI variables cannot be written": "! sudo sh -c 'printf \"\\7\\0\\0\\0x\" >/sys/firmware/efi/efivars/Test-12345678-1234-1234-1234-123456789abc'",
+            "UEFI variables cannot be remounted writable":
+                "! { sudo mount -o remount,rw /sys/firmware/efi/efivars && sudo chattr -i /sys/firmware/efi/efivars/BootOrder-* && "
+                "sudo sh -c 'cat /sys/firmware/efi/efivars/BootOrder-* >/tmp/b && cat /tmp/b >/sys/firmware/efi/efivars/BootOrder-*'; }",
+            "UEFI variables cannot be deleted":
+                "sudo chattr -i /sys/firmware/efi/efivars/BootOrder-*; ! sudo rm -f /sys/firmware/efi/efivars/BootOrder-* || "
+                "ls /sys/firmware/efi/efivars | grep -q BootOrder",
+            "no memory or register access": "! ls /dev/mem /dev/kmem /dev/port /dev/mtd* /dev/spidev* 2>/dev/null",
+            "no TPM device": "! ls /dev/tpm* 2>/dev/null",
+            "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
+            "nothing listens for logins": "! pgrep sshd",
+            "detection refuses this machine": "! surface-x2-detect",
+            "the health check reports the wrong machine": "surface-x2-check | grep -q '^FAIL'",
+            "no failed services": "systemctl list-units --failed --plain --no-legend | tee /dev/stderr | grep -c . | grep -qx 0",
+        }
+        bad = []
+        for name, command in checks.items():
+            status, output = m.sh(command, 180)
+            print(f"  {'ok  ' if status == 0 else 'FAIL'} {name}" + ("" if status == 0 else f": {output.strip()[-300:]}"))
+            if status:
+                bad.append(name)
+        assert not bad, ", ".join(bad)
+        m.type("sudo poweroff\n")
+        m.process.wait(180 * SPEED)
+    finally:
+        m.stop()
+
+
+def wrong_model(tmp, out):
+    """Another computer: the menu offers nothing to start."""
+    m = Machine(tmp, make_stick(tmp, out), sku="Surface_Laptop_8th_Edition")
+    try:
+        m.wait("Not a Surface Pro 13-inch", 120)
+        m.type("\r")
+        try:
+            m.wait("Linux version|copying the system|login:", 45)
+        except AssertionError as e:
+            assert "within" in str(e), e
+        else:
+            raise AssertionError("it started on the wrong computer")
+        assert "Arch Linux ARM 2" not in m.text
+    finally:
+        m.stop()
+
+
+def rescue(tmp, out, change, message):
+    m = Machine(tmp, make_stick(tmp, out, change))
+    try:
+        m.wait("safe mode", 120)
+        m.type("\r")
+        m.wait(message, 400)
+        m.wait("Nothing was changed on this computer", 400)
+        m.wait(r"[#$] ", 60)
+        status, output = m.sh("! ls /dev/nvme* 2>/dev/null; ! grep '^/dev/' /proc/mounts")
+        assert status == 0, output
+    finally:
+        m.stop()
+
+
+def damaged(tmp, out):
+    """A damaged root image is refused."""
+    def change(base):
+        with open(f"{base}/root.erofs", "r+b") as f:
+            f.seek(1 << 20)
+            byte = f.read(1)
+            f.seek(1 << 20)
+            f.write(bytes([byte[0] ^ 1]))
+    rescue(tmp, out, change, "is damaged")
+
+
+def missing(tmp, out):
+    """A stick without the root image."""
+    rescue(tmp, out, lambda base: os.remove(f"{base}/root.erofs"), "looking for the USB stick")
+
+
+CASES = {f.__name__: f for f in (live, wrong_model, damaged, missing)}
+
+
+def run(name, out):
+    with tempfile.TemporaryDirectory(prefix="vm-") as tmp:
+        try:
+            CASES[name](tmp, out)
+            return name, None
+        except Exception as e:
+            return name, f"{type(e).__name__}: {e}"
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or not set(sys.argv[2:]) <= set(CASES):
+        sys.exit(__doc__)
+    names = sys.argv[2:] or list(CASES)
+    with concurrent.futures.ThreadPoolExecutor(int(os.environ.get("VM_JOBS", "2"))) as pool:
+        results = list(pool.map(lambda n: run(n, sys.argv[1].rstrip("/")), names))
+    for name, error in results:
+        print(f"{'ok  ' if error is None else 'FAIL'} {name}: {error or CASES[name].__doc__}")
+    sys.exit(any(e for _, e in results))

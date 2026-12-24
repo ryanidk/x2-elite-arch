@@ -1,0 +1,44 @@
+# Sources
+
+Retrieved 2026-12-24 (UTC). Machine-readable pins are in `manifests/sources.json`.
+
+| Source | Pin | Licence | Use |
+|---|---|---|---|
+| omacom/omarchy, branch `quattro` | 60218e8173cae21d6bcc3e3146223216e6e00ef8 | MIT | Setup logic, reference |
+| omacom/omarchy-pkgs, branch `master` | a3080a17aea75b50a5a3856b7a0db4af810c9771 | MIT (packaging) | Kernel patches, DTBs, support files |
+| omacom/omarchy-iso | 7b7dd1cdfb1aa53376fc9525c498198b205ed10d | MIT | Live-boot reference |
+| systemd v262.2 | 63511d7283d7d0e2a2fc28075481afaf1a7be8f5 | LGPL-2.1-or-later | Device tree selection semantics |
+| Linux 7.3.8 | kernel.org tarball | GPL-2.0-only | Kernel base |
+| linux-surface/iptsd | 86ac2dec6080d74196cf3bf4090f3c1a53df5ccd (HEAD) | see repository | Touch daemon, later |
+| Hardware reports PR 69, 87, 89, 95 | see manifest | see repository | Identification |
+
+## Pull requests
+
+| PR | Status | Relevance |
+|---|---|---|
+| omarchy #21559 | Merged 2026-12-03 as cb15b75c4 | Board setup. Evidence was a mock-root run |
+| omarchy #23585 | **Open**, 8520e232 | LCD override persistence. Reproduced here |
+| omarchy #22618 | **Closed, not merged** | Backport; Surface Pro 12 and ARM64 Secure Boot deferred to 4.7.0 |
+| omarchy #23850 | **Open**, 8d0305f8 | SSD power and PHY modules missing from the initramfs |
+| omarchy-pkgs #4660, #4661, #4663 | Merged 2026-12-03 | LCD tree, support package, USB4 firmware |
+| omarchy-pkgs #5114, #5120 | Merged 2026-12-07/08 | Panel, GPU, Iris, Wi-Fi ASPM, **SPSS TPM** |
+| omarchy-pkgs #5179, #5182 | Merged 2026-12-08 | Speaker profile, ceiling and limiter |
+| omarchy-pkgs #6009 | **Open**, c8e90d74 | SDC423A OLED panel ID |
+| omarchy-pkgs #6089 | **Open**, c8ee1b86 | Unused USB controller wakes the tablet |
+| omarchy-pkgs #6388 | **Open**, 24c8f178 | USB PHY clocks; no hardware test |
+| omarchy-pkgs #5510 | **Open**, f766973c | eDP signal setting, tested on a Surface Laptop 8 only |
+
+## Disagreements between sources
+
+- **Panel ID.** The board notes give `SDC4241` for OLED. Both X2 Elite reports give `SDC423A`. We accept both as OLED
+  because the DSDT-derived and measured values are separate evidence.
+- **"X2 Elite" SoC.** Some X2 Elite laptops are Glymur. This tablet's X2E-78-100 is Mahua, per the board tree.
+- **EDID case.** Reports use both `LGD07CF` and `LGD07cf`. The hardware ID hash depends on the case; systemd uses
+  lowercase. Report 18e69f34 has uppercase IDs that match no LCD entry.
+
+## Not inspected
+
+- Attachments that GitHub serves only when signed in, such as the photo in report issue 88.
+- Full contents of all 770 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
+  read. The rest will be reviewed when the series is imported in Phase 2.
+- lore.kernel.org threads. Mainline and linux-next trees were checked instead.

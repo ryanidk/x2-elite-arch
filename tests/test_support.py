@@ -1,0 +1,208 @@
+"""The start-up hook, the processor starter, the health check, the firmware list."""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+
+from common import REPO, SUPPORT, Case, edid
+
+BOARD = "microsoft,surface-pro-12th-edition\0qcom,mahua\0"
+
+
+class LiveHook(Case):
+    def test_only_usb_and_virtual_disks_are_considered(self):
+        for path in ("soc@0/a600000.usb/xhci-hcd.1/usb1/1-1/host0/block/sda/sda1",
+                     "pci0000:00/0000:00:01.0/virtio0/block/vda/vda1",
+                     "soc@0/1bf8000.pci/pci0005:00/0005:01:00.0/nvme/nvme0/nvme0n1/nvme0n1p1",
+                     "soc@0/1d84000.ufshc/ufshcd0/block/sdb/sdb1",
+                     "soc@0/8804000.mmc/mmc_host/mmc0/block/mmcblk0/mmcblk0p1",
+                     "virtual/block/loop0/loop0p1"):
+            self.write(f"sys/devices/{path}/partition", "1")
+            os.makedirs(self.tmp + "/sys/class/block", exist_ok=True)
+            os.symlink(f"../../devices/{path}", f"{self.tmp}/sys/class/block/{os.path.basename(path)}")
+        # A whole disk has no "partition" file and is skipped too.
+        os.symlink("../../devices/soc@0/a600000.usb/xhci-hcd.1/usb1/1-1/host0/block/sda",
+                   f"{self.tmp}/sys/class/block/sda")
+        r = self.run_tool("sh", "-c", f". {SUPPORT}/initcpio/live.hook; X2_SYS={self.tmp}/sys x2_partitions")
+        self.assertEqual(r.stdout.split(), ["/dev/sda1", "/dev/vda1"], r.stderr)
+
+    def test_it_never_mounts_a_disk_writable(self):
+        with open(f"{SUPPORT}/initcpio/live.hook") as f:
+            mounts = [l for l in f.read().splitlines() if re.search(r"\bmount\b.*\$dev", l) and "umount" not in l]
+        self.assertEqual(len(mounts), 1)
+        self.assertIn("-o ro,", mounts[0])
+
+
+class StartDsp(Case):
+    def start(self, compatible, state="offline"):
+        self.write("proc/device-tree/compatible", compatible)
+        for i, name in enumerate(("soccp", "lpass", "cdsp")):
+            self.write(f"sys/class/remoteproc/remoteproc{i}/name", name + "\n")
+            self.write(f"sys/class/remoteproc/remoteproc{i}/state", state + "\n")
+        r = self.run_tool("bash", f"{SUPPORT}/lib/start-dsp", env={
+            "SURFACE_X2_SYSFS": self.tmp + "/sys", "SURFACE_X2_PROC": self.tmp + "/proc"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = []
+        for i in range(3):
+            with open(f"{self.tmp}/sys/class/remoteproc/remoteproc{i}/state") as f:
+                out.append(f.read().strip())
+        return out
+
+    def test_starts_all_but_the_usb_c_processor(self):
+        self.assertEqual(self.start(BOARD), ["offline", "start", "start"])
+
+    def test_leaves_running_processors_alone(self):
+        self.assertEqual(self.start(BOARD, "running"), ["running"] * 3)
+
+    def test_does_nothing_on_another_board(self):
+        self.assertEqual(self.start("microsoft,surface-laptop-8-13p8\0"), ["offline"] * 3)
+
+
+class Check(Case):
+    def setUp(self):
+        super().setUp()
+        self.tablet()
+        for path, data in {
+            "proc/device-tree/compatible": BOARD,
+            "proc/device-tree/sound/wsa-dai-link/status": "disabled\0",
+            "proc/sys/kernel/osrelease": "7.3.8-1-surface-x2\n",
+            "proc/self/mounts": "x2-root / overlay rw 0 0\nefivarfs /sys/firmware/efi/efivars efivarfs ro,nosuid 0 0\n",
+            "proc/swaps": "Filename Type\n",
+            "run/surface-x2/live": "x\n",
+            "sys/class/thermal/thermal_zone0/type": "cpu-0\n",
+            "sys/class/thermal/thermal_zone0/temp": "45000\n",
+            "sys/class/thermal/cooling_device0/type": "cpufreq-cpu0\n",
+        }.items():
+            self.write(path, data)
+
+    def check(self, *args, path=None):
+        env = {"SURFACE_X2_ROOT": self.tmp}
+        if path:
+            env["PATH"] = path + ":" + os.environ["PATH"]
+        r = self.run_tool(sys.executable, "-B", f"{SUPPORT}/bin/surface-x2-check", *args, env=env)
+        self.assertNotIn("Traceback", r.stderr)
+        return r
+
+    def fails(self, text):
+        r = self.check()
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertRegex(r.stdout, "(?m)^FAIL +" + text)
+
+    def test_good_system(self):
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertIn("matching device tree", r.stdout)
+        self.assertRegex(r.stdout, "ok +speakers: off")
+
+    def test_tree_for_the_other_panel(self):
+        self.tablet(edid("LGD07CF"))
+        self.fails("tablet: lcd panel, but booted the oled")
+
+    def test_safe_mode_cannot_see_the_panel(self):
+        os.remove(self.tmp + "/sys/class/drm/card0-eDP-1/edid")
+        os.rmdir(self.tmp + "/sys/class/drm/card0-eDP-1")
+        self.fails("tablet: expected one internal panel, found 0")
+        self.write("proc/cmdline", "quiet module_blacklist=nvme,msm\n")
+        r = self.check()
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertRegex(r.stdout, "warn +tablet: oled device tree")
+
+    def test_unknown_panel(self):
+        self.tablet(edid("BOE0001"))
+        self.fails("tablet: unknown panel")
+
+    def test_writable_uefi_variables(self):
+        self.write("proc/self/mounts", "efivarfs /sys/firmware/efi/efivars efivarfs rw,nosuid 0 0\n")
+        self.fails("UEFI variables: mounted writable")
+
+    def test_visible_ssd(self):
+        self.write("sys/class/block/nvme0n1/size", "1")
+        self.fails("internal SSD: visible")
+
+    def test_disk_swap(self):
+        self.write("proc/swaps", "Filename Type\n/dev/sda2 partition\n")
+        self.fails("disk swap: /dev/sda2")
+
+    def test_no_temperature_sensors_or_throttling(self):
+        os.remove(self.tmp + "/sys/class/thermal/thermal_zone0/temp")
+        self.fails("temperature: no sensors")
+        self.write("sys/class/thermal/thermal_zone0/temp", "45000\n")
+        os.remove(self.tmp + "/sys/class/thermal/cooling_device0/type")
+        self.fails("CPU throttling")
+
+    def test_report_has_no_identifiers(self):
+        log = ("wlan0: address c4:cb:76:a1:ab:83\\nUUID 123e4567-e89b-12d3-a456-426614174000\\n"
+               "Serial Number: 0F01ABC\\nSerialNumber: ZZ99\\nssid 'Home Net'\\n")
+        os.chmod(self.write("bin/dmesg", f"#!/bin/sh\nprintf \"{log}\"\n"), 0o755)
+        report = self.tmp + "/report.txt"
+        self.assertEqual(self.check("--report", report, path=self.tmp + "/bin").returncode, 0)
+        with open(report) as f:
+            text = f.read()
+        for secret in ("c4:cb", "123e4567", "0F01ABC", "ZZ99", "Home"):
+            self.assertNotIn(secret, text)
+        again = self.check("--report", report)
+        self.assertNotEqual(again.returncode, 0, "an existing report must not be overwritten")
+
+
+class Firmware(Case):
+    def test_wrong_files_stop_the_build(self):
+        script = f"{REPO}/packages/surface-x2-firmware/extract.py"
+        self.write("msi/SurfaceUpdate/proextadsp8480/qcadsp8480.mbn", "not the tested firmware")
+        os.mkdir(self.tmp + "/adreno")
+        r = self.run_tool(sys.executable, "-I", script, self.tmp + "/msi", self.tmp + "/adreno", self.tmp + "/out")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("SHA-256 differs", r.stderr)
+        self.assertFalse(os.path.exists(self.tmp + "/out"))
+
+    def test_no_flash_payloads_are_listed(self):
+        with open(f"{REPO}/packages/surface-x2-firmware/firmware.list") as f:
+            listed = [l.split() for l in f if l.strip() and not l.startswith("#")]
+        self.assertEqual(len(listed), 10)
+        for _, target, source in listed:
+            self.assertTrue(target.startswith("qcom/glymur/"))
+            self.assertNotRegex(source, r"(?i)uefi|fwupdate|retimer|dock|typecover|touch|spss|sam")
+
+
+class Repository(Case):
+    def tracked(self):
+        out = subprocess.run(["git", "-C", REPO, "ls-files", "-co", "--exclude-standard"],
+                             capture_output=True, text=True, check=True).stdout.split("\n")
+        return [p for p in out if p and os.path.isfile(os.path.join(REPO, p))]
+
+    def test_no_firmware_or_binaries(self):
+        for path in self.tracked():
+            with open(os.path.join(REPO, path), "rb") as f:
+                self.assertNotIn(b"\0", f.read(), path)
+
+    def test_no_dangerous_commands(self):
+        bad = re.compile(r"\b(efibootmgr|bootctl install|fwupdmgr|mokutil|tpm2_(?!wait)\w+|cryptsetup|wipefs|parted|fdisk|"
+                         r"bcdedit|ntfsresize|ntfs-3g|flashrom|devmem|insmod|losetup)\b|of=/dev|>\s*/dev/(sd|nvme|mmc|vd)")
+        for path in self.tracked():
+            if path.startswith(("image/", "tools/", "packages/surface-x2-", "packages/makepkg")) and not path.endswith(".md"):
+                with open(os.path.join(REPO, path)) as f:
+                    for number, line in enumerate(f, 1):
+                        self.assertIsNone(bad.search(line), f"{path}:{number}: {line.strip()}")
+
+    def test_kernel_inputs_match_their_checksums(self):
+        base = f"{REPO}/packages/linux-surface-x2"
+        listed = {}
+        with open(base + "/SHA256SUMS") as f:
+            for line in f:
+                sha, name = line.rstrip("\n").split("  ", 1)
+                listed[name] = sha
+        found = {os.path.relpath(os.path.join(d, n), base) for sub in ("patches", "dts")
+                 for d, _, names in os.walk(f"{base}/{sub}") for n in names if n != "README.md"}
+        self.assertEqual(found, {n for n in listed if n.startswith(("patches/", "dts/"))})
+        for name, sha in listed.items():
+            with open(os.path.join(base, name), "rb") as f:
+                self.assertEqual(hashlib.sha256(f.read()).hexdigest(), sha, name)
+
+    def test_series_lists_every_patch_once(self):
+        for name in ("omarchy", "omarchy-dts", "surface"):
+            base = f"{REPO}/packages/linux-surface-x2/patches/{name}"
+            with open(base + "/series") as f:
+                series = f.read().split()
+            self.assertEqual(sorted(series), sorted(n for n in os.listdir(base) if n.endswith(".patch")))
+        self.assertFalse([n for n in os.listdir(f"{REPO}/packages/linux-surface-x2/patches/omarchy-dts")
+                          if n.startswith("0134")], "the TPM storage patch must stay out")

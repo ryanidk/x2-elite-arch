@@ -38,6 +38,10 @@ def say(level, name, text):
     results.append(f"{level:<5} {name}: {text}")
 
 
+def blacklist():
+    return re.findall(r"[^,\s]+", " ".join(re.findall(r"module_blacklist=(\S+)", read("/proc/cmdline"))))
+
+
 def check_identity():
     here = os.path.dirname(os.path.realpath(__file__))
     detect = runpy.run_path(os.path.join(here, "surface-x2-detect"))
@@ -49,7 +53,10 @@ def check_identity():
     try:
         fitted = detect["detect"](at("/sys"))
     except detect["Refuse"] as e:
-        say("FAIL", "tablet", str(e))
+        # Safe mode has no graphics driver, so nothing can read the panel's EDID.
+        safe = not files("/sys/class/drm/card*-eDP-*") and "msm" in blacklist()
+        say("warn" if safe else "FAIL", "tablet",
+            f"{booted} device tree; the panel cannot be checked in safe mode" if safe else str(e))
         return
     if fitted == booted:
         say("ok", "tablet", f"supported model, {fitted} panel, matching device tree")
@@ -169,8 +176,11 @@ def main(argv):
         except OSError as e:
             log = f"(no kernel log: {e})\n"
         # "x": never overwrite a file or follow a link to one.
-        with open(argv[1], "x", encoding="utf-8") as f:
-            f.write(redact("\n".join(results) + "\n\n" + log))
+        try:
+            with open(argv[1], "x", encoding="utf-8") as f:
+                f.write(redact("\n".join(results) + "\n\n" + log))
+        except OSError as e:
+            sys.exit(f"surface-x2-check: no report written: {e.strerror}: {argv[1]}")
         print(f"\nReport written to {argv[1]}. Read it before you share it.")
     return any(r.startswith("FAIL") for r in results)
 

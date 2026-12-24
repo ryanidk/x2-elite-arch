@@ -35,7 +35,7 @@ done
 ((EUID == 0)) || fail 'run this as root inside a container or virtual machine'
 [[ ! -d /sys/firmware/efi/efivars || -z $(ls -A /sys/firmware/efi/efivars) ]] ||
   fail 'EFI variables are visible here; use a container that hides them'
-for tool in bsdtar curl gpg mkfs.erofs mformat mcopy proot sgdisk sha256sum; do
+for tool in bsdtar curl gpg mkfs.erofs mformat mcopy sgdisk sha256sum; do
   command -v "$tool" >/dev/null || fail "$tool is not installed"
 done
 mkdir -p "$work" "$out"
@@ -52,6 +52,10 @@ done
 printf '%s\n' "${local[@]}" | grep -q /surface-x2-firmware- ||
   echo 'build-image: no surface-x2-firmware: sound, battery details and USB4 will not work' >&2
 
+# Version 5.1, which Debian and Ubuntu ship, does not translate statx: programs
+# of the image then look up files on this computer instead.
+proot=${PROOT:-$(command -v proot)} || fail 'proot is not installed'
+"$proot" --help | grep -q -- --kill-on-exit || fail "$proot is too old; version 5.5 or newer is needed"
 emulate=()
 if [[ $(uname -m) != aarch64 ]]; then
   command -v qemu-aarch64-static >/dev/null || fail 'qemu-aarch64-static is needed'
@@ -64,7 +68,7 @@ extra=()
 # Run a program of the image. It gets a clean environment and a /dev without disks.
 inside() {
   env -i PATH=/usr/bin HOME=/root LANG=C.UTF-8 TERM=dumb SOURCE_DATE_EPOCH="$epoch" "${extra[@]}" \
-    "$(command -v proot)" "${emulate[@]}" -r "$root" -b /proc -b "$work/dev:/dev" -b "$work/boot:/boot" \
+    "$proot" --kill-on-exit "${emulate[@]}" -r "$root" -b /proc -b "$work/dev:/dev" -b "$work/boot:/boot" \
     -b "$cache:/var/cache/pacman/pkg" -b "$packages:/packages" -b "$work/resolv.conf:/etc/resolv.conf" -w / "$@"
 }
 
@@ -91,8 +95,8 @@ cp -L /etc/resolv.conf "$work/resolv.conf"
 step 'packages'
 list() { grep -vE '^\s*(#|$)' "$here/$1"; }
 sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\nDisableSandbox/' "$root/etc/pacman.conf"
-inside pacman-key --init >/dev/null 2>&1
-inside pacman-key --populate archlinuxarm >/dev/null 2>&1
+inside bash -c 'pacman-key --init && pacman-key --populate archlinuxarm' >"$work/keys.log" 2>&1 ||
+  { cat "$work/keys.log" >&2; fail 'could not set up the package signing keys'; }
 mapfile -t remove < <(list remove.list)
 for name in "${remove[@]}"; do
   if inside pacman -Qq "$name" >/dev/null 2>&1; then
@@ -140,6 +144,13 @@ qcom=${root:?}/usr/lib/firmware/qcom
 find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path "$qcom/glymur" \
   ! -path "$qcom/glymur/microsoft*" ! -path "$qcom/glymur/surface-pro-12th-edition*" \
   ! -path "$qcom/glymur/GLYMUR-Microsoft-Surface*" -delete 2>/dev/null || :
+# The device tree and the command line already hide the internal SSD. Without a
+# driver nothing in the live system can bring it back.
+find "${root:?}/usr/lib/modules/$kernel/kernel/drivers/nvme" -name '*.ko*' -delete
+inside depmod "$kernel"
+if find "$root/usr/lib/modules" -name 'nvme*.ko*' | grep -q .; then
+  fail 'the image still has an NVMe driver'
+fi
 if find "$root/etc" -lname '/dev/disk/*' | grep -q . || [[ -s $root/etc/fstab ]]; then
   fail 'the image refers to a disk'
 fi

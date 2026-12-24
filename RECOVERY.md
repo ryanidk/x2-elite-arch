@@ -1,0 +1,24 @@
+# Recovery
+
+The live system writes nothing to the tablet, so the cure for most problems is to turn it off and start Windows.
+
+| Problem | What to do |
+|---|---|
+| Frozen or dark screen | Hold the power button until it turns off (up to 20 seconds). Unplug the stick. Start normally |
+| Panic text, then a restart after 30 seconds | Expected. Photograph the text if you can |
+| "No usable system image" and a shell | Try the other port. Type `exit` to look again, or turn off |
+| The menu says "Not a Surface Pro 13-inch, 12th Edition" | The image is for another model. Nothing was started |
+| "Secure Boot violation" or straight to Windows | Secure Boot is on, or the stick was not found |
+| A new version does not start | Choose the older version in the menu, or see [docs/ROLLBACK.md](docs/ROLLBACK.md) |
+| Windows asks for a BitLocker key | Enter the recovery key. Turning Secure Boot back on usually ends it |
+| Windows does not start | Use Microsoft's recovery stick for this model |
+| The tablet gets very hot | Turn it off and let it cool. Do not start this system again. Report it |
+| It does not turn on at all | Charge it for 30 minutes, then hold the power button for 20 seconds. After that, contact Microsoft |
+
+Microsoft's own instructions and recovery images are at <https://support.microsoft.com/surface-recovery-image>.
+
+## If something changed that should not have
+
+The design prevents writes to the SSD, UEFI variables and the TPM. If you see a sign of one, stop using the image, keep
+the stick as it is, and open an issue with the report from `surface-x2-check --report`. Read the report first. It leaves
+out addresses and serial numbers, but check it yourself.
