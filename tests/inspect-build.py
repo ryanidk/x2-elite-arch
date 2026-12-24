@@ -79,11 +79,15 @@ class Tree:
 NO_DRIVER = {
     "simple-bus", "simple-mfd", "arm,armv8", "arm,psci-1.0", "arm,armv8-timer", "arm,cortex-a", "fixed-clock",
     "qcom,oryon-2-3", "cache", "arm,idle-state", "domain-idle-state", "operating-points-v2", "qcom,cmd-db",
-    "shared-dma-pool", "operating-points-v2-adreno", "operating-points-v2-qcom-cpu",
+    "shared-dma-pool", "operating-points-v2-adreno", "operating-points-v2-qcom-cpu", "qcom,oryon-2-1", "qcom,oryon-2-2",
+    # Read by other drivers through their node, not driven themselves.
+    "mmio-sram", "qcom,glymur-imem", "qcom,pil-reloc-info", "usb-c-connector",
+    # Hardware tracing for debuggers.
+    "arm,coresight-dummy-sink", "qcom,coresight-itnoc", "qcom,coresight-static-tpdm", "qcom,glymur-ctcu",
 }
 
 
-def trees(folder, builtin_aliases, module_aliases, declared):
+def trees(folder, builtin_aliases, module_aliases, declared, soundwire=()):
     names = sorted(os.path.basename(p)[:-4] for p in glob.glob(folder + "/*.dtb"))
     want = sorted(f"surface-pro-12-{p}{v}" for p in ("oled", "lcd") for v in ("", "-live", "-speakers"))
     check("device trees: the six expected ones", names == want, str(names))
@@ -138,6 +142,10 @@ def trees(folder, builtin_aliases, module_aliases, declared):
         for path in t.nodes:
             names_ = t.compatible(path)
             if not names_ or path == "/" or not t.enabled(path):
+                continue
+            # SoundWire devices match by ID: sdw<version><maker><part><class>.
+            sdw = re.fullmatch(r"sdw2(....)(....)00", names_[0])
+            if sdw and f"m{sdw[1].upper()}p{sdw[2].upper()}" in soundwire:
                 continue
             if any(c in NO_DRIVER or f"C{c}" in module_aliases or f"C{c}" in builtin_aliases or c in declared for c in names_):
                 continue
@@ -220,21 +228,25 @@ def kernel(package):
     for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore", "efibc",
                 "i2c_dev", "qcomtee"):
         check(f"kernel: no {bad}", bad not in names)
-    aliases = set()
+    aliases, soundwire = set(), set()
     for m in modules:
         for line in run("modinfo", "-F", "alias", m).splitlines():
-            if line.startswith("of:"):
-                aliases.add("C" + line.split("C", 1)[1].rstrip("*").split("C")[0])
+            m = re.match(r"sdw:(m[0-9A-F]{4}p[0-9A-F]{4})", line)
+            if m:
+                soundwire.add(m[1])
+            m = re.fullmatch(r"of:N\*T\*C([^*]+?)(C\*)?", line)
+            if m:
+                aliases.add("C" + m[1])
     builtin = set()
     with open(base + "/modules.builtin.modinfo", "rb") as f:
         for item in f.read().split(b"\0"):
-            m = re.search(rb"\.alias=of:N\*T\*C([^*]+)", item)
+            m = re.search(rb"\.alias=of:N\*T\*C([^*]+?)(C\*)?$", item)
             if m:
-                builtin.add("C" + m[1].decode().split("C")[0])
+                builtin.add("C" + m[1].decode())
     # Early drivers (clocks, interrupt controllers) have no alias, but their
     # compatible strings are in the kernel image.
     strings = {s.decode() for s in re.findall(rb"[a-z0-9][a-z0-9.+_-]*,[a-zA-Z0-9.,+_-]{2,}", image)}
-    trees(base + "/dtb", builtin, aliases, strings)
+    trees(base + "/dtb", builtin, aliases, strings, soundwire)
     check("kernel: EROFS, overlay, FAT and loop are built in", all(
         f"CONFIG_{o}=y\n" in config for o in ("EROFS_FS", "OVERLAY_FS", "VFAT_FS", "BLK_DEV_LOOP")))
 
