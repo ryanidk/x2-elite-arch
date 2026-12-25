@@ -393,7 +393,7 @@ def installed(tmp, out, way, passphrase):
         assert not bad, ", ".join(bad)
         if way == "erase":
             # A broken update: the copy that worked starts instead, and can repair it.
-            status, output = m.sh("sudo sha256sum /boot/EFI/Linux/*.good | cut -c1-64 >~/good && sudo truncate -s 100000 /boot/EFI/Linux/arch-surface-x2.efi && "
+            status, output = m.sh("sudo sha256sum /boot/EFI/Linux/arch-surface-x2.efi.good | cut -c1-64 >~/good && sudo truncate -s 100000 /boot/EFI/Linux/arch-surface-x2.efi && "
                                   "sudo bootctl set-oneshot previous.conf && sync")
             assert status == 0, output
             m.type("sudo poweroff\n")
@@ -409,7 +409,7 @@ def installed(tmp, out, way, passphrase):
             status, output = m.sh("sudo bootctl status 2>/dev/null | grep -A3 'Current Boot Loader Entry\\|Current Entry' ; "
                                   "timeout 900 sh -c 'while systemctl is-active -q surface-x2-boot-good || systemctl list-jobs | grep -q boot-good; do sleep 5; done'; "
                                   "sudo surface-x2-update-boot && test $(sudo stat -c %s /boot/EFI/Linux/arch-surface-x2.efi) -gt 9999999 && "
-                                  "sudo sha256sum /boot/EFI/Linux/*.good | cut -c1-64 | cmp - ~/good", 1200)
+                                  "sudo sha256sum /boot/EFI/Linux/arch-surface-x2.efi.good | cut -c1-64 | cmp - ~/good", 1200)
             print(f"  {'ok  ' if status == 0 else 'FAIL'} {way}: the copy that worked starts and repairs a broken boot image", flush=True)
             assert status == 0, output
         m.type("sudo poweroff\n")
