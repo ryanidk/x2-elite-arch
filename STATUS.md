@@ -2,13 +2,13 @@
 
 **Buildable. It has never run on a Surface Pro 12.**
 
-The sources just changed a lot: installation, disk writing and everything else Omarchy enables were added. The kernel, the
-image and the checks have to be repeated before this is an external boot candidate again. The version before was one.
+One test is still running: repairing a broken update after an installation over the whole disk. Everything else that does not
+need the tablet passed. If that passes too, this is an external boot candidate for the OLED model.
 
 | | |
 |---|---|
-| Phase | Installer and Omarchy's feature set added, checks due |
-| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files |
+| Phase | Last test running |
+| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |

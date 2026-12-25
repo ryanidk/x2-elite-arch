@@ -10,23 +10,20 @@
 
 ## Results
 
-**These are for the version before installation and disk writing were added. The kernel, the image and all
-checks but the unit tests are still to be repeated for the current sources.**
-
-Run on 2026-12-24, on the OLED build with GNOME, the speakers, the new graphics driver and WebGPU.
+Run on 2026-12-25, on the OLED build of the current sources: kernel package 7.3.8-5, support package 1-5.
 
 | Check | Result |
 |---|---|
-| Unit tests | 98 run, 97 passed, 1 skipped (it needs a normal user; CI runs it) |
+| Unit tests | 121 run, 120 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
-| `make audit`, kernel package | 66 checks, 0 failed |
-| `make verify-image`, OLED image | 70 checks, 0 failed |
-| `make vm-test`, OLED image | 11 of 11 cases passed. One of them checks 24 rules in the running system, GNOME among them. That one failed at first because the test changed the power profile from a console, which has no permission for it. It passed on the same image after the test was corrected |
-| `make sbom` | 637 entries |
-| Building the kernel and support packages twice | Done before the latest changes. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
-| `dtbs_check` (device tree schemas), OLED trees | Our changes add no message. Omarchy's board tree already has about 60 |
+| `make audit`, kernel package | 51 checks, 0 failed |
+| `make verify-image`, OLED image | 69 checks, 0 failed |
+| `make vm-test`, OLED image | 12 of 13 cases passed. The last one, installing over the whole disk, passed its 18 checks of the installed system. Its final step, repairing a broken update, stopped at a mistake in the test and is being repeated |
+| `make sbom` | 650 entries |
+| Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
+| `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
-| `systemd-analyze verify` on our services | No message |
+| `systemd-analyze verify` on our services | No message. In the virtual machine no service failed |
 | `power-profiles-daemon`'s own tests | 207 passed on x86_64. In emulation NOT RUN: they get stuck there. One, for AMD graphics, needed a second try |
 | `iptsd`'s and the video driver's own tests | Passed while they were built, in emulation |
 | Graphics driver, WebGPU, video, touch, pen, speakers in use | NOT RUN: they need the tablet. The files are checked, not what they do |
@@ -45,6 +42,6 @@ whether the tablet starts.
 | B Build | Done for OLED |
 | C Automated checks | Done for OLED |
 | D Safety review | Done for OLED. No P0 or P1 in the [risk register](RISK-REGISTER.md) is open in software. R9 and R10 are the owner's preparations |
-| E External boot candidate | Reached for the version before. To be repeated |
+| E External boot candidate | Waits for the last test in a virtual machine |
 | F Tried on the tablet | Not started. Needs the owner's explicit go-ahead |
-| G Installation | Installer written, checks due. On the tablet: not started, needs the owner's own decision |
+| G Installation | Installer done and tested in virtual machines, with both ways to install. On the tablet: not started, needs the owner's own decision |
