@@ -7,4 +7,4 @@ and `qualcomm-glymur-power`, and from [omarchy](https://github.com/omacom/omarch
 `omarchy-powerprofiles-floor`, `90-omarchy-zram.conf` (there `default/systemd/zram-generator.conf.d/90-omarchy.conf`),
 and `*-omarchy-*.rules`, `9*-omarchy-*.conf`, `omarchy-*.conf`, `linux-modules-cleanup.conf`,
 `50-omarchy-rtkit.conf` and `10-omarchy-oomd.conf` (there `oomd.conf.d/10-omarchy.conf`) from `etc/`,
-`10-oomd.conf` and `10-omarchy-nvpcr.conf` from `default/systemd/`, and `omarchy-hw-wait-*` from `bin/`. MIT, except where a file's header says otherwise.
+`10-oomd.conf` and `10-omarchy-nvpcr.conf` from `default/systemd/`, `unmount-fuse` from there too, `90-omarchy-resync-time` from `etc/`, and `omarchy-hw-wait-*` from `bin/`. MIT, except where a file's header says otherwise.

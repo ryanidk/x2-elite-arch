@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=3
+pkgrel=4
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -65,7 +65,7 @@ package() {
   install -Dm644 lib/90-surface-x2-battery-wakeup.rules -t "$lib/udev/rules.d"
   install -Dm644 $up/60-qualcomm-glymur-sleep.conf "$lib/systemd/sleep.conf.d/60-surface-x2.conf"
   install -Dm755 $up/qualcomm-glymur-sleep "$lib/systemd/system-sleep/surface-x2"
-  install -Dm755 $up/surface-pro-12th-edition-iptsd-sleep -t "$lib/systemd/system-sleep"
+  install -Dm755 -t "$lib/systemd/system-sleep" $up/surface-pro-12th-edition-iptsd-sleep $up/unmount-fuse
   # systemd asks for 10 minutes at shutdown; this SoC's watchdog counts to 32 s.
   install -Dm644 /dev/stdin "$lib/systemd/system.conf.d/60-surface-x2.conf" <<<$'[Manager]\nRebootWatchdogSec=off'
 
@@ -89,10 +89,11 @@ package() {
   install -Dm644 -t "$lib/sysctl.d" $up/99-omarchy-{sysctl,desktop,nmi-watchdog}.conf $up/90-omarchy-{arp,file-watchers}.conf
   install -Dm644 -t "$lib/udev/rules.d" $up/60-omarchy-{nvme-tuning,io-scheduler}.rules $up/71-omarchy-tpm-uaccess.rules
 
-  install -Dm644 -t "$lib/tmpfiles.d" $up/omarchy-{thp,zswap,power-profiles}.conf
+  install -Dm644 -t "$lib/tmpfiles.d" $up/omarchy-{thp,zswap,power-profiles,chromium}.conf
   install -Dm644 -t "$pkgdir/etc/tmpfiles.d" $up/linux-modules-cleanup.conf
   # Power saving makes this Wi-Fi chip slow to answer and saves next to nothing.
   install -Dm644 -t "$lib/NetworkManager/conf.d" $up/omarchy-wifi-powersave.conf
+  install -Dm755 -t "$lib/NetworkManager/dispatcher.d" $up/90-omarchy-resync-time
   install -Dm644 $up/10-omarchy-oomd.conf "$lib/systemd/oomd.conf.d/10-omarchy.conf"
   install -Dm644 -t "$lib/systemd/user/app.slice.d" $up/10-oomd.conf
   for f in tpm2-setup-early pcrproduct pcrlogin@; do

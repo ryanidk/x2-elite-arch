@@ -16,6 +16,7 @@ GRUB compares the SHA-256 of the boot image with `boot.sha256` before each start
 
 | Option | Why |
 |---|---|
+| `initramfs_async=0` | Unpack the start-up image before anything uses it, as in Omarchy |
 | `clk_ignore_unused pd_ignore_unused regulator_ignore_unused` | Linux would switch off clocks and power that UEFI left on for the screen |
 | `arm64.nopauth`, `iommu.passthrough=0` | From Omarchy, for this chip family |
 | `module_blacklist=...` | Only in safe mode |

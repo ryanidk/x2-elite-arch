@@ -364,6 +364,7 @@ def installed(tmp, out, way, passphrase):
             "Wi-Fi power saving is off": "NetworkManager --print-config | grep -x 'wifi.powersave=2'",
             "memory is compressed once, large pages on request": "grep N /sys/module/zswap/parameters/enabled && "
                 "grep '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled",
+            "encryption is set up for an SSD": "sudo cryptsetup status root | tee /tmp/crypt; ! grep -q LUKS /tmp/crypt || { grep -E 'sector size: +4096' /tmp/crypt && grep no_read_workqueue /tmp/crypt && grep no_write_workqueue /tmp/crypt; }",
             "memory settings follow the size of the memory": "sysctl -n vm.swappiness | grep -x 100 && grep '\\[zstd\\]' /sys/block/zram0/comp_algorithm",
             "the file system is healthy": "sudo btrfs device stats --check /",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",

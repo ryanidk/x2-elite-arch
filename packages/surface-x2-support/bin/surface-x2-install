@@ -35,7 +35,7 @@ NAMES = ("Arch boot", "Arch root")
 LINUX_TYPE = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
 HOOKS = "base udev modconf keyboard keymap block {}filesystems fsck"
 # Omarchy's settings for Snapdragon laptops.
-CMDLINE = "clk_ignore_unused pd_ignore_unused arm64.nopauth iommu.passthrough=0 systemd.tpm2_wait=0 loglevel=4 console=tty0"
+CMDLINE = "clk_ignore_unused pd_ignore_unused initramfs_async=0 arm64.nopauth iommu.passthrough=0 systemd.tpm2_wait=0 loglevel=4 console=tty0"
 WINDOWS_TYPES = {"E3C9E316-0B5C-4DB8-817D-F92DF00215AE", "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"}
 SIGNALS = (signal.SIGINT, signal.SIGHUP, signal.SIGTERM)
 
@@ -269,7 +269,7 @@ def configure(a, panel, esp, root, crypt, windows):
           f"UUID={run('blkid', '-s', 'UUID', '-o', 'value', esp).strip()} /boot vfat rw,noatime,nofail,fmask=0077,dmask=0077 0 2\n")
     where = f"root=UUID={ident}"
     if crypt:
-        where = f"cryptdevice=UUID={run('blkid', '-s', 'UUID', '-o', 'value', crypt).strip()}:root:allow-discards root=/dev/mapper/root"
+        where = f"cryptdevice=UUID={run('blkid', '-s', 'UUID', '-o', 'value', crypt).strip()}:root:allow-discards,no-read-workqueue,no-write-workqueue root=/dev/mapper/root"
     console = " console=ttyAMA0" if panel == "none" else ""
     write("/etc/kernel/cmdline", f"{where} rootflags=subvol=/@ rw {CMDLINE}{console}\n")
     write("/etc/surface-x2/boot.conf", f"# Read by surface-x2-update-boot.\nPANEL={panel}\n")
@@ -385,8 +385,10 @@ def install(disk, way, table, start, size, a, panel):
         if a["passphrase"]:
             print("2/6  encrypting")
             crypt = root
-            run("cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2", "--key-file", "-", crypt, text=a["passphrase"])
-            run("cryptsetup", "open", "--allow-discards", "--key-file", "-", crypt, "root", text=a["passphrase"])
+            # As in Omarchy: faster on an SSD, and the size cannot be changed later.
+            big = ("--sector-size", "4096") if int(run("blockdev", "--getsize64", crypt)) % 4096 == 0 else ()
+            run("cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2", *big, "--key-file", "-", crypt, text=a["passphrase"])
+            run("cryptsetup", "open", "--allow-discards", "--perf-no_read_workqueue", "--persistent", "--key-file", "-", crypt, "root", text=a["passphrase"])
             root = "/dev/mapper/root"
         print("3/6  making the file system")
         run("mkfs.btrfs", "-q", "-f", "-L", "arch", root)

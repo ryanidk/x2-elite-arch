@@ -12,7 +12,8 @@
 - Drivers for all kinds of USB devices are in the kernel again: Wi-Fi sticks, card readers, displays, TV and capture sticks,
   controllers, CAN adapters.
 - Taken from Omarchy as well: sound and cameras are ready before the login looks for them, Wi-Fi power saving is really off,
-  a firewall, memory settings by memory size, and drivers stay loadable after a kernel update until the restart.
+  a firewall, memory settings by memory size, and drivers stay loadable after a kernel update until the restart. Network folders are
+  closed before sleep, the clock is set when a network comes up, and encryption is set up for an SSD.
 - The speakers use Omarchy's tuning and limiters, which copy Windows'. The kernel adds a limit of -18 dB, which can be lifted.
 - `mesa-surface-x2`: Arch's Mesa with support for this tablet's graphics chip (from Omarchy) and faster compiling of large
   WebGPU shaders. Arch's own Mesa does not know the chip, so earlier builds would have drawn everything with the CPU.

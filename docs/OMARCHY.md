@@ -17,6 +17,7 @@ The hardware support is Omarchy's. The system around it is plain Arch Linux ARM 
 | Firmware from Microsoft | USB4 firmware comes from Microsoft's download, not from the Windows partition |
 | Installation: free space or whole disk, Btrfs, encryption, systemd-boot, one boot image | Our own program, `surface-x2-install`. Omarchy's is tied to its desktop |
 | Memory compression and its settings by memory size, large memory pages, SSD and network tuning, TPM access, Bluetooth privacy, Wi-Fi country, Wi-Fi power saving off | Not changed |
+| Closing network folders before sleep, setting the clock when a network comes up, SSD encryption settings | Not changed |
 | At login: waiting for the speakers' amplifiers and the cameras before the sound service looks for them | Not changed. Our own part also holds the login screen until the sound card is there |
 | Ending the program that fills the memory before everything stalls (`systemd-oomd`), firewall that lets nothing in, real-time sound (`rtkit`), old drivers kept until the restart after a kernel update | Not changed. The firewall has no exceptions for Omarchy's apps |
 
