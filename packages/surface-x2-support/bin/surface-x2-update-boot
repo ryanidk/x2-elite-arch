@@ -1,0 +1,19 @@
+#!/bin/bash
+# Build the installed system's boot image again, after a change to the kernel,
+# firmware, /etc/kernel/cmdline or mkinitcpio's settings. pacman runs this too.
+# The image before stays in the start menu as "previous boot image".
+#
+# usage: sudo surface-x2-update-boot
+set -euo pipefail
+conf=${SURFACE_X2_CONF:-/etc/surface-x2/boot.conf} boot=${SURFACE_X2_BOOT:-/boot}
+cmdline=${SURFACE_X2_CMDLINE:-/etc/kernel/cmdline}
+
+# Only surface-x2-install writes that file. The live system has nothing to update.
+if [[ ! -r $conf ]]; then
+  [[ ${1:-} == --hook ]] && exit 0
+  echo 'surface-x2-update-boot: this system was not set up by surface-x2-install' >&2
+  exit 1
+fi
+[[ -d $boot/EFI/Linux ]] || { echo "surface-x2-update-boot: $boot is not mounted; the boot image is NOT up to date" >&2; exit 1; }
+exec surface-x2-mkuki --panel "$(sed -n 's/^PANEL=//p' "$conf")" --output "$boot/EFI/Linux/arch-surface-x2.efi" \
+  --cmdline "$(grep -v '^#' "$cmdline" | tr '\n' ' ' | sed 's/ *$//')"

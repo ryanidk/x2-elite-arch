@@ -14,7 +14,7 @@ import subprocess
 import sys
 import tempfile
 
-from common import SETTINGS_OFF
+from common import SETTINGS_OFF, SETTINGS_ON
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -103,27 +103,22 @@ def trees(folder, builtin_aliases, module_aliases, declared, soundwire=()):
         heap = [p for p in t.nodes if p.endswith("/adsp-rpc-remote-heap")]
         check(f"{name}: Linux keeps out of the audio processor's memory", len(heap) == 1 and "no-map" in t.nodes[heap[0]] and
               "reusable" not in t.nodes[heap[0]], str(heap))
-        # PCIe: Wi-Fi, the two USB4 ports, and the internal SSD except in the live tree.
+        # PCIe: Wi-Fi, the two USB4 ports and the internal SSD.
         pcie = {p for p in t.nodes if re.search(r"[^e]/pcie@[0-9a-f]{4,}$|usb4@[0-9a-f]+/pcie@[0-9a-f]{4,}$", p) and t.enabled(p)}
         live = name.endswith("-live")
         def on(suffix):
             found = [p for p in t.nodes if p.endswith(suffix)]
             assert len(found) == 1, (name, suffix, found)
             return t.enabled(found[0])
-        check(f"{name}: internal SSD {'hidden' if live else 'present'}",
-              on("/pcie@1b40000") != live and on("/phy@1b50000") != live and pcie == {
-                  "/soc@0/pcie@1bf0000", "/soc@0/usb4@15600000/pcie@1c28000", "/soc@0/usb4@15800000/pcie@1c20000",
-                  *([] if live else ["/soc@0/pcie@1b40000"])}, str(pcie))
-        # Reserving the security processor's memory is right; talking to it is not.
-        check(f"{name}: no TPM or secure storage path", not on("/spss-glink@1885008") and not any(
-            t.enabled(p) and re.search(r"spss|ftpm|tpm", p + " ".join(t.compatible(p)))
-            for p in t.nodes if not p.startswith("/reserved-memory/")))
+        check(f"{name}: internal SSD present", on("/pcie@1b40000") and on("/phy@1b50000") and pcie == {
+            "/soc@0/pcie@1bf0000", "/soc@0/usb4@15600000/pcie@1c28000", "/soc@0/usb4@15800000/pcie@1c20000", "/soc@0/pcie@1b40000"}, str(pcie))
+        storage = {re.findall(r'"(.*)"', t.nodes[p]["qcom,glink-channels"])[0] for p in t.find("qcom,glymur-spss-nvm")}
+        check(f"{name}: the TPM and its storage, as in Omarchy", on("/spss-glink@1885008") and storage == {
+            "sec_nvm_sp_nvm", "sec_nvm_stpm_lite_msft", "sec_nvm_ksp_msft"}, str(storage))
         ports = [p for p in t.nodes if p.endswith(("/usb@a600000", "/usb@a800000")) and t.enabled(p)]
         check(f"{name}: both USB-C ports {'host only' if live else 'switchable'}", len(ports) == 2 and all(
             (t.nodes[p].get("dr_mode") == '"host"') == live and ("usb-role-switch" in t.nodes[p]) != live for p in ports), str(ports))
         check(f"{name}: unused multiport USB off", not on("/usb@a400000"))
-        check(f"{name}: power chip memory read-only", all(
-            "read-only" in t.nodes[p] for p in t.nodes if p.endswith("/nvram@7100") and t.enabled(p)))
         trips = [p for p in t.nodes if re.search(r"/thermal-zones/cpu[^/]*/trips/", p) and t.nodes[p].get("type") == '"passive"']
         maps = [p for p in t.nodes if re.search(r"/thermal-zones/cpu[^/]*/cooling-maps/", p)]
         cores = {t.number(p, "phandle"): p for p in t.nodes if re.fullmatch(r"/cpus/cpu@[0-9a-f]+", p)}
@@ -180,10 +175,10 @@ def suppliers(t, by_handle, path):
                 del cells[:int(re.search(r"0x\w+", t.nodes[target].get(count, "<0x00>"))[0], 0)]
 
 
-def early_drivers(t, module_of):
-    """{compatible: ({modules}, device)} for all that the USB ports, the cover's keyboard and the screen depend on."""
+def early_drivers(t, module_of, paths=None):
+    """{compatible: ({modules}, device)} for all that the USB ports, the cover's keyboard and the screen, or PATHS, depend on."""
     by_handle = {int(re.search(r"0x\w+", p["phandle"])[0], 0): n for n, p in t.nodes.items() if "phandle" in p}
-    todo = [p for p in t.nodes if t.enabled(p) and any(
+    todo = [p for p in t.nodes if t.enabled(p) and paths and re.search(paths, p)] or [p for p in t.nodes if t.enabled(p) and any(
         re.fullmatch(r"qcom,[a-z0-9]+-dwc3(-mp)?|qcom,[a-z0-9]+-mdss|microsoft,surface-sam|hid-over-i2c|edp-panel|qcom,oryon.*", c)
         for c in t.compatible(p))]
     roots, seen, found = list(todo), set(), {}
@@ -216,8 +211,9 @@ def kernel(package):
     check("kernel: configuration policy", r.returncode == 0, r.stdout + r.stderr)
     on = [o for o in SETTINGS_OFF if re.search(rf"^CONFIG_{o}=", config, re.M)]
     check("kernel: every setting that must be off is off", not on, str(on))
+    wrong = {o: v for o, v in SETTINGS_ON.items() if f"CONFIG_{o}={v}\n" not in config}
+    check("kernel: TPM, UEFI variables, SSD, Btrfs and encryption are on", not wrong, str(wrong))
     # Text that only our patches add shows that they are in the built files.
-    check("kernel: UEFI variable patch is in", b"UEFI variable write refused" in image)
     for module, text in {"snd-soc-x1e80100": b"cannot limit '%s'", "snd-soc-lpass-wsa-macro": b"microsoft,surface-pro-12th-edition"}.items():
         found = glob.glob(f"{base}/kernel/**/{module}.ko*", recursive=True)
         data = subprocess.run(["zstd", "-dcq", *found], capture_output=True).stdout if found else b""
@@ -226,9 +222,6 @@ def kernel(package):
     modules = [m for m in glob.glob(base + "/kernel/**/*.ko*", recursive=True)]
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
-    for bad in ("spss_nvm", "qcom_spss_nvm", "tpm_qcom_spss", "tpm_qcom_ftpm", "surface_aggregator_cdev", "spidev", "mtd", "efi_pstore", "efibc",
-                "i2c_dev", "qcomtee"):
-        check(f"kernel: no {bad}", bad not in names)
     aliases, soundwire = set(), set()
     for m in modules:
         for line in run("modinfo", "-F", "alias", m).splitlines():
@@ -292,7 +285,7 @@ def image(out, panel):
     cmdline = uki[".cmdline"].rstrip(b"\0\n ").decode()
     with open(files + "/cmdline") as f:
         check("image: menu uses the built-in command line", f.read().strip() == cmdline, cmdline)
-    for want in ("module_blacklist=nvme", "qcom_scm.qseecom=roefivars", "systemd.gpt_auto=0", "clk_ignore_unused", "pd_ignore_unused"):
+    for want in ("systemd.gpt_auto=0", "clk_ignore_unused", "pd_ignore_unused"):
         check(f"image: command line has {want}", want in cmdline.split())
     with tempfile.TemporaryDirectory() as tmp:
         with open(tmp + "/tree.dtb", "wb") as f:
@@ -308,25 +301,29 @@ def image(out, panel):
             check(f"image: device tree is {panel}-live from the same build", uki[".dtb"].rstrip(b"\0") == f.read().rstrip(b"\0"))
         with open(f"{root}/usr/lib/modules/{release[0]}/vmlinuz", "rb") as f:
             check("image: kernel is from the same build", uki[".linux"].rstrip(b"\0") == f.read().rstrip(b"\0"))
-        nvme = [p for p in glob.glob(root + "/usr/lib/modules/**/nvme*.ko*", recursive=True) if "/nvmem" not in p]
-        check("image: no NVMe driver", not nvme, str(nvme))
         have = set(os.listdir(root + "/usr/bin"))
-        for tool in ("efibootmgr", "fwupdmgr", "sshd", "arch-chroot", "ntfsresize", "parted", "tpm2_clear", "partprobe", "udisksctl", "mdadm", "gparted", "gnome-disks", "systemd-sysinstall"):
-            check(f"image: no {tool}", tool not in have)
-        shadow = open(root + "/etc/shadow").read()
-        users = {l.split(":")[0]: l.split(":")[1] for l in shadow.splitlines()}
-        check("image: no alarm user", "alarm" not in users)
-        check("image: root is locked", users["root"].startswith("!"))
-        check("image: only 'live' can log in", [u for u, p in users.items() if not p.startswith(("!", "*"))] == ["live"])
+        for tool in ("arch-chroot", "bootctl", "btrfs", "cryptsetup", "efibootmgr", "gnome-disks", "mkfs.btrfs", "mkfs.fat", "sfdisk", "surface-x2-install"):
+            check(f"image: has {tool}", tool in have)
+        # The live system's own files lie apart and are laid over the rest at the start.
+        live = root + "/usr/lib/surface-x2/live"
+        for part, base, want in (("installed", root, []), ("live", live, ["live"])):
+            users = {l.split(":")[0]: l.split(":")[1] for l in open(base + "/etc/shadow")}
+            check(f"image: {part} system: no alarm user, root is locked", "alarm" not in users and users["root"].startswith("!"))
+            check(f"image: {part} system: who can log in", [u for u, p in users.items() if not p.startswith(("!", "*"))] == want, str(want))
+            check(f"image: {part} system: users and groups fit together", all(
+                bool(re.search("^live:", open(f"{base}/etc/{f}").read(), re.M)) == bool(want) for f in ("passwd", "shadow", "group", "gshadow")))
+        leaks = [f for f in ("home/live", "etc/sudoers.d/live", "etc/systemd/journald.conf.d/volatile.conf",
+                             "etc/systemd/system/getty@tty1.service.d", "usr/share/applications/surface-x2-install.desktop")
+                 if os.path.exists(f"{root}/{f}") or not os.path.exists(f"{live}/{f}")]
+        check("image: live-only files are only in the live part", not leaks, str(leaks))
+        check("image: no automatic login once installed", "live" not in open(root + "/etc/gdm/custom.conf").read())
         check("image: no disks in fstab", not open(root + "/etc/fstab").read().strip())
         check("image: no machine ID, SSH or package signing keys", not open(root + "/etc/machine-id").read() and
               not glob.glob(root + "/etc/ssh/ssh_host_*") and not os.path.exists(root + "/etc/pacman.d/gnupg"))
         units = {os.path.basename(p) for p in glob.glob(root + "/etc/systemd/system/*.wants/*")}
         check("image: processor, network and Bluetooth services on", {
             "surface-x2-dsp.service", "surface-x2-power.service", "power-profiles-daemon.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
-        masked = {u for u in ("udisks2.service", "sshd.service", "mdmonitor.service")
-                  if os.path.islink(p := f"{root}/etc/systemd/system/{u}") and os.readlink(p) == "/dev/null"}
-        check("image: disk mounting, RAID and SSH services are masked", len(masked) == 3, str(masked))
+        check("image: no SSH server is started", not units & {"sshd.service", "sshd.socket"})
         check("image: the desktop starts", os.path.basename(os.readlink(f"{root}/etc/systemd/system/display-manager.service")) == "gdm.service")
         for lib in ("libvulkan_freedreno.so", "libgallium-*.so"):
             found = glob.glob(f"{root}/usr/lib/{lib}")
@@ -344,14 +341,6 @@ def image(out, panel):
             root + "/usr/share/wireplumber/wireplumber.conf.d/51-surface-pro-12th-edition-speakers.conf").read())
         flags = open(root + "/etc/chromium-flags.conf").read()
         check("image: Chromium with WebGPU switched on", "chromium" in have and re.search("^--enable-features=.*ForceEnableWebGpuInterop", flags, re.M))
-        # Whatever a future systemd adds must be looked at before it gets in.
-        disks = re.compile(r"systemd-(repart|sysinstall|bootctl|cryptenroll.*|factory-reset.*|storage.*|sysupdate.*|growfs.*"
-                           r"|bless-boot|boot-.*|tpm2-setup.*|pcrlock.*)(@?\.service|\.socket|\.timer)|(system-install|factory-reset|storage-target-mode)\.target")
-        started = {os.path.basename(p) for d in ("usr/lib", "etc") for t_ in ("sockets", "timers", "sysinit", "basic", "multi-user", "local-fs")
-                   for p in glob.glob(f"{root}/{d}/systemd/system/{t_}.target.wants/*")}
-        open_ = sorted(u for u in started if disks.fullmatch(u) and
-                       not (os.path.islink(p := f"{root}/etc/systemd/system/{u}") and os.readlink(p) == "/dev/null"))
-        check("image: nothing that partitions, installs or enrolls is started or listening", started and not open_, str(open_))
         fw = root + "/usr/lib/firmware/"
         t = Tree(tmp + "/tree.dtb")
         named = {f for p in t.nodes if t.enabled(p) for f in re.findall(r'[^"\\]+', t.nodes[p].get("firmware-name", "").replace("\\0", '"')) if "/" in f}
@@ -383,14 +372,17 @@ def image(out, panel):
         early = {os.path.basename(l.strip()).split(".ko")[0].replace("-", "_") for l in listing.splitlines() if ".ko" in l}
         lacking = {c: p for c, (modules, p) in needed.items() if not {m.replace("-", "_") for m in modules} & early}
         check(f"image: initramfs has all {len(needed)} drivers they depend on", not lacking, str(lacking))
+        # The installed system's start-up image uses the same list of drivers, plus the SSD's own.
+        _, needed = early_drivers(t, module_of, "/pcie@1b40000$")
+        lacking = {c: p for c, (modules, p) in needed.items() if not {m.replace("-", "_") for m in modules} & early}
+        check(f"image: the list has all {len(needed)} drivers the internal SSD depends on", len(needed) >= 5 and not lacking, str(lacking))
         with open(stick + "/surface-x2/grub.cfg") as f:
             menu = f.read()
-        # Started from a disk instead of memory, systemd's stub writes a UEFI variable.
         check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)
         r = subprocess.run(["grub-script-check", stick + "/surface-x2/grub.cfg"], capture_output=True, text=True)
         check("image: GRUB understands the menu", r.returncode == 0, r.stderr)
         check("image: the menu checks every boot image first", menu.count('if [ "$whole" = "1" ]; then\n    linux ') == menu.count("    linux ") >= 3)
-        check("image: initramfs has no NVMe driver", "nvme" not in listing.replace("nvmem", ""))
+        check("image: the live start-up image has no SSD driver", "nvme" not in listing.replace("nvmem", ""))
 
 
 if __name__ == "__main__":

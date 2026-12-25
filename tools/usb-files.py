@@ -147,11 +147,11 @@ def entries(base, version, newest):
         cmdline = f.read().strip()
     if not re.fullmatch(r"[A-Za-z0-9 ._=,/-]+", cmdline):
         raise Error(f"{version}: unexpected characters in its command line")
-    if "module_blacklist=nvme" not in cmdline.split():
-        raise Error(f"{version}: its command line does not hide the internal SSD")
-    safe = cmdline.replace("module_blacklist=nvme", "module_blacklist=" + SAFE) + " systemd.unit=multi-user.target"
+    # Safe mode has no graphics, and the internal SSD stays hidden.
+    safe = " ".join([w for w in cmdline.split() if not w.startswith("module_blacklist=")] +
+                    ["module_blacklist=" + SAFE, "systemd.unit=multi-user.target"])
     out = ENTRY.format(title=f"Arch Linux ARM {version}", version=version, cmdline=cmdline)
-    out += ENTRY.format(title=f"Arch Linux ARM {version}, safe mode (basic display)", version=version, cmdline=safe)
+    out += ENTRY.format(title=f"Arch Linux ARM {version}, safe mode (basic display, SSD hidden)", version=version, cmdline=safe)
     if newest:
         words = [w for w in safe.split() if not w.startswith(("loglevel=", "panic="))]
         words += ["ignore_loglevel", "earlycon=efifb", "keep_bootcon"]

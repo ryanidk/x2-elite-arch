@@ -37,7 +37,9 @@ live image
 | Copy files to a FAT32 stick instead of writing an image | It cannot overwrite the wrong disk |
 | GRUB | Omarchy starts this model with it, it writes no UEFI variables, and it can check the model before Linux starts |
 | Three packages are built inside an emulated Arch Linux ARM system | Omarchy's recipes work unchanged, with the compiler and libraries the image has |
-| Omarchy's behaviour unless there is a reason | It works on this tablet. We differ to protect Windows and the hardware, and where something is missing |
+| Omarchy's behaviour unless there is a reason | It works on this tablet. The differences are listed in [OMARCHY.md](OMARCHY.md) |
+| The live-only files (its user, automatic login) lie in a folder that the start-up image lays over the system | The installer copies a clean system: the same image, without that folder |
+| The installer makes its own boot partition | Windows' one is small, and stays untouched |
 | No dependency on Omarchy's runtime | Files taken from it are in `packages/surface-x2-support/upstream`, unchanged |
 
 ## Start-up

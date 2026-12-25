@@ -8,7 +8,8 @@ Surface's device tree. It proves the start-up logic and the storage rules. It
 says nothing about Surface hardware.
 
 Each case gets copies of the disks, among them an "internal SSD" with a pretend
-Windows on it. Every disk is hashed before and after.
+Windows on it. Every disk is hashed before and after, except where the case
+installs to it: then Windows' partitions are.
 """
 import concurrent.futures
 import glob
@@ -37,20 +38,52 @@ def sha(path):
     return h.hexdigest()
 
 
+def make_ssd(tmp, size=256 << 20, windows=100 << 20):
+    """An internal SSD with a pretend Windows: its EFI system partition, a data partition, free space, and a recovery partition."""
+    ssd = f"{tmp}/ssd.img"
+    with open(ssd, "wb") as f:
+        f.truncate(size)
+    subprocess.run(["sgdisk", "-n1:2048:+100M", "-t1:ef00", f"-n2:0:+{windows >> 20}M", "-t2:0700", "-n3:-20M:0", "-t3:2700", ssd],
+                   check=True, capture_output=True)
+    subprocess.run(["mformat", "-i", f"{ssd}@@1M", "-F", "-T", "204800", "-h", "64", "-s", "32", "::"], check=True)
+    with open(f"{tmp}/windows.txt", "w") as f:
+        f.write("Windows\n")
+    subprocess.run(["mcopy", "-i", f"{ssd}@@1M", f"{tmp}/windows.txt", "::"], check=True)
+    with open(ssd, "r+b") as f:
+        for start in (101 << 20, size - (19 << 20)):
+            f.seek(start)
+            f.write(os.urandom(8 << 20))
+    return ssd
+
+
+def windows_state(ssd):
+    """The entries and contents of the first three partitions."""
+    out = []
+    for n in "123":
+        text = subprocess.run(["sgdisk", f"-i{n}", ssd], check=True, capture_output=True, text=True).stdout
+        first, last = (int(re.search(rf"{w} sector: (\d+)", text)[1]) for w in ("First", "Last"))
+        h, left = hashlib.sha256(), (last - first + 1) * 512
+        with open(ssd, "rb") as f:
+            f.seek(first * 512)
+            while left:
+                chunk = f.read(min(left, 1 << 20))
+                h.update(chunk)
+                left -= len(chunk)
+        out.append((text, h.hexdigest()))
+    return out
+
+
 class Machine:
-    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144, screen=False):
+    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144, screen=False, ssd=None):
         self.tmp, self.text, self.seen = tmp, "", 0
-        ssd = f"{tmp}/ssd.img"
-        with open(ssd, "wb") as f:
-            f.truncate(256 << 20)
-        subprocess.run(["sgdisk", "-n1:2048:+100M", "-t1:ef00", "-n2:0:0", "-t2:0700", ssd],
-                       check=True, capture_output=True)
-        subprocess.run(["mformat", "-i", f"{ssd}@@1M", "-F", "-T", "204800", "-h", "64", "-s", "32", "::"], check=True)
-        with open(f"{tmp}/windows.txt", "w") as f:
-            f.write("Windows\n")
-        subprocess.run(["mcopy", "-i", f"{ssd}@@1M", f"{tmp}/windows.txt", "::"], check=True)
-        self.disks = {p: sha(p) for p in (ssd, stick)}
-        shutil.copyfile("/usr/share/AAVMF/AAVMF_VARS.fd", f"{tmp}/vars.fd")
+        # An SSD that is handed in may be written to, and the firmware keeps its variables between starts.
+        self.disks = {p: sha(p) for p in ([] if ssd else [make_ssd(tmp)]) + [stick] * bool(stick)}
+        ssd = ssd or f"{tmp}/ssd.img"
+        for name in ("serial", "qmp"):
+            if os.path.exists(f"{tmp}/{name}"):
+                os.remove(f"{tmp}/{name}")
+        if not os.path.exists(f"{tmp}/vars.fd"):
+            shutil.copyfile("/usr/share/AAVMF/AAVMF_VARS.fd", f"{tmp}/vars.fd")
         self.process = subprocess.Popen([
             "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi",
             "-smp", "2", "-m", str(memory), "-display", "none", "-nodefaults", "-no-reboot", "-nic", "none", "-device", "virtio-rng-pci",
@@ -58,7 +91,7 @@ class Machine:
             "-drive", f"if=pflash,format=raw,file={tmp}/vars.fd",
             "-drive", f"if=none,id=ssd,format=raw,file={ssd}", "-device", "nvme,drive=ssd,serial=ssd",
             "-device", "qemu-xhci,id=xhci",
-            "-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1",
+            *(["-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1"] if stick else []),
             "-smbios", f"type=1,manufacturer={vendor},product=Test,sku={sku}",
             "-serial", f"unix:{tmp}/serial,server=on,wait=on", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off",
             *(["-device", "virtio-gpu-pci,id=gpu,xres=1440,yres=960"] if screen else []),
@@ -198,23 +231,13 @@ def live(tmp, out):
         checks = {
             "the kernel is ours": "uname -r | grep -q -- -surface-x2",
             "the system still works without the stick": "sudo find /usr -type f -print0 | sudo xargs -0 cat >/dev/null",
-            "no block device but loop and zram": "! ls /sys/class/block | grep -vE '^(loop|zram|ram)[0-9]+$'",
-            "the SSD is on the bus but has no driver": "grep -l 0x0108 /sys/bus/pci/devices/*/class && ! ls /dev/nvme*",
-            "the NVMe driver cannot be loaded": "! sudo modprobe nvme",
+            "the SSD is there": "lsblk -p /dev/nvme0n1p3",
             "nothing from a disk is mounted": "! grep '^/dev/' /proc/mounts | grep -v '^/dev/loop'",
-            "no swap": "test $(wc -l </proc/swaps) = 1",
+            "swap only in memory": "grep -q ^/dev/zram0 /proc/swaps && test $(wc -l </proc/swaps) = 2",
             "UEFI variables can be read": "ls /sys/firmware/efi/efivars | grep -q BootOrder",
-            "UEFI variables cannot be written": "! sudo sh -c 'printf \"\\7\\0\\0\\0x\" >/sys/firmware/efi/efivars/Test-12345678-1234-1234-1234-123456789abc'",
-            "UEFI variables cannot be remounted writable":
-                "! { sudo mount -o remount,rw /sys/firmware/efi/efivars && sudo chattr -i /sys/firmware/efi/efivars/BootOrder-* && "
-                "sudo sh -c 'cat /sys/firmware/efi/efivars/BootOrder-* >/tmp/b && cat /tmp/b >/sys/firmware/efi/efivars/BootOrder-*'; }",
-            "UEFI variables cannot be deleted":
-                "sudo chattr -i /sys/firmware/efi/efivars/BootOrder-*; ! sudo rm -f /sys/firmware/efi/efivars/BootOrder-* || "
-                "ls /sys/firmware/efi/efivars | grep -q BootOrder",
-            "no memory or register access": "! { ls /dev/mem /dev/kmem /dev/port /dev/mtd* /dev/spidev* /dev/i2c-* 2>/dev/null || :; } | grep .",
-            "no installer or partitioner answers":
-                "! { sudo find /run/systemd /run/varlink || :; } | grep -iE 'sysinstall|repart|bootcontrol|cryptenroll|factoryreset|storage|sysupdate|pcrlock'",
-            "no TPM device": "! ls /dev/tpm* 2>/dev/null",
+            "UEFI variables can be written": "sudo efibootmgr --create --disk /dev/nvme0n1 --part 1 --label Test --loader '\\\\x.efi' && "
+                "n=$(efibootmgr | sed -nE 's/^Boot(....)\\*? Test.*/\\1/p') && sudo efibootmgr -b $n -B && ! efibootmgr | grep Test",
+            "Windows' clock is left alone": "timedatectl show -p LocalRTC | grep yes",
             "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
             "nothing listens for logins": "! pgrep sshd",
             "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
@@ -229,7 +252,7 @@ def live(tmp, out):
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "
                 "gsettings get org.gnome.desktop.screensaver lock-enabled | grep false && "
                 "gsettings get org.gnome.desktop.media-handling automount | grep false",
-            "the disk service cannot be started": "! sudo systemctl start udisks2.service && ! busctl call org.freedesktop.UDisks2 / org.freedesktop.DBus.Peer Ping",
+            "the installer stops without a yes": "echo no | sudo surface-x2-install 2>&1 | tee /dev/stderr | grep 'nothing was changed'",
         }
         # Only the desktop may change the profile, not this console, so the user's service manager asks, as for GNOME's slider.
         checks["the lowest speed follows the power profile"] = (
@@ -250,7 +273,88 @@ def live(tmp, out):
         m.wait_for_end(300)
     finally:
         m.stop()
-    assert not permanent_variables(tmp), "the start wrote a UEFI variable"
+    assert not permanent_variables(tmp), "the start wrote systemd's variable"
+
+
+def install_beside(tmp, out):
+    """Install into free space beside Windows, encrypted, and start the result. Windows stays as it is."""
+    installed(tmp, out, "beside", "open sesame")
+
+
+def install_erase(tmp, out):
+    """Erase the disk, install without encryption, and start the result."""
+    installed(tmp, out, "erase", None)
+
+
+def installed(tmp, out, way, passphrase):
+    ssd = make_ssd(tmp, 40 << 30)
+    before = windows_state(ssd)
+    m = Machine(tmp, make_stick(tmp, out), ssd=ssd)
+    try:
+        boot(m)
+        m.type("sudo surface-x2-install\n")
+        for question, answer in [
+            ("All three", "yes"), ("How", way), ("user name", "alex"), ("Password", "secret1"), ("Again", "secret1"),
+            ("computer", "testbox"), ("Time zone", "America/Vancouver"), ("Language", ""), ("Keyboard", ""), ("Encrypt", "yes" if passphrase else "no"),
+            *([("Passphrase", passphrase), ("Again", passphrase)] if passphrase else []),
+            ("Type \"[^\"]*\" to start", "install" if way == "beside" else "erase nvme0n1")]:
+            m.wait(question + ".*: ", 120)
+            m.type(answer + "\n")
+        m.wait("6/6", 1800)
+        m.wait("Installed\\. Unplug|surface-x2-install: .*", 1200)
+        assert "Installed. Unplug" in m.text, m.text[-1500:]
+        m.type("sudo poweroff\n")
+        m.wait_for_end(300)
+    finally:
+        m.stop()
+    if way == "beside":
+        assert windows_state(ssd) == before, "Windows' partitions changed"
+    # Now without the stick. The firmware must find the new entry by itself.
+    m = Machine(tmp, None, ssd=ssd, screen=True)
+    try:
+        if passphrase:
+            m.wait("Enter passphrase", 600)
+            m.type("wrong\n")
+            m.wait("Enter passphrase", 300)
+            m.type(passphrase + "\n")
+        m.wait("testbox login:", 900)
+        m.type("live\n")
+        m.wait("Password:", 120)
+        m.type("\n")
+        m.wait("incorrect", 120)
+        m.wait("login:", 120)
+        m.type("alex\n")
+        m.wait("Password:", 120)
+        m.type("secret1\n")
+        m.wait(r"\$ ", 180)
+        m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail")
+        bad = []
+        for name, command in {
+            "sudo asks for the password": "! sudo -n true 2>/dev/null && echo secret1 | sudo -S -v",
+            "it runs from the SSD": f"findmnt -no SOURCE / | grep '{'mapper/root' if passphrase else 'nvme0n1p2'}' && findmnt -no FSTYPE / | grep btrfs && "
+                "findmnt /home && findmnt -no FSTYPE /boot | grep vfat",
+            "nothing of the live system is left": "! getent passwd live && ! sudo ls /etc/sudoers.d/live /usr/lib/surface-x2/live 2>/dev/null && ! ls -d /home/live",
+            "name, time zone, language, Wi-Fi country": "hostname | grep testbox && readlink /etc/localtime | grep Vancouver && locale | grep LANG=en_US.UTF-8 && "
+                "locale -a | grep en_US && grep CA /etc/conf.d/wireless-regdom",
+            "our entry is first in the firmware's boot order": "efibootmgr | tee /dev/stderr | grep \"^Boot$(efibootmgr | sed -nE 's/BootOrder: (....).*/\\1/p').* Arch Linux ARM\"",
+            "the GNOME login screen is up": "timeout 900 sh -c 'until pgrep -x gnome-shell; do sleep 5; done' && systemctl is-active gdm",
+            "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
+            "the image before is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'previous boot image'",
+            "the file system is healthy": "sudo btrfs device stats --check /",
+            "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
+        }.items():
+            status, output = m.sh(command, 1200)
+            print(f"  {'ok  ' if status == 0 else 'FAIL'} {way}: {name}" + ("" if status == 0 else f": {output.strip()[-400:]}"), flush=True)
+            bad += [name] * (status != 0)
+        m.qmp("screendump", filename=f"{tmp}/desktop.ppm", device="gpu")
+        shutil.copyfile(f"{tmp}/desktop.ppm", f"/tmp/vm-{way}.ppm")
+        assert not bad, ", ".join(bad)
+        m.type("sudo poweroff\n")
+        m.wait_for_end(300)
+    finally:
+        m.stop()
+    if way == "beside":
+        assert windows_state(ssd) == before, "Windows' partitions changed"
 
 
 def safe_mode(tmp, out):
@@ -261,6 +365,8 @@ def safe_mode(tmp, out):
         status, output = m.sh("cat /proc/cmdline; grep -q 'module_blacklist=nvme,msm' /proc/cmdline && ! ls /dev/nvme* && "
                               "! sudo modprobe nvme && ! sudo modprobe msm")
         assert status == 0, output
+        status, output = m.sh("printf 'yes\\n' | sudo surface-x2-install")
+        assert status == 1 and "no internal disk is free" in output, output
     finally:
         m.stop()
 
@@ -380,7 +486,7 @@ def rescue(tmp, out, change, message):
         m.wait(message, 400)
         m.wait("Nothing was changed on this computer", 400)
         m.wait(r"[#$] ", 60)
-        status, output = m.sh("! ls /dev/nvme* 2>/dev/null && ! grep '^/dev/' /proc/mounts")
+        status, output = m.sh("! grep '^/dev/' /proc/mounts")
         assert status == 0, output
     finally:
         m.stop()
@@ -402,7 +508,7 @@ def missing(tmp, out):
     rescue(tmp, out, lambda base: os.remove(f"{base}/root.erofs"), "looking for the USB stick")
 
 
-CASES = {f.__name__: f for f in (live, safe_mode, fallback, damaged_kernel, missing_hash, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
+CASES = {f.__name__: f for f in (live, install_beside, install_erase, safe_mode, fallback, damaged_kernel, missing_hash, wrong_model, wrong_vendor, damaged, missing, shipped_image, direct_start)}
 
 
 def run(name, out):

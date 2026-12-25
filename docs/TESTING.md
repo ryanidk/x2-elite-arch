@@ -4,11 +4,14 @@
 |---|---|---|
 | `make test` | Detection, health check, boot image and stick tools on made-up data, including failures | Real hardware |
 | `make audit` | The above, plus the built kernel: settings, safety patches, drivers for every device, values in all four trees | That a driver works |
-| `make verify-image` | Contents of the image: drivers, firmware, users, services, tools that must be absent, all start-up drivers | That it starts |
-| `make vm-test` | The real loader, menu, start-up image and system in a virtual ARM machine with a pretend Windows SSD | Anything about Surface hardware. The kernel is the same, the device tree is not used |
+| `make verify-image` | Contents of the image: drivers, firmware, users, services, the installer's tools, all start-up drivers | That it starts |
+| `make vm-test` | The real loader, menu, start-up image and system in a virtual ARM machine with a pretend Windows SSD. Installs beside it and over it, and starts the result | Anything about Surface hardware. The kernel is the same, the device tree is not used |
 | [PHYSICAL-VALIDATION.md](PHYSICAL-VALIDATION.md) | The tablet itself | |
 
 ## Results
+
+**These are for the version before installation and disk writing were added. The kernel, the image and all
+checks but the unit tests are still to be repeated for the current sources.**
 
 Run on 2026-12-24, on the OLED build with GNOME, the speakers, the new graphics driver and WebGPU.
 
@@ -42,6 +45,6 @@ whether the tablet starts.
 | B Build | Done for OLED |
 | C Automated checks | Done for OLED |
 | D Safety review | Done for OLED. No P0 or P1 in the [risk register](RISK-REGISTER.md) is open in software. R9 and R10 are the owner's preparations |
-| E External boot candidate | Reached for OLED |
+| E External boot candidate | Reached for the version before. To be repeated |
 | F Tried on the tablet | Not started. Needs the owner's explicit go-ahead |
-| G Installation | Not started |
+| G Installation | Installer written, checks due. On the tablet: not started, needs the owner's own decision |

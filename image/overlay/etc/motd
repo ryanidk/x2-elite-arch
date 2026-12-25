@@ -2,9 +2,10 @@
   Arch Linux ARM on the Surface Pro 12th Edition (unofficial, experimental)
 
   This system runs from memory. You can unplug the USB stick.
-  The internal SSD is hidden; nothing you do here is kept after a restart.
+  It writes to the internal SSD only if you open a partition or install.
 
     sudo surface-x2-check     check the hardware (do this first)
+    sudo surface-x2-install   install to the internal SSD
     sudo systemctl start gdm  start the desktop, if it is not running
     nmtui                     connect to Wi-Fi
     poweroff                  turn off

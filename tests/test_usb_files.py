@@ -13,7 +13,7 @@ spec = importlib.util.spec_from_file_location("usb_files", os.path.join(REPO, "t
 usb = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(usb)
 
-CMDLINE = "clk_ignore_unused module_blacklist=nvme panic=30 loglevel=5 console=tty0"
+CMDLINE = "clk_ignore_unused panic=30 loglevel=5 console=tty0"
 
 
 class UsbFiles(Case):
@@ -58,7 +58,7 @@ class UsbFiles(Case):
         self.write("stick/EFI/BOOT/BOOTAA64.EFI", "grob")
         self.fails("BOOTAA64.EFI is damaged", "verify", self.stick)
         self.write("stick/EFI/BOOT/BOOTAA64.EFI", "grub")
-        self.write("stick/surface-x2/grub.cfg", self.menu().replace("module_blacklist=nvme", "quiet", 1))
+        self.write("stick/surface-x2/grub.cfg", self.menu().replace("clk_ignore_unused", "quiet", 1))
         self.fails("the menu does not match", "verify", self.stick)
 
     def test_update_checks_before_it_copies(self):
@@ -103,21 +103,21 @@ class UsbFiles(Case):
         menu = self.menu()
         self.assertLess(menu.index("20260101-oled"), menu.index("20260202-oled"))
 
-    def test_every_entry_hides_the_internal_ssd(self):
-        lines = [l for l in self.menu().splitlines() if "linux.efi" in l]
-        self.assertEqual(len(lines), 3)
-        for line in lines:
-            self.assertRegex(line, r"module_blacklist=nvme[, ]")
+    def test_safe_entries_hide_the_internal_ssd(self):
+        for cmdline in (CMDLINE, CMDLINE + " module_blacklist=nvme"):  # the second as in images made before
+            self.write("stick/surface-x2/20260101-oled/cmdline", cmdline + "\n")
+            usb.main(["menu", self.stick])
+            first, *safe = [l for l in self.menu().splitlines() if "linux.efi" in l]
+            self.assertNotIn("nvme,", first)
+            self.assertEqual(len(safe), 2)
+            for line in safe:
+                self.assertRegex(line, r"module_blacklist=nvme,")
+                self.assertEqual(line.count("module_blacklist="), 1)
 
     def test_menu_starts_nothing_on_another_computer(self):
         menu = self.menu()
         guard = menu.index('if [ -n "$supported" ]; then')
         self.assertTrue(guard < menu.index("linux.efi") < menu.rindex("linux.efi") < menu.index("\nelse\n"))
-
-    def test_command_line_without_ssd_protection(self):
-        new = self.files("new", "20260202-oled", "console=tty0")
-        shutil.copytree(new + "/surface-x2/20260202-oled", self.stick + "/surface-x2/20260202-oled")
-        self.fails("does not hide the internal SSD", "menu", self.stick)
 
     def test_command_line_injection(self):
         new = self.files("new", "20260202-oled", CMDLINE + "\n}\nreboot")

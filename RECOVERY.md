@@ -1,6 +1,7 @@
 # Recovery
 
-The live system stores nothing in the tablet, so the cure for most problems is to turn it off and start Windows.
+The live system stores nothing in the tablet by itself, so the cure for most problems with it is to turn it off and start
+Windows. If you installed, start the stick to repair.
 
 | Problem | What to do |
 |---|---|
@@ -21,11 +22,48 @@ The live system stores nothing in the tablet, so the cure for most problems is t
 
 Microsoft's own instructions and recovery images are at <https://support.microsoft.com/surface-recovery-image>.
 
+## The installed system
+
+| Problem | What to do |
+|---|---|
+| It does not start after an update | Choose "Arch Linux ARM, previous boot image" in the start menu (press a key when it shows) |
+| The tablet starts Windows instead | UEFI settings (Volume Up while turning on), Boot configuration: move "Arch Linux ARM" up. Or start the stick and repair as below |
+| The passphrase is refused | Check the keyboard layout you chose, and Caps Lock |
+| Nothing is found to start | Start the stick, and repair as below |
+
+To repair from the stick, find the partitions with `lsblk -f`, then (without encryption, leave out the first line and use the
+partition's own name):
+
+```bash
+sudo cryptsetup open /dev/nvme0n1pROOT root
+```
+
+```bash
+sudo mount -o subvol=@ /dev/mapper/root /mnt && sudo mount /dev/nvme0n1pBOOT /mnt/boot && sudo arch-chroot /mnt surface-x2-update-boot
+```
+
+## Remove the installed system
+
+1. Start Windows with "Restart into Windows", and check that it works.
+2. Start the stick. In the Disks app delete the two partitions named "Arch boot" and "Arch root". Nothing else.
+3. Remove the boot entry. The first command shows its four digits, the second uses them:
+
+```bash
+efibootmgr | grep "Arch Linux ARM"
+```
+
+```bash
+sudo efibootmgr --delete-bootnum --bootnum XXXX
+```
+
+4. Turn Secure Boot back on. In Windows' Disk Management, extend `C:` over the free space.
+
+The partition table from before the installation is kept in `/etc/surface-x2/partitions.before`, as text for `sfdisk`.
+
 ## If something changed that should not have
 
-The design prevents lasting changes to the SSD, UEFI variables and the TPM. (Like any boot loader, it adds
-measurements to the TPM that disappear at the next restart. Linux also talks to the embedded
-controller, as Windows does, to receive its events and to run the keyboard cover. The
-only settings sent to it are the power profile and, if you set one, the charge limit. Windows has both switches too.) If you see a sign of one, stop using the image, keep
+The live system changes the SSD and UEFI variables only when you tell it to. Like any boot loader it adds measurements to the
+TPM that disappear at the next restart. Linux also talks to the embedded controller, as Windows does. If Windows' files or
+settings changed without your doing, stop using the image, keep
 the stick as it is, and open an issue with the report from `surface-x2-check --report`. Read the report first. It leaves
 out addresses and serial numbers, but check it yourself.

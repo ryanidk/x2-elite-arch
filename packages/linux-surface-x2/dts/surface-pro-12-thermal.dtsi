@@ -1,19 +1,8 @@
 // SPDX-License-Identifier: BSD-3-Clause
 /*
- * Safety settings for every Surface Pro 12th Edition tree this project builds.
- * Included after the board's own tree. No register, voltage, clock or GPIO is
- * set here: it only switches nodes off and slows the CPU down earlier.
+ * Throttling for every Surface Pro 12th Edition tree this project builds.
+ * Included after the board's own tree. It sets no register, voltage, clock or GPIO.
  */
-
-/* Pluton/SPSS: no transport to its secure storage or TPM. */
-&spss_glink {
-	status = "disabled";
-};
-
-/* Battery-backed memory in the power chip: readable only. */
-&pmk8850_sdam_2 {
-	read-only;
-};
 
 /*
  * The SoC tree gives the CPUs only a 115 C critical trip. Slow a cluster down

@@ -48,8 +48,9 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Processor idle states | Unknown | |
 | Suspend | Experimental | Includes the fix for the five-minute wake-ups |
 | Hibernation | Unsupported | |
-| Internal SSD | Disabled for safety | In the live system |
-| TPM (Pluton) | Disabled for safety | |
+| Internal SSD | Reported working upstream | Omarchy runs from it on this tablet |
+| Installation, encryption | Simulated or fixture tested | Our installer, in a virtual machine. See [TESTING.md](TESTING.md) |
+| TPM (Pluton) | Reported working upstream | Omarchy's driver |
 | NPU | Experimental | Omarchy's access rule. No software included |
 | Light and motion sensors | Unsupported | |
 | Fingerprint, face sign-in | Unsupported | |

@@ -4,16 +4,22 @@
 
 | Feature | Why |
 |---|---|
-| Internal SSD | Hidden in the live system |
-| TPM, BitLocker volumes, fingerprint and face sign-in | TPM storage writes are a risk to Windows. No drivers for the rest |
+| Fingerprint and face sign-in | No drivers |
+| Making Windows smaller | Do it in Windows' Disk Management. The installer uses the space that becomes free |
+| Secure Boot | The files are not signed, see [SECURE-BOOT.md](SECURE-BOOT.md) |
 | Light, rotation and other sensors | They need a DSP registry that the DSP writes to. Only done upstream for another model |
 | Sound over DisplayPort | Upstream wires it on other boards only. It would need a new audio topology tested on this board |
 | NPU | The device is there for the logged-in user, but the image has no software for it, and neither does Omarchy. Its `fastrpc` recipe is a start |
 | Hibernation | Not supported on this chip |
-| Installation | Later milestone |
 
 ## Expected
 
+- The disk passphrase is asked on a plain text screen before the graphics driver starts. The on-screen keyboard does not
+  exist there: use the keyboard cover or a USB keyboard.
+- Beside Windows, the clock keeps local time. After a daylight saving change it can be an hour off until the network corrects it.
+- BitLocker can ask for the recovery key after the boot order changed. "Restart into Windows" lets the firmware start
+  Windows itself, which avoids most of that.
+- GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings.
 - Pen input is unconfirmed for the ELAN digitizer. Touch is reported to work upstream.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.

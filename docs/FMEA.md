@@ -19,8 +19,12 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | USB-C processor crashes | USB-C and perhaps charging stop | Linux leaves it alone (patch 9012); the check says to turn off | 2 | 2 | 2 | 8 |
 | Linux freezes while hot | No throttling by Linux | Processors watch each other, restart after a freeze. Firmware limits stay on | 4 | 2 | 2 | 16 |
 | All processors freeze at once | No restart | Firmware limits, power button | 4 | 1 | 2 | 8 |
-| Embedded controller keeps a profile or charge limit from Linux | Fan, speed or charge differ in Windows | Same switches in Windows, no limit below 50 % | 1 | 3 | 2 | 6 |
-| UEFI variable written by the start-up code | Lasting change | GRUB starts the kernel from memory; the kernel refuses writes | 3 | 1 | 4 | 12 |
+| Embedded controller keeps a profile, charge limit or battery alarm from Linux | Fan, speed or charge differ in Windows | Switches in Windows for the first two, no limit below 50 % | 1 | 3 | 2 | 6 |
+| UEFI boot entries damaged | Tablet does not find its system | Volume Down starts a stick, recovery stick, only one entry is added | 3 | 1 | 2 | 6 |
+| Installation stops half-way beside Windows | Space not usable | New partitions are removed again, Windows' are not touched | 2 | 2 | 1 | 4 |
+| Wrong disk or mode chosen | Files lost | Only internal unused disks are listed, typed words, backup | 5 | 1 | 1 | 5 |
+| Update makes a boot image that does not start | Linux does not start | "Previous boot image" in the start menu | 2 | 2 | 1 | 4 |
+| TPM storage misbehaves | BitLocker asks for the key | Omarchy's tested driver, recovery key | 4 | 1 | 2 | 8 |
 | UEFI refuses the unsigned loader | Windows starts | Expected with Secure Boot on; nothing changes | 1 | 4 | 1 | 4 |
 | Battery runs empty | Sudden power-off, only memory is lost | Level in the check | 1 | 3 | 2 | 6 |
 | ADSP crashes | No sound, maybe a USB reset | System in memory | 1 | 3 | 1 | 3 |
@@ -35,9 +39,8 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | Start-up image lacks a driver | "No usable system image" | Shell, power off | Low: every supplier is checked |
 | Boot image damaged on the stick | GRUB compares its hash and refuses it, then starts the older version | Older version | Low |
 | Loader damaged on the stick | UEFI error, or Windows starts | Copy the files again | Low |
-| Encrypted Linux root cannot be opened | Not possible: there is no installed system | - | Later milestone |
+| Encrypted Linux root cannot be opened | "No key available", then asked again | Check the keyboard layout. Without the passphrase the files are lost | Low |
 | Keyboard not found | No typing | USB keyboard, power button | Medium |
-| Storage controller appears after all | `surface-x2-check` fails | Power off. No driver for it is present | Low |
 | Graphics crash | Frozen picture | Safe mode | Medium |
 | Sleep does not end | Dark screen | Hold the power button | Medium |
 | Battery drains in sleep | Empty battery | Charge | Medium |

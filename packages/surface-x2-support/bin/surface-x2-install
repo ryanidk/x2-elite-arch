@@ -1,0 +1,430 @@
+#!/usr/bin/env python3
+"""Install Arch Linux ARM from the live USB stick to the internal SSD.
+
+usage: sudo surface-x2-install
+
+Asks everything first, shows what it will do, and writes nothing until you type
+the confirmation. Two ways:
+
+  beside   uses free space only. Windows and every other partition stay as they
+           are. Make room first, in Windows: Disk Management, "Shrink Volume".
+           This program never shrinks, moves or deletes a partition.
+  erase    erases the whole disk, Windows and its recovery included.
+"""
+import getpass
+import glob
+import json
+import os
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+
+LOWER = "/run/surface-x2/lower"
+TARGET = "/run/surface-x2-target"
+LABEL = "Arch Linux ARM"
+MIB = 1 << 20
+ESP_SIZE = 1024 * MIB
+SMALLEST = 32 * 1024 * MIB  # both partitions together
+ESP_TYPE = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
+LINUX_TYPE = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
+HOOKS = "base udev modconf keyboard keymap block {}filesystems fsck"
+# Omarchy's settings for Snapdragon laptops.
+CMDLINE = "clk_ignore_unused pd_ignore_unused arm64.nopauth iommu.passthrough=0 systemd.tpm2_wait=0 loglevel=4"
+
+
+class Stop(Exception):
+    pass
+
+
+def run(*args, text=None, quiet=False):
+    r = subprocess.run(args, input=text, capture_output=True, text=True, errors="replace")
+    if r.returncode and not quiet:
+        raise Stop(f"{args[0]} failed: {(r.stderr or r.stdout).strip()[-600:]}")
+    return r.stdout
+
+
+def gib(size):
+    return f"{size / (1 << 30):.0f} GB"
+
+
+# --- the disk: these only calculate -------------------------------------------
+
+def free_space(table):
+    """The largest unused area of a GPT disk as (first byte, bytes), in whole MiB."""
+    sector = table["sectorsize"]
+    used = sorted((p["start"] * sector, (p["start"] + p["size"]) * sector) for p in table.get("partitions", []))
+    end = (table["lastlba"] + 1) * sector
+    at, best = table["firstlba"] * sector, (0, 0)
+    for first, last in used + [(end, end)]:
+        start = -(-at // MIB) * MIB
+        size = first // MIB * MIB - start
+        if size > best[1]:
+            best = (start, size)
+        at = max(at, last)
+    return best
+
+
+def new_partitions(start, size, sector, ids):
+    """sfdisk's lines for the two new partitions in an area that is free."""
+    if size < SMALLEST or start % MIB or size % MIB:
+        raise Stop(f"{gib(size)} of free space is not enough; {gib(SMALLEST)} are needed")
+    return "".join(
+        f"start={first // sector}, size={length // sector}, type={kind}, uuid={ident}, name=\"{name}\"\n"
+        for first, length, kind, ident, name in (
+            (start, ESP_SIZE, ESP_TYPE, ids[0], "Arch boot"),
+            (start + ESP_SIZE, size - ESP_SIZE, LINUX_TYPE, ids[1], "Arch root")))
+
+
+def same_partitions(before, after):
+    """Whether every partition that was there still is, unchanged."""
+    keys = ("node", "start", "size", "type", "uuid", "name", "attrs")
+    now = {p["uuid"]: tuple(p.get(k) for k in keys) for p in after.get("partitions", [])}
+    return all(now.get(p["uuid"]) == tuple(p.get(k) for k in keys) for p in before.get("partitions", []))
+
+
+def usable_disks(listing):
+    """Internal disks that nothing uses. USB disks are left out: starting the audio
+    processor resets the USB ports, which would take an installed system away."""
+    def used(device):
+        return any(device.get("mountpoints") or []) or any(
+            c["type"] != "part" or used(c) for c in device.get("children", []))
+    return [d for d in listing["blockdevices"] if d["type"] == "disk" and not d["ro"] and d["size"] >= SMALLEST and
+            d.get("tran") != "usb" and not d["name"].startswith(("/dev/zram", "/dev/loop")) and not used(d)]
+
+
+# --- questions ----------------------------------------------------------------
+
+def ask(question, default="", good=lambda a: True, hint="That does not work. Try again."):
+    while True:
+        answer = input(f"{question}{f' [{default}]' if default else ''}: ").strip() or default
+        if good(answer):
+            return answer
+        print(hint)
+
+
+def ask_secret(question, shortest):
+    while True:
+        first = getpass.getpass(f"{question}: ")
+        if len(first) < shortest or not first.isprintable():
+            print(f"At least {shortest} letters, digits or signs.")
+        elif first == getpass.getpass("Again: "):
+            return first
+        else:
+            print("They differ.")
+
+
+def yes(question, default):
+    return ask(f"{question} (yes/no)", default, lambda a: a in ("yes", "no")) == "yes"
+
+
+def find_panel():
+    """Which device tree to install. A virtual machine has none."""
+    with open("/sys/class/dmi/id/bios_vendor") as f:
+        if re.search(r"EDK II|EFI Development Kit", f.read()):
+            return "none"
+    here = os.path.dirname(os.path.realpath(__file__))
+    detect = runpy.run_path(os.path.join(here, "surface-x2-detect"))
+    try:
+        return detect["detect"]()
+    except detect["Refuse"] as e:
+        raise Stop(f"this tablet was not recognised: {e}")
+
+
+def check_battery():
+    for path in glob.glob("/sys/class/power_supply/*/capacity"):
+        with open(path) as f:
+            level = f.read().strip()
+        if level.isdigit() and int(level) < 30:
+            raise Stop(f"the battery is at {level} %. Charge to 30 % first")
+
+
+def choose_disk():
+    disks = usable_disks(json.loads(run("lsblk", "-J", "-b", "-p", "-o", "NAME,TYPE,SIZE,MODEL,TRAN,RO,MOUNTPOINTS")))
+    if not disks:
+        raise Stop("no internal disk is free. In safe mode the SSD is hidden: choose the normal entry. "
+                   "If you opened a partition in Files or Disks, unmount it")
+    print("\nDisks:")
+    for n, d in enumerate(disks, 1):
+        print(f"  {n}. {d['name']}  {gib(d['size'])}  {(d.get('model') or '').strip()}")
+    number = "1" if len(disks) == 1 else ask("Which one", "1", lambda a: a.isdigit() and 0 < int(a) <= len(disks))
+    return disks[int(number) - 1]
+
+
+def read_table(disk):
+    return json.loads(run("sfdisk", "-J", disk))["partitiontable"]
+
+
+def show_partitions(disk):
+    print(f"\nOn {disk} now:")
+    print(run("lsblk", "-p", "-o", "NAME,SIZE,FSTYPE,PARTTYPENAME,PARTLABEL,LABEL", disk))
+
+
+def choose_way(disk):
+    """("beside", table, start, size) or ("erase", table or None, start, size)."""
+    show_partitions(disk["name"])
+    kind = run("blkid", "-p", "-s", "PTTYPE", "-o", "value", disk["name"], quiet=True).strip()
+    table = read_table(disk["name"]) if kind == "gpt" else None
+    start, size = free_space(table) if table else (0, 0)
+    if size >= SMALLEST:
+        print(f"  beside  use {gib(size)} of free space, keep everything that is there")
+    else:
+        print(f"  (Beside Windows is not possible: {gib(size)} are free and {gib(SMALLEST)} are needed. Shrink Windows in\n"
+              "   Windows' Disk Management, then start this again.)")
+    print("  erase   erase the whole disk, Windows and its recovery included\n  quit    change nothing")
+    ways = ["erase", "quit"] + ["beside"] * (size >= SMALLEST)
+    way = ask("How", good=lambda a: a in ways, hint=f"Type one of: {', '.join(sorted(ways))}")
+    if way == "quit":
+        raise Stop("nothing was changed")
+    return way, table, start, size
+
+
+def questions():
+    zones, maps = "/usr/share/zoneinfo", "/usr/share/kbd/keymaps"
+    a = {}
+    print("\nThe new system:")
+    a["user"] = ask("Your user name, in small letters", good=lambda s: re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", s) and
+                    not re.search(rf"^{re.escape(s)}:", open(f"{LOWER}/etc/passwd").read(), re.M))
+    a["password"] = ask_secret("Password", 4)
+    a["host"] = ask("Name of this computer", "surface", lambda s: re.fullmatch(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", s))
+    a["zone"] = ask("Time zone, such as America/Vancouver", "UTC",
+                    lambda s: re.fullmatch(r"[A-Za-z0-9_+/-]+", s) and os.path.isfile(f"{zones}/{s}"))
+    a["language"] = ask("Language", "en_US.UTF-8",
+                        lambda s: re.search(rf"^#? ?{re.escape(s)} UTF-8\s*$", open(f"{LOWER}/etc/locale.gen").read(), re.M))
+    a["keymap"] = ask("Keyboard at start-up, such as us, uk or de", "us",
+                      lambda s: re.fullmatch(r"[A-Za-z0-9_.-]+", s) and glob.glob(f"{maps}/**/{s}.map.gz", recursive=True))
+    print("\nEncryption asks for a passphrase at every start, on the keyboard cover. Without the cover or a USB keyboard you\n"
+          "cannot type it. If you forget it, nobody can get your files back.")
+    a["passphrase"] = None
+    if yes("Encrypt", "yes"):
+        if a["keymap"] != "us":
+            print(f"Careful: this window may use another keyboard layout than \"{a['keymap']}\", which you will type it with later.\n"
+                  "Use letters and digits that are in the same place on both.")
+        a["passphrase"] = ask_secret("Passphrase", 8)
+    return a
+
+
+# --- writing --------------------------------------------------------------------
+
+def device_of(ident):
+    path = f"/dev/disk/by-partuuid/{ident}"
+    for _ in range(60):
+        run("udevadm", "settle", "--timeout=10", quiet=True)
+        if os.path.exists(path):
+            return os.path.realpath(path)
+        time.sleep(0.5)
+    raise Stop(f"the new partition {ident} did not appear")
+
+
+def partition(disk, way, table, start, size, ids):
+    if way == "erase":
+        run("sfdisk", "--wipe", "always", "--wipe-partitions", "always", disk, text="label: gpt\n")
+        table = read_table(disk)
+        start, size = free_space(table)
+        run("sfdisk", "--append", "--wipe-partitions", "always", disk, text=new_partitions(start, size, table["sectorsize"], ids))
+        return
+    # Look again: what the plan was made from must still be true.
+    now = read_table(disk)
+    if now != table or free_space(now) != (start, size):
+        raise Stop("the disk changed in the meantime")
+    run("sfdisk", "--append", "--wipe-partitions", "always", disk, text=new_partitions(start, size, table["sectorsize"], ids))
+    if not same_partitions(table, read_table(disk)):
+        raise Stop("another partition's entry changed. Do not restart. The old partition table is in /run/surface-x2/partitions.before")
+
+
+def write(path, text, mode=0o644):
+    path = TARGET + path
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as f:
+        f.write(text)
+    os.chmod(path, mode)
+
+
+def configure(a, panel, esp, root, crypt, windows):
+    country = ""
+    with open("/usr/share/zoneinfo/zone.tab") as f:
+        for line in f:
+            if line.rstrip("\n").split("\t")[2:3] == [a["zone"]]:
+                country = line[:2]
+    options = "rw,noatime,compress=zstd:1"
+    ident = run("blkid", "-s", "UUID", "-o", "value", root).strip()
+    write("/etc/fstab", f"UUID={ident} / btrfs {options},subvol=/@ 0 0\nUUID={ident} /home btrfs {options},subvol=/@home 0 0\n"
+          f"UUID={run('blkid', '-s', 'UUID', '-o', 'value', esp).strip()} /boot vfat rw,noatime,fmask=0077,dmask=0077 0 2\n")
+    where = f"root=UUID={ident}"
+    if crypt:
+        where = f"cryptdevice=UUID={run('blkid', '-s', 'UUID', '-o', 'value', crypt).strip()}:root:allow-discards root=/dev/mapper/root"
+    console = " console=tty0 console=ttyAMA0" if panel == "none" else ""
+    write("/etc/kernel/cmdline", f"{where} rootflags=subvol=/@ rw {CMDLINE}{console}\n")
+    write("/etc/surface-x2/boot.conf", f"# Read by surface-x2-update-boot.\nPANEL={panel}\n")
+    write("/etc/mkinitcpio.conf.d/surface-x2.conf", f"HOOKS=({HOOKS.format('encrypt ' if crypt else '')})\n")
+    write("/etc/hostname", a["host"] + "\n")
+    write("/etc/hosts", f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {a['host']}\n")
+    write("/etc/locale.conf", f"LANG={a['language']}\n")
+    with open(TARGET + "/etc/locale.gen", "a") as f:
+        f.write(f"{a['language']} UTF-8\n")
+    write("/etc/vconsole.conf", f"KEYMAP={a['keymap']}\n")
+    # Windows keeps local time in the clock. Linux would otherwise set it to UTC.
+    write("/etc/adjtime", f"0.0 0 0.0\n0\n{'LOCAL' if windows else 'UTC'}\n")
+    if os.path.lexists(TARGET + "/etc/localtime"):
+        os.remove(TARGET + "/etc/localtime")
+    os.symlink(f"../usr/share/zoneinfo/{a['zone']}", TARGET + "/etc/localtime")
+    write("/etc/sudoers.d/wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
+    if country:
+        write("/etc/conf.d/wireless-regdom", f'WIRELESS_REGDOM="{country}"\n')
+    # As in Omarchy: Bluetooth LE controllers keep their pairing.
+    bluetooth = TARGET + "/etc/bluetooth/main.conf"
+    if os.path.exists(bluetooth):
+        with open(bluetooth) as f:
+            text = f.read()
+        if not re.search(r"^\s*Privacy\s*=", text, re.M):
+            with open(bluetooth, "w") as f:
+                f.write(re.sub(r"^\[General\]$", "[General]\nPrivacy = device", text, count=1, flags=re.M))
+    # The networks you joined in the live system.
+    for path in glob.glob("/etc/NetworkManager/system-connections/*"):
+        shutil.copy2(path, TARGET + path)
+    chroot = ("arch-chroot", TARGET)
+    run("systemd-machine-id-setup", f"--root={TARGET}")
+    run(*chroot, "locale-gen")
+    run(*chroot, "useradd", "-m", "-G", "wheel", "-s", "/bin/bash", a["user"])
+    run(*chroot, "chpasswd", text=f"{a['user']}:{a['password']}\n")
+    run(*chroot, "systemctl", "enable", "systemd-boot-update.service", "fstrim.timer", "systemd-timesyncd.service")
+
+
+def boot_entry(disk, esp):
+    """The entry in the tablet's own boot menu. Without it the tablet can still start the disk's standard loader."""
+    number = re.search(r"(\d+)$", esp)[1]
+    try:
+        run("efibootmgr", "--create", "--disk", disk, "--part", number, "--label", LABEL, "--loader", r"\EFI\systemd\systemd-bootaa64.efi")
+        if LABEL not in run("efibootmgr"):
+            raise Stop("it is not in the list afterwards")
+        return True
+    except Stop as e:
+        print(f"The boot entry could not be made: {e}")
+        return False
+
+
+def install(disk, way, table, start, size, a, panel):
+    ids = [str(uuid.uuid4()).upper() for _ in range(2)]
+    opened = made = False
+    if table:
+        with open("/run/surface-x2/partitions.before", "w") as f:
+            f.write(run("sfdisk", "-d", disk))
+    windows = way == "beside" and bool(re.search(r"\bntfs\b|BitLocker", run("lsblk", "-n", "-o", "FSTYPE", disk)))
+    try:
+        print("1/6  making the partitions")
+        made = True
+        partition(disk, way, table, start, size, ids)
+        esp, root = (device_of(i.lower()) for i in ids)
+        crypt = None
+        run("mkfs.fat", "-F", "32", "-n", "ARCHBOOT", esp)
+        if a["passphrase"]:
+            print("2/6  encrypting")
+            crypt = root
+            run("cryptsetup", "luksFormat", "--batch-mode", "--type", "luks2", "--key-file", "-", crypt, text=a["passphrase"])
+            run("cryptsetup", "open", "--allow-discards", "--key-file", "-", crypt, "root", text=a["passphrase"])
+            opened, root = True, "/dev/mapper/root"
+        print("3/6  making the file system")
+        run("mkfs.btrfs", "-q", "-f", "-L", "arch", root)
+        os.makedirs(TARGET, exist_ok=True)
+        run("mount", root, TARGET)
+        run("btrfs", "subvolume", "create", TARGET + "/@")
+        run("btrfs", "subvolume", "create", TARGET + "/@home")
+        run("umount", TARGET)
+        options = "noatime,compress=zstd:1"
+        run("mount", "-o", f"{options},subvol=/@", root, TARGET)
+        print("4/6  copying the system, which takes a few minutes")
+        run("cp", "-a", LOWER + "/.", TARGET)
+        shutil.rmtree(TARGET + "/usr/lib/surface-x2/live")
+        for name, mode in (("home", 0o755), ("boot", 0o700)):
+            os.makedirs(f"{TARGET}/{name}", mode, exist_ok=True)
+        run("mount", "-o", f"{options},subvol=/@home", root, TARGET + "/home")
+        run("mount", "-o", "fmask=0077,dmask=0077", esp, TARGET + "/boot")
+        print("5/6  setting it up")
+        configure(a, panel, esp, root, crypt, windows)
+        if table:
+            shutil.copy("/run/surface-x2/partitions.before", TARGET + "/etc/surface-x2/partitions.before")
+        print("6/6  making it start")
+        run("arch-chroot", TARGET, "bootctl", "--esp-path=/boot", "--no-variables", "install")
+        write("/boot/loader/loader.conf", "default arch-surface-x2.efi\ntimeout 3\n")
+        # The boot image before the last update. It is not in the menu until there is one.
+        write("/boot/loader/entries/previous.conf", "title Arch Linux ARM, previous boot image\nefi /EFI/Linux/arch-surface-x2.efi.old\n")
+        os.makedirs(TARGET + "/boot/EFI/Linux", exist_ok=True)
+        run("arch-chroot", TARGET, "surface-x2-update-boot")
+        run("sync")
+        entry = boot_entry(disk, esp)
+        run("umount", "-R", TARGET)
+        if opened:
+            run("cryptsetup", "close", "root")
+        return entry
+    except BaseException:
+        run("umount", "-R", TARGET, quiet=True)
+        if opened:
+            run("cryptsetup", "close", "root", quiet=True)
+        if made and way == "beside":
+            remove_ours(disk, ids)
+        elif made:
+            print("The disk was already erased. Correct the cause and start this again.")
+        raise
+
+
+def remove_ours(disk, ids):
+    """After a failure, free the space again: only the partitions with the IDs made for this run."""
+    for _ in ids:
+        ours = [p["node"] for p in read_table(disk).get("partitions", []) if p["uuid"] in ids]
+        if ours:
+            run("sfdisk", "--delete", disk, re.search(r"(\d+)$", ours[-1])[1], quiet=True)
+    print("The new partitions were removed again. The other partitions were not touched.")
+
+
+def main():
+    if len(sys.argv) > 1:
+        sys.exit(__doc__)
+    if os.geteuid():
+        raise Stop("run it with sudo")
+    if not os.path.exists("/run/surface-x2/live") or not os.path.isdir(LOWER + "/usr"):
+        raise Stop("this is not the live system from the USB stick")
+    panel = find_panel()
+    check_battery()
+    print("Install Arch Linux ARM. Nothing is written before you confirm at the end. Ctrl+C stops.\n\n"
+          "Before you go on: is there a backup of everything on this tablet, is the BitLocker recovery key written down\n"
+          "somewhere else, and is there a Windows recovery stick?")
+    if not yes("All three", "no"):
+        raise Stop("nothing was changed. Come back when they are ready")
+    disk = choose_disk()
+    way, table, start, size = choose_way(disk)
+    a = questions()
+    print(f"\nThis will be done on {disk['name']} ({gib(disk['size'])} {(disk.get('model') or '').strip()}):")
+    if way == "erase":
+        print("  - ERASE EVERYTHING on it, with Windows, its recovery and all files")
+    else:
+        print(f"  - make two partitions in {gib(size)} of free space; the others stay as they are")
+    print(f"  - install Arch Linux ARM, {'encrypted' if a['passphrase'] else 'NOT encrypted'}, for the user {a['user']}\n"
+          f"  - add \"{LABEL}\" to the tablet's boot menu and put it first")
+    phrase = f"erase {os.path.basename(disk['name'])}" if way == "erase" else "install"
+    if input(f"\nType \"{phrase}\" to start, anything else to stop: ").strip() != phrase:
+        raise Stop("nothing was changed")
+    entry = install(disk["name"], way, table, start, size, a, panel)
+    print("\nInstalled. Unplug the USB stick and restart.")
+    if not entry:
+        print("If the tablet starts Windows or nothing, look for the internal storage in its boot menu.")
+    if way == "beside":
+        print("To start Windows: open \"Restart into Windows\" in the new system, or choose it in the UEFI settings.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (Stop, OSError) as e:
+        print(f"\nsurface-x2-install: {e}", file=sys.stderr)
+        status = 1
+    except (KeyboardInterrupt, EOFError):
+        print("\nStopped.", file=sys.stderr)
+        status = 1
+    else:
+        status = 0
+    if os.environ.get("X2_WAIT"):
+        input("Press Enter to close this window.")
+    sys.exit(status)

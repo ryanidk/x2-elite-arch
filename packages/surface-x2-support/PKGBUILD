@@ -4,14 +4,15 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=1
+pkgrel=2
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
 license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
-depends=(alsa-ucm-conf bash bluez-utils dbus findutils gawk grep iproute2 lsp-plugins-lv2 mkinitcpio pipewire
-  pipewire-audio power-profiles-daemon procps-ng python python-gobject sed systemd systemd-ukify util-linux wireplumber)
-optdepends=('surface-x2-firmware: audio, compute, video and USB4 firmware'
+depends=(alsa-ucm-conf bash bluez-utils btrfs-progs cryptsetup dbus dosfstools efibootmgr findutils gawk grep iproute2 lsp-plugins-lv2 mkinitcpio pipewire
+  pipewire-audio power-profiles-daemon procps-ng python python-gobject sed systemd systemd-ukify util-linux wireplumber zram-generator)
+optdepends=('arch-install-scripts: surface-x2-install, in the live system'
+            'surface-x2-firmware: audio, compute, video and USB4 firmware'
             'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
             'linux-firmware-qcom: graphics firmware'
             'iptsd: touch and pen, if the digitizer needs it'
@@ -78,6 +79,14 @@ package() {
     GLYMUR-Microsoft-Surface-Laptop-8; do
     ln -s ../../Qualcomm/surface-pro-12th-edition/GLYMUR-Microsoft-Surface-Pro-12.conf "$ucm/conf.d/glymur/$f.conf"
   done
+  # The installed system's boot image, kept up to date by pacman.
+  install -Dm644 -t "$share/libalpm/hooks" lib/90-surface-x2-boot.hook
+  install -Dm644 -t "$share/applications" lib/surface-x2-windows.desktop
+  # Omarchy's general settings: compressed swap in memory, disks, network, TPM access.
+  install -Dm644 $up/90-omarchy-zram.conf "$lib/systemd/zram-generator.conf.d/90-omarchy.conf"
+  install -Dm644 -t "$lib/sysctl.d" $up/99-omarchy-{sysctl,desktop}.conf
+  install -Dm644 -t "$lib/udev/rules.d" $up/60-omarchy-{nvme-tuning,io-scheduler}.rules $up/71-omarchy-tpm-uaccess.rules
+
   # The speaker tuning and limiters, and the rule that hides the way around them.
   install -Dm644 -t "$share/pipewire/pipewire.conf.d" $up/50-surface-pro-12th-edition-speakers.conf
   install -Dm644 -t "$share/wireplumber/wireplumber.conf.d" $up/51-surface-pro-12th-edition-speakers.conf \

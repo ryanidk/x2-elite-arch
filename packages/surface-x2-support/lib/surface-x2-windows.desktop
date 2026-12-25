@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Restart into Windows
+Comment=Start Windows once, the next start is Linux again
+Exec=surface-x2-windows
+Icon=system-reboot-symbolic
+Categories=System;

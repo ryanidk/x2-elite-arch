@@ -66,4 +66,14 @@ Read the report before you share it. To keep it, plug in another stick, find its
 sudo mount /dev/sdX1 /mnt && sudo cp /tmp/report.txt /mnt/; sudo umount /mnt
 ```
 
-Installation is not part of this list.
+## Installation
+
+Only after steps 1 to 10 went well, and as a decision of its own: it changes the SSD for good. Follow
+[INSTALL.md](../INSTALL.md#install), then:
+
+| # | Step | Expect | Otherwise |
+|---|---|---|---|
+| 16 | Start without the stick | Passphrase, then GNOME's login | Start the stick, see [RECOVERY.md](../RECOVERY.md) |
+| 17 | `sudo surface-x2-check` | No `FAIL` | As in step 2 |
+| 18 | "Restart into Windows" | Windows as before, clock right | Enter the BitLocker key once. Stop if it asks every time |
+| 19 | Restart twice, suspend once | Starts each time, files still there | Report |

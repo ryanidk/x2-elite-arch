@@ -1,6 +1,6 @@
-# Starting from USB
+# Starting from USB, and installing
 
-There is no installer. Installing to the internal SSD is a later milestone and needs a separate decision.
+The stick starts a live system that leaves the SSD alone. [Installing](#install) is a separate step you start yourself.
 
 **Stop here if [STATUS.md](STATUS.md) does not say "external boot candidate".**
 
@@ -72,10 +72,35 @@ The image is not signed, so the tablet starts it only with Secure Boot off. This
 sudo surface-x2-check
 ```
 
-Turn the tablet off if a line says `FAIL` for temperature, CPU sensors, throttling, the SSD, UEFI variables or the USB-C
-processor, or if it gets unusually hot. Follow [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md) for the rest.
+Turn the tablet off if a line says `FAIL` for temperature, CPU sensors, throttling or the USB-C processor, or if it gets unusually hot. Follow [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md) for the rest.
 It says when to use the normal entry. If the screen goes dark or stops there, restart and choose "safe mode".
+
+## Install
+
+**This changes the SSD.** Do it only when the live system works well on your tablet, with a backup, the BitLocker key and a
+tried recovery stick at hand, and the charger connected.
+
+To keep Windows, make room first. In Windows, right-click the Start button, open Disk Management, right-click `C:` and
+choose Shrink Volume. Free at least 32 GB, better 100 GB. Leave the space unallocated. If Omarchy is on the disk and you no
+longer want it, delete its partitions in the live system's Disks app: look at sizes and names twice, and never delete
+Windows', recovery or "EFI system" partitions you are not sure about.
+
+Then start the normal entry and open "Install Arch Linux ARM", or run:
+
+```bash
+sudo surface-x2-install
+```
+
+It asks everything first and writes nothing before the last question:
+
+- `beside` uses the free space and leaves every other partition as it is. Then type `install`.
+- `erase` deletes **everything**: Windows, its recovery and all files. Then type `erase` and the disk's name.
+
+It makes a boot partition of 1 GB and a Btrfs partition, encrypted if you say so, copies the system, and adds itself to
+the tablet's boot menu in first place. Your Wi-Fi networks from the live system are kept. Afterwards unplug the stick and restart.
+
+To start Windows, open "Restart into Windows". Secure Boot must stay off for the installed system.
 
 ## Back to Windows
 
-Turn off, unplug the stick and start normally. Turn Secure Boot back on when you are done.
+Without an installation: turn off, unplug the stick and start normally. Turn Secure Boot back on when you are done.

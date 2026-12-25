@@ -14,6 +14,18 @@ other panel, or one older than the stick's, is refused.
 
 The loader `BOOTAA64.EFI` is shared by all versions and is not replaced. The tool says so if the build has another one.
 
+## The installed system
+
+`sudo pacman -Syu` updates Arch's packages. The kernel, graphics driver, firmware and other packages built here are in no
+download server: build them again with [BUILD.md](../BUILD.md), copy them to the tablet, and install them:
+
+```bash
+sudo pacman -U *.pkg.tar.zst
+```
+
+The boot image is built again by itself, and the one before stays in the start menu. pacman refuses an LLVM update that
+would break the graphics driver, until you install one built for it.
+
 ## Building again
 
 Nothing here deletes your files, so a second build stops when it finds the first one. Move the old results away:

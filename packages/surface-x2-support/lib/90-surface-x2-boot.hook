@@ -1,0 +1,16 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/lib/modules/*/surface-x2
+Target = usr/lib/firmware/qcom/gen80100*
+Target = usr/lib/firmware/qcom/glymur/surface-pro-12th-edition/*
+Target = usr/lib/initcpio/*
+Target = usr/lib/systemd/boot/efi/linuxaa64.efi.stub
+Target = usr/share/surface-x2/*
+Target = usr/bin/cryptsetup
+
+[Action]
+Description = Building the Surface's boot image...
+When = PostTransaction
+Exec = /usr/bin/surface-x2-update-boot --hook

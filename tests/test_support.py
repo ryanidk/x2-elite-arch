@@ -5,7 +5,7 @@ import re
 import subprocess
 import sys
 
-from common import SETTINGS_OFF, REPO, SUPPORT, Case, edid
+from common import SETTINGS_OFF, SETTINGS_ON, REPO, SUPPORT, Case, edid
 
 BOARD = "microsoft,surface-pro-12th-edition\0qcom,mahua\0"
 
@@ -139,20 +139,28 @@ class Check(Case):
         self.tablet(edid("BOE0001"))
         self.fails("tablet: unknown panel")
 
-    def test_writable_uefi_variables(self):
+    def test_uefi_variables(self):
+        self.assertRegex(self.check().stdout, "(?m)^ok +UEFI variables: readable$")
         self.write("proc/self/mounts", "efivarfs /sys/firmware/efi/efivars efivarfs rw,nosuid 0 0\n")
-        self.fails("UEFI variables: mounted writable")
+        self.assertRegex(self.check().stdout, "ok +UEFI variables: readable and writable")
 
-    def test_visible_ssd(self):
-        self.write("sys/class/block/nvme0n1/size", "1")
-        self.fails("internal SSD: visible")
-        # The marker is not the only sign of a live system.
+    def test_ssd(self):
+        self.assertRegex(self.check().stdout, "warn +internal SSD: not found")
+        for name in ("nvme0n1", "nvme0n1p1"):
+            self.write(f"sys/class/block/{name}/size", "1")
+        self.assertRegex(self.check().stdout, "(?m)^ok +internal SSD: nvme0n1$")
+        self.write("proc/cmdline", "module_blacklist=nvme,msm\n")
+        self.fails("internal SSD: nvme0n1, though safe mode")
+
+    def test_installed_system(self):
+        self.assertRegex(self.check().stdout, "info +system: live")
         os.remove(self.tmp + "/run/surface-x2/live")
-        self.fails("internal SSD: visible")
+        self.write("proc/self/mounts", "/dev/nvme0n1p5 / btrfs rw 0 0\n")
+        self.assertRegex(self.check().stdout, "info +system: installed")
 
     def test_disk_swap(self):
         self.write("proc/swaps", "Filename Type\n/dev/sda2 partition\n")
-        self.fails("disk swap: /dev/sda2")
+        self.assertRegex(self.check().stdout, "warn +disk swap: /dev/sda2")
 
     def test_no_temperature_sensors_or_throttling(self):
         for n in range(24):
@@ -213,16 +221,18 @@ class Repository(Case):
                 self.assertNotIn(b"\0", f.read(), path)
 
     def test_no_dangerous_commands(self):
-        """A coarse net. The virtual machine test is what shows that nothing is written."""
-        bad = re.compile(r"\b(efibootmgr|bootctl install|fwupdmgr|mokutil|tpm2_(?!wait)\w+|cryptsetup|wipefs|parted|fdisk|"
-                         r"blkdiscard|bcdedit|ntfsresize|ntfs-3g|flashrom|devmem|insmod|losetup|nvme[- ]\w+-ns)\b|"
-                         r"of=/dev|>\s*/dev/(sd|nvme|mmc|vd)|mkfs\S*\s[^\n]*/dev/|remount,rw|/dev/(nvme|mmcblk|sd[a-z])\d")
+        """Only the installer writes to disks, and nothing flashes firmware, touches keys or resizes. A coarse net."""
+        never = re.compile(r"\b(fwupdmgr|mokutil|tpm2_(?!wait)\w+|blkdiscard|bcdedit|ntfsresize|flashrom|devmem|insmod|losetup|nvme[- ]\w+-ns|"
+                           r"resizepart|--dump-pt-geometry)\b|of=/dev|>\s*/dev/(sd|nvme|mmc|vd)|/dev/(nvme|mmcblk|sd[a-z])\d")
+        installer = re.compile(r"\b(bootctl.*install|cryptsetup.*(luksFormat|open)|wipefs|parted|sfdisk|mkfs\S*\s[^\n]*/dev/)\b")
         for path in self.tracked():
             if path.startswith(("image/", "tools/", "packages/surface-x2-", "packages/makepkg", "packages/linux-surface-x2/PKGBUILD",
-                                "Makefile")) and not path.endswith((".md", "image/remove-files.list")):
+                                "Makefile")) and not path.endswith(".md"):
                 with open(os.path.join(REPO, path)) as f:
                     for number, line in enumerate(f, 1):
-                        self.assertIsNone(bad.search(line), f"{path}:{number}: {line.strip()}")
+                        self.assertIsNone(never.search(line), f"{path}:{number}: {line.strip()}")
+                        if not path.endswith("/surface-x2-install"):
+                            self.assertIsNone(installer.search(line), f"{path}:{number}: {line.strip()}")
 
     def test_kernel_inputs_match_their_checksums(self):
         base = f"{REPO}/packages/linux-surface-x2"
@@ -244,15 +254,10 @@ class Repository(Case):
         with open(base + "series") as f:
             series = f.read().split()
         for name, lines in {
-            "9001-efi-make-uefi-variables-read-only.patch": ["+	return EFI_WRITE_PROTECTED;"] * 2 + ["+		status = EFI_WRITE_PROTECTED;"],
-            "9002-surface-aggregator-drop-cover-firmware-update.patch": [],
             "9003-asoc-x1e80100-cap-surface-pro-12-speakers.patch":
                 ['+		{ "WSA WSA_RX0 Digital Volume", main_max },', "+	int main_max = surface_full_volume ? 84 : 66;", '+		{ "WSA WSA_RX1_MIX Digital Volume", 1 },'] + ["+		return -EPERM;"] * 2,
             "9004-power-supply-surface-battery-lowest-limit.patch": ["+		} else if (val->intval < 50 || val->intval > 100) {"],
-            "9005-rtc-surface-read-only.patch": ["-	.set_time = surface_rtc_set_time,"],
-            "9006-firmware-qcom-scm-refuse-storage-writes.patch": ["+	return -EPERM;"],
             "9007-drm-msm-a6xx-unknown-x2-speed-bin-is-the-slowest.patch": ["+			supp_hw = BIT(4);"],
-            "9008-power-supply-surface-battery-keep-the-alarm-local.patch": ["-	return ssam_retry(ssam_bat_set_btp, bat->sdev, &value_le);"],
             "9009-thermal-qcom-spmi-temp-alarm-keep-firmware-limits.patch":
                 ["-	ret = chip->data->configure_trip_temps(chip);", "+	trip->flags = 0;", "+static DEVICE_ATTR_RO(mode);", "+			*temp = chip->crit_temp;"],
             "9012-remoteproc-qcom-pas-leave-a-crashed-usb-c-processor-alone.patch": ["+		pas->rproc->recovery_disabled = true;", "+	if (rproc->state == RPROC_ATTACHED)"],
@@ -264,10 +269,10 @@ class Repository(Case):
             for line in set(lines):
                 self.assertGreaterEqual(text.count(line), lines.count(line), f"{name}: {line}")
 
-    def test_safety_settings_are_required(self):
+    def test_important_settings_are_required(self):
         with open(f"{REPO}/packages/linux-surface-x2/config.policy") as f:
             policy = set(f.read().split())
-        self.assertLessEqual({f"CONFIG_{o}=n" for o in SETTINGS_OFF}, policy)
+        self.assertLessEqual({f"CONFIG_{o}=n" for o in SETTINGS_OFF} | {f"CONFIG_{o}={v}" for o, v in SETTINGS_ON.items()}, policy)
 
     def test_series_lists_every_patch_once(self):
         for name in ("omarchy", "omarchy-dts", "surface"):
@@ -275,5 +280,5 @@ class Repository(Case):
             with open(base + "/series") as f:
                 series = f.read().split()
             self.assertEqual(sorted(series), sorted(n for n in os.listdir(base) if n.endswith(".patch")))
-        self.assertFalse([n for n in os.listdir(f"{REPO}/packages/linux-surface-x2/patches/omarchy-dts")
-                          if n.startswith("0134")], "the TPM storage patch must stay out")
+        with open(f"{REPO}/packages/linux-surface-x2/patches/omarchy-dts/series") as f:
+            self.assertIn("\n0134-", f.read(), "the TPM needs its storage")

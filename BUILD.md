@@ -78,7 +78,7 @@ The result is `build/out-oled/usb-files` (copy to a stick) and an `.img` with th
 | Input | Pinned by |
 |---|---|
 | Linux 7.3.8 | SHA-256 and Greg Kroah-Hartman's signature |
-| 788 Omarchy patches and the configuration | `packages/linux-surface-x2/SHA256SUMS` |
+| 789 Omarchy patches and the configuration | `packages/linux-surface-x2/SHA256SUMS` |
 | Sources of Mesa 26.3.3, `iptsd`, the video driver and the power slider's service | SHA-256; Mesa also by signature |
 | Microsoft's MSI, Qualcomm's driver, each file taken from them | SHA-256 |
 | Wi-Fi board data, audio topology | SHA-256 of source and result |

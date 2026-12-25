@@ -1,4 +1,4 @@
 // SPDX-License-Identifier: BSD-3-Clause
 #include "mahua-microsoft-surface-pro-12th-edition-lcd.dts"
-#include "surface-pro-12-safety.dtsi"
+#include "surface-pro-12-thermal.dtsi"
 #include "surface-pro-12-live.dtsi"

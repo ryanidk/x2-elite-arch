@@ -41,7 +41,7 @@ firmware has loaded it. The project later chose a single live image that copies 
 8. **Upstream writes to the security processor's storage.** Patches 3064-3066 and 0134 attach the Pluton TPM's
    secure NVM, and upstream tested persistent TPM NV writes [V source, U test]. The drivers are built in
    (`CONFIG_QCOM_SPSS_NVM=y`, `CONFIG_TCG_QCOM_SPSS=y`), so a module blacklist cannot stop them [V].
-   This conflicts with the project's TPM and BitLocker rules, so it will be compiled out.
+   It was compiled out at first. On 2026-12-25 the owner decided to enable everything Omarchy enables, this included.
 9. **UEFI variables are writable by default.** The kernel enables QSEECOM on all Mahua machines [V: patch 2787].
    `qcom_scm.qseecom=off` removes the interface and `roefivars` makes it read-only [V: patch 2785].
 10. **CPU thermal zones have no OS throttling step.** Glymur/Mahua trees define critical trips (115 C) for them.

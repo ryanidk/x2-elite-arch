@@ -76,60 +76,59 @@ inside pacman -Q | sort >"$work/packages.txt"
 kernel=$(basename "$(dirname "$root"/usr/lib/modules/*/surface-x2)")
 [[ $(ls "$root/usr/lib/modules") == "$kernel" ]] || fail 'the image has more than one kernel'
 
-step 'live settings'
-cp -rT --no-preserve=ownership "$here/overlay" "$root"
-chmod 440 "$root/etc/sudoers.d/live"
+step 'settings'
 # The base system comes with a known user and known passwords.
 inside userdel -r alarm 2>/dev/null || :
 inside passwd -l root >/dev/null
-inside useradd -m -G wheel,video,audio,input,render -s /bin/bash live
-inside passwd -d live >/dev/null
 echo surface-x2 >"$root/etc/hostname"
 echo 'LANG=C.UTF-8' >"$root/etc/locale.conf"
 : >"$root/etc/fstab"
 : >"$root/etc/machine-id"
-inside glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+install -Dm644 "$here/pacman-keys.service" -t "$root/etc/systemd/system"
 unit() { inside systemctl --root=/ "$@"; }
-unit disable systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
+# The base system switches sshd on, and GNOME brings it back.
+unit disable sshd.service systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
 unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service power-profiles-daemon.service pacman-keys.service gdm.service
-# Nothing may repair, grow, encrypt or register anything on this computer.
-unit mask systemd-boot-random-seed.service systemd-boot-update.service systemd-bless-boot.service \
-  systemd-firstboot.service systemd-growfs-root.service systemd-repart.service systemd-homed.service \
-  systemd-tpm2-setup.service systemd-tpm2-setup-early.service systemd-pcrphase.service \
-  systemd-pcrphase-sysinit.service systemd-pcrmachine.service hibernate.target hybrid-sleep.target \
-  suspend-then-hibernate.target
-# systemd's own installer, partitioner, boot loader writer and the like, which
-# any program could start through a socket. The first one below only makes
-# turning off slower: there is no root disk to let go of.
-unit mask system-install.target factory-reset.target storage-target-mode.target \
-  mkinitcpio-generate-shutdown-ramfs.service systemd-sysinstall.service systemd-storagetm.service systemd-sysupdated.service systemd-sysupdate.service systemd-sysupdate.timer \
-  systemd-{repart,sysinstall,bootctl,cryptenroll,factory-reset,storage-block,storage-fs,sysupdate,pcrlock}{.socket,@.service}
-rm -f "${root:?}/usr/bin/systemd-sysinstall"
-# GNOME depends on these but starts without them: partitioning, mounting and
-# RAID tools, and an SSH server.
-unit mask udisks2.service sshd.service sshdgenkeys.service mdmonitor.service
-while read -r file; do
-  [[ -f $root$file ]] || fail "remove-files.list names $file, which is not there; look for its new name"
-  rm "${root:?}$file"
-done < <(list remove-files.list)
+
+step 'live settings'
+# They go to a folder of their own, which the start-up image lays over the
+# system. surface-x2-install leaves that folder out.
+live=$root/usr/lib/surface-x2/live
+mkdir -p "$live/etc" "$live/usr/share/glib-2.0/schemas" "$live/home" "$work/before"
+accounts=(passwd shadow group gshadow subuid subgid)
+for name in "${accounts[@]}"; do
+  [[ ! -f $root/etc/$name ]] || cp -a "$root/etc/$name" "$work/before/"
+done
+inside useradd -m -G wheel,video,audio,input,render -s /bin/bash live
+inside passwd -d live >/dev/null
+mv "$root/home/live" "$live/home/"
+for name in "${accounts[@]}"; do
+  [[ ! -f $root/etc/$name ]] || mv "$root/etc/$name" "$live/etc/"
+  [[ ! -f $work/before/$name ]] || cp -a "$work/before/$name" "$root/etc/"
+  rm -f "${root:?}/etc/$name-"
+done
+cp -rT --no-preserve=ownership "$here/overlay" "$live"
+chmod 440 "$live/etc/sudoers.d/live"
+mkdir "$work/boot/schemas"
+find "$root/usr/share/glib-2.0/schemas" "$live/usr/share/glib-2.0/schemas" '(' -name '*.xml' -o -name '*.override' ')' \
+  -exec cp -t "$work/boot/schemas" {} +
+inside glib-compile-schemas --strict --targetdir=/usr/lib/surface-x2/live/usr/share/glib-2.0/schemas /boot/schemas
+# Trying the live system must not set up the TPM, ask questions at the start or
+# write a RAM disk when it is turned off.
+for name in systemd-firstboot systemd-tpm2-setup systemd-tpm2-setup-early mkinitcpio-generate-shutdown-ramfs; do
+  ln -s /dev/null "$live/etc/systemd/system/$name.service"
+done
+
+step 'clean up'
 # Build leftovers, the signing key made above, and Qualcomm firmware for other
 # devices (over 500 MB).
 cp "$work/pacman.conf" "$root/etc/pacman.conf"
 rm -rf "${root:?}/etc/pacman.d/gnupg" "${root:?}/etc/pacman.d/hooks" "${root:?}/packages"
 find "${root:?}/var/log" "${root:?}/var/lib/pacman/sync" -type f -delete
-find "${root:?}"/usr/share/{doc,gtk-doc,info,man} "${root:?}/usr/include" -mindepth 1 -delete 2>/dev/null || :
 qcom=${root:?}/usr/lib/firmware/qcom
 find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path "$qcom/glymur" \
   ! -path "$qcom/glymur/microsoft*" ! -path "$qcom/glymur/surface-pro-12th-edition*" \
   ! -path "$qcom/glymur/GLYMUR-Microsoft-Surface*" -delete 2>/dev/null || :
-# The device tree and the command line already hide the internal SSD. Without a
-# driver nothing in the live system can bring it back.
-nvme=('(' -name 'nvme.ko*' -o -name 'nvme[-_t]*.ko*' ')') # not nvmem, small on-chip memories
-find "${root:?}/usr/lib/modules" "${nvme[@]}" -delete
-inside depmod "$kernel"
-if find "$root/usr/lib/modules" "${nvme[@]}" | grep -q .; then
-  fail 'the image still has an NVMe driver'
-fi
 if find "$root/etc" -lname '/dev/disk/*' | grep -q . || [[ -s $root/etc/fstab ]]; then
   fail 'the image refers to a disk'
 fi

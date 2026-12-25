@@ -3,7 +3,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=linux-surface-x2
 pkgver=7.3.8
-pkgrel=1
+pkgrel=2
 pkgdesc='Linux for the Surface Pro 12th Edition (Snapdragon X2)'
 url='https://github.com/ryanidk/x2-elite-arch'
 arch=(aarch64)

@@ -74,10 +74,8 @@ def check_efi():
                  if m.split()[2:3] == ["efivarfs"]), None)
     if not line:
         say("warn", "UEFI variables", "not readable, so Wi-Fi and Bluetooth use generic addresses")
-    elif "ro" in line[3].split(","):
-        say("ok", "UEFI variables", "read-only")
     else:
-        say("FAIL", "UEFI variables", "mounted writable")
+        say("ok", "UEFI variables", "readable" + ("" if "ro" in line[3].split(",") else " and writable, which boot entries need"))
     state = files("/sys/firmware/efi/efivars/SecureBoot-*")
     data = open(state[0], "rb").read() if state else b""
     if len(data) == 5:
@@ -89,19 +87,23 @@ def check_storage():
         m.startswith("x2-root / ") for m in read("/proc/self/mounts").splitlines())
     disks = [os.path.basename(d) for d in files("/sys/class/block/*") if "/nvme" in os.path.realpath(d)
              or os.path.basename(d).startswith("nvme")]
+    hidden = "nvme" in blacklist()
+    whole = [d for d in disks if not re.search(r"n\d+p\d+$", d)]
+    say("info", "system", "live, from memory" if live else "installed")
+    say("FAIL" if disks and hidden else "ok" if disks or hidden else "warn", "internal SSD",
+        (" ".join(whole) or "not found") + (", though safe mode should hide it" if disks and hidden else " (hidden in safe mode)" if hidden else ""))
     if not live:
-        say("info", "live system", "no, this is an installed system")
         return
-    if disks:
-        say("FAIL", "internal SSD", "visible to the live system: " + " ".join(disks))
-    else:
-        say("ok", "internal SSD", "not visible")
     mounted = [m.split()[0] for m in read("/proc/self/mounts").splitlines()
                if m.startswith("/dev/") and not m.startswith("/dev/loop")]
     say("warn" if mounted else "ok", "mounted disks", " ".join(mounted) or "none")
     swap = read("/proc/swaps").splitlines()[1:]
     swap = [s.split()[0] for s in swap if not s.startswith("/dev/zram")]
-    say("FAIL" if swap else "ok", "disk swap", " ".join(swap) or "none")
+    say("warn" if swap else "ok", "disk swap", " ".join(swap) or "none")
+
+
+def check_tpm():
+    say("ok" if files("/dev/tpmrm0") else "warn", "TPM", "found" if files("/dev/tpmrm0") else "not found")
 
 
 def check_heat():
@@ -191,7 +193,7 @@ def redact(text):
 def main(argv):
     if argv and (len(argv) != 2 or argv[0] != "--report"):
         sys.exit(__doc__)
-    for check in (check_identity, check_kernel, check_efi, check_storage, check_heat,
+    for check in (check_identity, check_kernel, check_efi, check_storage, check_tpm, check_heat,
                   check_sound, check_graphics, check_devices):
         check()
     print("\n".join(results))

@@ -4,7 +4,7 @@ sleep-inactive-ac-type='nothing'
 sleep-inactive-battery-type='nothing'
 power-button-action='interactive'
 
-# Nothing is mounted or started by itself.
+# The internal SSD's partitions, Windows' among them, open only on a click.
 [org.gnome.desktop.media-handling]
 automount=false
 automount-open=false
@@ -13,3 +13,6 @@ autorun-never=true
 # The live user has no password.
 [org.gnome.desktop.screensaver]
 lock-enabled=false
+
+[org.gnome.shell]
+favorite-apps=['surface-x2-install.desktop', 'org.gnome.Nautilus.desktop', 'chromium.desktop', 'org.gnome.Console.desktop']

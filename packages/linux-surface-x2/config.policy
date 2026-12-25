@@ -1,36 +1,18 @@
 # Settings that must hold in the final config. make-config.py --check fails
 # the build if Kconfig overrules any of them. Reasons are in docs/SAFETY-AUDIT.md.
 
-# Pluton/SPSS secure storage and TPM: nothing in this kernel can talk to them.
-CONFIG_QCOM_SPSS_NVM=n
-CONFIG_TCG_QCOM_SPSS=n
-CONFIG_TCG_QCOM_FTPM=n
-CONFIG_RPMSG_QCOM_GLINK_SPSS=n
-
-# UEFI variables: readable (Wi-Fi and Bluetooth addresses), never writable; patch
-# 9001 refuses writes. No crash dumps or restart reasons in NVRAM, no capsules.
-CONFIG_EFI_BOOTLOADER_CONTROL=n
+# As in Omarchy: the TPM and its storage, UEFI variables that can be written
+# (boot entries), and the drivers an installed system starts from.
+CONFIG_RPMSG_QCOM_GLINK_SPSS=y
+CONFIG_QCOM_SPSS_NVM=y
+CONFIG_TCG_QCOM_SPSS=y
 CONFIG_QCOM_QSEECOM_UEFISECAPP=y
-CONFIG_EFIVAR_FS=m
-CONFIG_EFI_VARS_PSTORE=n
-CONFIG_EFI_CAPSULE_LOADER=n
-CONFIG_EFI_TEST=n
-
-# The clock Windows reads is never written back on a timer.
-CONFIG_RTC_SYSTOHC=n
-
-# Direct routes from programs to flash, buses, registers and the firmware that
-# sets clocks and voltages. Bus scanners such as ddcutil write to what they find.
-CONFIG_MTD=n
-CONFIG_SPI_QCOM_QSPI=n
-CONFIG_I2C_CHARDEV=n
-CONFIG_ARM_SCMI_RAW_MODE_SUPPORT=n
-CONFIG_QCOMTEE=n
-CONFIG_DEVPORT=n
-CONFIG_SPI_SPIDEV=n
-CONFIG_DEVMEM=n
-CONFIG_SURFACE_AGGREGATOR_CDEV=n
-CONFIG_NVMEM_SYSFS=n
+CONFIG_EFIVAR_FS=y
+CONFIG_NVME_CORE=m
+CONFIG_BLK_DEV_NVME=m
+CONFIG_BTRFS_FS=y
+CONFIG_DM_CRYPT=m
+CONFIG_ZRAM=m
 
 # The power slider, as in Omarchy. Fan and temperatures are only read.
 CONFIG_SURFACE_PLATFORM_PROFILE=m
@@ -108,8 +90,3 @@ CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=n
 CONFIG_DEBUG_INFO_DWARF4=n
 CONFIG_DEBUG_INFO_DWARF5=n
 CONFIG_LOCALVERSION_AUTO=n
-
-# The live image deletes these modules, and its command line blocks them. Neither
-# would work if they were built in.
-CONFIG_NVME_CORE=m
-CONFIG_BLK_DEV_NVME=m

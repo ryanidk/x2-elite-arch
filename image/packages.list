@@ -6,7 +6,15 @@ linux-firmware-qcom
 wireless-regdb
 grub
 python
+# installing
+arch-install-scripts
+btrfs-progs
+cryptsetup
+dosfstools
+efibootmgr
+gnome-disk-utility
 systemd-ukify
+zram-generator
 # network and Bluetooth
 bluez
 bluez-utils

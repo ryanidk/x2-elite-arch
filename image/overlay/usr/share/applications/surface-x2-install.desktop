@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Install Arch Linux ARM
+Comment=Install to the internal SSD, beside Windows or instead of it
+Exec=kgx -- sudo X2_WAIT=1 surface-x2-install
+Icon=drive-harddisk-symbolic
+Categories=System;

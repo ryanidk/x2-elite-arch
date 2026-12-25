@@ -109,6 +109,9 @@ surface_x2_mount() {
         mkdir "$x2_run/write/upper" "$x2_run/write/work" &&
         mount -t overlay -o "lowerdir=$x2_run/lower,upperdir=$x2_run/write/upper,workdir=$x2_run/write/work" \
             x2-root "$newroot" || x2_stop 'could not start the system from memory'
+    # What only the live system has: its user without a password, automatic login
+    # and so on. surface-x2-install copies the system without them.
+    cp -a "$newroot/usr/lib/surface-x2/live/." "$newroot/" || x2_stop 'could not prepare the live system'
     echo "$x2_version" >"$x2_run/live"
     x2_say 'the system is in memory; the USB stick is no longer used'
 }

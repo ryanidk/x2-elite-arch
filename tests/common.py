@@ -6,11 +6,11 @@ import unittest
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUPPORT = os.path.join(REPO, "packages/surface-x2-support")
-# Kernel options that must stay off, listed apart from config.policy on purpose.
-SETTINGS_OFF = ("QCOM_SPSS_NVM", "TCG_QCOM_SPSS", "TCG_QCOM_FTPM", "RPMSG_QCOM_GLINK_SPSS", "EFI_VARS_PSTORE", "EFI_CAPSULE_LOADER",
-                "EFI_BOOTLOADER_CONTROL", "EFI_TEST", "RTC_SYSTOHC", "MTD", "SPI_SPIDEV", "SPI_QCOM_QSPI", "I2C_CHARDEV", "DEVMEM",
-                "DEVPORT", "ARM_SCMI_RAW_MODE_SUPPORT", "QCOMTEE", "SURFACE_AGGREGATOR_CDEV", "THERMAL_EMULATION",
-                "NVMEM_SYSFS")
+# Kernel options that must stay off, and those an installed system or the TPM needs.
+# Listed apart from config.policy on purpose.
+SETTINGS_OFF = ("THERMAL_EMULATION",)
+SETTINGS_ON = {"QCOM_SPSS_NVM": "y", "TCG_QCOM_SPSS": "y", "RPMSG_QCOM_GLINK_SPSS": "y", "QCOM_QSEECOM_UEFISECAPP": "y", "EFIVAR_FS": "y",
+               "BLK_DEV_NVME": "m", "BTRFS_FS": "y", "DM_CRYPT": "m", "ZRAM": "m"}
 SKU = "Surface_Pro_13in_12th_Ed_Snapdragon_2076"
 
 

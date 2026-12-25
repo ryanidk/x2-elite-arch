@@ -1,13 +1,13 @@
 # Status
 
-**External boot candidate, OLED model only. It has never run on a Surface Pro 12.**
+**Buildable. It has never run on a Surface Pro 12.**
 
-That means: the checks marked as passed in [docs/TESTING.md](docs/TESTING.md) are the evidence, no serious software risk is
-open, and a first start from a USB stick can be decided on. It does not mean that it is known to start.
+The sources just changed a lot: installation, disk writing and everything else Omarchy enables were added. The kernel, the
+image and the checks have to be repeated before this is an external boot candidate again. The version before was one.
 
 | | |
 |---|---|
-| Phase | Software finished for the OLED model. Four review cycles done |
+| Phase | Installer and Omarchy's feature set added, checks due |
 | Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `a66ab2e8`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
@@ -29,9 +29,9 @@ The first start follows
 
 - Runs from memory, so a USB-C reset cannot take the system away.
 - GRUB starts the image from memory, because systemd's stub can otherwise store a permanent UEFI variable.
-- Drivers that can store something in the tablet are left out or made read-only: SSD, TPM, UEFI variables, embedded
-  controller, keyboard cover, power chips.
-- No installer.
+- Everything Omarchy enables is on, as the owner asked: SSD, UEFI variables, TPM, clock. What still differs:
+  [docs/OMARCHY.md](docs/OMARCHY.md#different-on-purpose).
+- The installer never resizes a partition and never uses Windows' boot partition.
 
 ## Open
 
