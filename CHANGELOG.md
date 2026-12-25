@@ -7,8 +7,9 @@
 - Everything Omarchy enables is enabled: the internal SSD, writable UEFI variables, the TPM with its storage, the clock,
   the battery alarm, compressed swap in memory, its disk and network settings. Earlier builds had these off.
 - "Restart into Windows" in the installed system.
-- Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` 7.3.8-36 patches. New in those: the TPM no longer stops working on some
-  starts or keeps the tablet from sleeping, sound stops cleanly for sleep, and fixes for hardware video.
+- Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` 7.3.8-37 patches. New in those: the TPM no longer stops working on some
+  starts or keeps the tablet from sleeping, sound stops cleanly for sleep, fixes for
+  hardware video, and Wi-Fi no longer stalls on some Wi-Fi 7 routers.
 - Drivers for all kinds of USB devices are in the kernel again: Wi-Fi sticks, card readers, displays, TV and capture sticks,
   controllers, CAN adapters.
 - Taken from Omarchy as well: sound and cameras are ready before the login looks for them, Wi-Fi power saving is really off,

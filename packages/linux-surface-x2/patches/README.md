@@ -2,7 +2,7 @@
 
 | Directory | What | From |
 |---|---|---|
-| `omarchy/` | Omarchy's whole `linux-omarchy-aarch64` 7.3.8-36 series, unchanged, in `series` order | [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) `76b1f324a1d347eab44b507808c530d855738950` |
+| `omarchy/` | Omarchy's whole `linux-omarchy-aarch64` 7.3.8-37 series, unchanged, in `series` order | [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs) `d0ed80179cc0f25f4a6169553d014b4a1fad2b80` |
 | `omarchy-dts/` | The 17 `linux-omarchy-dtbs` patches this tablet's tree needs, unchanged | same commit |
 | `surface/` | This project's own changes, and 9010, which is [omarchy-pkgs#6089](https://github.com/omacom/omarchy-pkgs/pull/6089) `c8ee1b86` | this repository |
 

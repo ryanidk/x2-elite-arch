@@ -133,3 +133,20 @@ An eleventh reviewer read the installer and the boot image updates on 2026-12-25
 | P3 | After a kernel update the kept image has no matching modules | Documented in [ROLLBACK.md](ROLLBACK.md) |
 | P3 | A user name like `games` failed after the whole copy; an old boot entry counted as the new one; a mouse's battery counted as the tablet's; a passphrase with accents could be set but not typed at the start; a disk of exactly 32 GB was erased and then refused | Fixed |
 | P3 | Repair steps did not bring back a missing loader or entry | Added to [RECOVERY.md](../RECOVERY.md) |
+
+## Cycle 6: is anything of Omarchy's missing?
+
+A twelfth reviewer compared the whole repository with Omarchy's on 2026-12-25, and every kernel setting was compared with
+Omarchy's configuration. Nothing had been ported wrongly. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | Network folders could keep the tablet from sleeping, encryption had no settings for an SSD, the clock was not set when a network came up | Taken from Omarchy |
+| P2 | Drivers for many USB devices had been left out with those for built-in parts | Back in |
+| P2 | The UEFI clock driver had been left out. Seen because the virtual machine showed the wrong day. The tablet has a second clock, whose driver was there | Back in, required by the build and checked in the virtual machine |
+| P2 | Omarchy published a fix for Wi-Fi 7 stalls while this was being checked | Taken, at omarchy-pkgs `d0ed8017` |
+| P3 | The sound service could start before the amplifiers, and the wait that was meant to prevent it looked for a wrong name | Fixed, with a test |
+| P3 | `sched_ext` is not available | Left out, see [OMARCHY.md](OMARCHY.md#left-out) |
+
+The installation tests had faults of their own, found when they first ran: they typed before the shell or the passphrase
+prompt was listening, used a command Arch does not install, and two machines at once needed more memory than there was.

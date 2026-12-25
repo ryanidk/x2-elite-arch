@@ -74,7 +74,7 @@ def windows_state(ssd):
 
 
 class Machine:
-    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144, screen=False, ssd=None):
+    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=5120, screen=False, ssd=None):
         self.tmp, self.text, self.seen = tmp, "", 0
         # An SSD that is handed in may be written to, and the firmware keeps its variables between starts.
         self.disks = {p: sha(p) for p in ([] if ssd else [make_ssd(tmp)]) + [stick] * bool(stick)}
@@ -85,7 +85,7 @@ class Machine:
         if not os.path.exists(f"{tmp}/vars.fd"):
             shutil.copyfile("/usr/share/AAVMF/AAVMF_VARS.fd", f"{tmp}/vars.fd")
         self.process = subprocess.Popen([
-            "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi",
+            "qemu-system-aarch64", "-M", "virt,gic-version=3", "-cpu", "max,pauth-impdef=on", "-accel", "tcg,thread=multi,tb-size=512",
             "-smp", "2", "-m", str(memory), "-display", "none", "-nodefaults", "-no-reboot", "-nic", "none", "-device", "virtio-rng-pci",
             "-drive", f"if=pflash,format=raw,readonly=on,file={FIRMWARE}",
             "-drive", f"if=pflash,format=raw,file={tmp}/vars.fd",
@@ -344,10 +344,10 @@ def installed(tmp, out, way, passphrase):
     m = Machine(tmp, None, ssd=ssd, screen=True)
     try:
         if passphrase:
-            m.wait("Enter passphrase", 600)
-            m.type("wrong\n")
-            m.wait("Enter passphrase", 300)
-            m.type(passphrase + "\n")
+            for answer in ("wrong", passphrase):
+                m.wait("Enter passphrase", 600)
+                time.sleep(5)  # cryptsetup throws away what is typed before it has turned the echo off
+                m.type(answer + "\n")
         m.wait("testbox login:", 900)
         m.type("live\n")
         m.wait("Password:", 120)
@@ -367,7 +367,7 @@ def installed(tmp, out, way, passphrase):
             "it runs from the SSD": f"findmnt -no SOURCE / | grep '{'mapper/root' if passphrase else 'nvme0n1p2'}' && findmnt -no FSTYPE / | grep btrfs && "
                 "findmnt /home && findmnt -no FSTYPE /boot | grep vfat",
             "nothing of the live system is left": "! getent passwd live && ! sudo ls /etc/sudoers.d/live /usr/lib/surface-x2/live 2>/dev/null && ! ls -d /home/live",
-            "name, time zone, language, Wi-Fi country": "hostname | grep testbox && readlink /etc/localtime | grep Vancouver && locale | grep LANG=en_US.UTF-8 && "
+            "name, time zone, language, Wi-Fi country": "uname -n | grep -x testbox && readlink /etc/localtime | grep Vancouver && locale | grep LANG=en_US.UTF-8 && "
                 "locale -a | grep en_US && grep CA /etc/conf.d/wireless-regdom",
             "our entry is first in the firmware's boot order": "efibootmgr | tee /dev/stderr | grep \"^Boot$(efibootmgr | sed -nE 's/BootOrder: (....).*/\\1/p').* Arch Linux ARM\"",
             "the GNOME login screen is up": "timeout 900 sh -c 'until pgrep -x gnome-shell; do sleep 5; done' && systemctl is-active gdm",

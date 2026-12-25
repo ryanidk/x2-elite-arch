@@ -49,6 +49,7 @@
 0668-btintel-pcie-dstate-races.patch
 0680-wifi-brcmfmac-pcie-ignore-missing-d3-ack-without-wowl.patch
 0681-wifi-ath12k-set-cmd-scan-priority.patch
+0685-wifi-mac80211-parse-EHT-MCS15-disable-in-STA-mode.patch
 0702-ahci-jmb585-32bit-dma-revert.patch
 0705-pci-toshiba-ahci-ssd-dma-alias-quirk.patch
 0707-pci-intel-dg1-4905-no-flr-no-bus-reset.patch

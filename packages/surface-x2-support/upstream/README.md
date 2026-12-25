@@ -1,8 +1,8 @@
 Unchanged files from [omarchy-pkgs](https://github.com/omacom/omarchy-pkgs)
-`76b1f324a1d347eab44b507808c530d855738950`, packages
+`d0ed80179cc0f25f4a6169553d014b4a1fad2b80`, packages
 `microsoft-surface-pro-12th-edition-support`, `microsoft-surface-snapdragon-addresses`
 and `qualcomm-glymur-power`, and from [omarchy](https://github.com/omacom/omarchy)
-`fea278329ffaf72ca67fe2d3f967f874de1effc7`:
+`fc75a661afe79ca3815c5cfbd7589654d0b2951b`:
 `70-qualcomm-hexagon-npu.rules` (there `default/udev/qualcomm-hexagon-npu.rules`) and
 `omarchy-powerprofiles-floor`, `90-omarchy-zram.conf` (there `default/systemd/zram-generator.conf.d/90-omarchy.conf`),
 and `*-omarchy-*.rules`, `9*-omarchy-*.conf`, `omarchy-*.conf`, `linux-modules-cleanup.conf`,

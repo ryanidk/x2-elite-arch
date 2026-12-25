@@ -4,8 +4,8 @@ Retrieved 2026-12-24 (UTC), Omarchy 2026-12-25. Machine-readable pins are in `ma
 
 | Source | Pin | Licence | Use |
 |---|---|---|---|
-| omacom/omarchy, branch `quattro` | fea278329ffaf72ca67fe2d3f967f874de1effc7 | MIT | Setup logic, reference |
-| omacom/omarchy-pkgs, branch `master` | 76b1f324a1d347eab44b507808c530d855738950 | MIT (packaging) | Kernel patches, DTBs, support files |
+| omacom/omarchy, branch `quattro` | fc75a661afe79ca3815c5cfbd7589654d0b2951b | MIT | Setup logic, reference |
+| omacom/omarchy-pkgs, branch `master` | d0ed80179cc0f25f4a6169553d014b4a1fad2b80 | MIT (packaging) | Kernel patches, DTBs, support files |
 | omacom/omarchy-iso | 117898e3957d74c66b1bd25064ff198246e0faad | MIT | Live-boot reference |
 | systemd v262.2 | 63511d7283d7d0e2a2fc28075481afaf1a7be8f5 | LGPL-2.1-or-later | Device tree selection semantics |
 | Linux 7.3.8 | kernel.org tarball | GPL-2.0-only | Kernel base |
@@ -49,6 +49,6 @@ Retrieved 2026-12-24 (UTC), Omarchy 2026-12-25. Machine-readable pins are in `ma
 ## Not inspected
 
 - Attachments that GitHub serves only when signed in, such as the photo in report issue 88.
-- Full contents of all 781 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
+- Full contents of all 782 kernel patches. Those naming this board or Mahua were located and the safety-relevant ones
   read. The rest were checked only by hash, by applying cleanly, and by compiling.
 - lore.kernel.org threads. Mainline and linux-next trees were checked instead.

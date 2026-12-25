@@ -1,13 +1,13 @@
 # Compared with Omarchy
 
 The hardware support is Omarchy's. The system around it is plain Arch Linux ARM with GNOME. Compared at omarchy-pkgs
-`76b1f324` and omarchy `fea27832`.
+`d0ed8017` and omarchy `fc75a661`.
 
 ## Taken
 
 | Part | Changes here |
 |---|---|
-| Kernel patches (all 781), device tree patches (17) | Not changed. Our own come after them |
+| Kernel patches (all 782), device tree patches (17) | Not changed. Our own come after them |
 | Kernel configuration | Fewer modules: left out are drivers for other computers' built-in parts, plug-in cards and external graphics cards. What plugs into USB stays. TPM, UEFI variables, SSD, Btrfs, encryption and memory compression as in Omarchy |
 | Mesa support for the Adreno X2-45 | On Arch's current Mesa, plus a patch that compiles large WebGPU shaders faster |
 | Speaker and microphone profiles, limiters | Not changed. The kernel adds a volume limit, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
@@ -31,6 +31,8 @@ The hardware support is Omarchy's. The system around it is plain Arch Linux ARM 
 | `fastrpc` for the NPU | Omarchy does not install it for this tablet either |
 | Hibernation, camera relay, sensors | Made for other models |
 | Drivers for external graphics cards over USB4 | They also need another graphics library. Omarchy has them, but nobody has reported one working on this tablet |
+| Loading other process schedulers while running (`sched_ext`) | Optional in Omarchy, for a program (`scx-scheds`) that it does not install. Needs large debugging data in the kernel |
+| Drivers and settings that belong to other processors | Not in this tablet |
 | Wireless Xbox controllers' extra driver (`xpadneo`) | Omarchy does not have it on ARM either. The kernel's own driver is there |
 | What the power button and the lid do, short shutdown time, log size, own time and connection check servers | GNOME handles the first, and the rest is Arch's default |
 

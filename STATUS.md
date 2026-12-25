@@ -10,7 +10,7 @@ image and the checks have to be repeated before this is an external boot candida
 | Phase | Installer and Omarchy's feature set added, checks due |
 | Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
-| Sources | Linux 7.3.8, Omarchy packages `76b1f324`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
+| Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
 
 ## What is needed before the first start
