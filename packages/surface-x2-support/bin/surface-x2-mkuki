@@ -56,10 +56,16 @@ for kept in "$output.old" "$output.good"; do
   [[ ! -L $kept && (! -e $kept || -f $kept) ]] || fail "$kept is not a regular file"
 done
 
+# One at a time. The copy after a start and an update would otherwise clear away each other's files.
+exec {lock}<"$outdir"
+flock "$lock"
+
 # Left behind if the power failed during an earlier run.
 rm -f -- "$output".?????? "$output".old.?????? "$output".good.??????
 
 if [[ -n $good ]]; then
+  # An update came first, so this image is not the one that started.
+  [[ ! -e ${SURFACE_X2_RUN:-/run/surface-x2}/boot-changed ]] || exit 0
   [[ -s $output ]] || fail "$output does not exist"
   ! cmp -s -- "$output" "$output.good" || exit 0
   place "$output" "$output.good"

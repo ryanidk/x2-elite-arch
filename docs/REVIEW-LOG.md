@@ -144,6 +144,7 @@ Omarchy's configuration. Nothing had been ported wrongly. No P0 or P1.
 | P2 | Network folders could keep the tablet from sleeping, encryption had no settings for an SSD, the clock was not set when a network came up | Taken from Omarchy |
 | P2 | Drivers for many USB devices had been left out with those for built-in parts | Back in |
 | P2 | The UEFI clock driver had been left out. Seen because the virtual machine showed the wrong day. The tablet has a second clock, whose driver was there | Back in, required by the build and checked in the virtual machine |
+| P2 | An update in the moment the system keeps its working boot image made that fail, and could have kept an image that never started. Found by the installation test | Only one of them runs at a time, and it is checked again just before the copy. Two unit tests |
 | P2 | Omarchy published a fix for Wi-Fi 7 stalls while this was being checked | Taken, at omarchy-pkgs `d0ed8017` |
 | P3 | The sound service could start before the amplifiers, and the wait that was meant to prevent it looked for a wrong name | Fixed, with a test |
 | P3 | `sched_ext` is not available | Left out, see [OMARCHY.md](OMARCHY.md#left-out) |

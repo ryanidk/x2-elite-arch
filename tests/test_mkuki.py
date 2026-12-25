@@ -1,5 +1,7 @@
+import concurrent.futures
 import os
 import stat
+import time
 
 from common import SUPPORT, Case
 
@@ -19,6 +21,7 @@ done
 CAT = """#!/bin/bash
 [[ ${FAIL:-} != full || $2 != *uki.efi ]] || { head -c 10 "$2"; echo 'No space left on device' >&2; exit 1; }
 [[ ${FAIL:-} != corrupt || $2 != *uki.efi ]] || { echo other; exit 0; }
+[[ -z ${SLOW:-} ]] || { touch "$SLOW"; sleep 1; }
 exec /bin/cat "$@"
 """
 SYNC = """#!/bin/bash
@@ -58,7 +61,7 @@ class Mkuki(Case):
     def mkuki(self, *args, env=None, **kw):
         path = os.path.join(self.tmp, "bin") + ":" + os.environ["PATH"]
         return self.run_tool("bash", MKUKI, *args, env={
-            "PATH": path, "SURFACE_X2_MODULES": os.path.join(self.tmp, "modules"), **(env or {})}, **kw)
+            "PATH": path, "SURFACE_X2_RUN": self.tmp + "/run", "SURFACE_X2_MODULES": os.path.join(self.tmp, "modules"), **(env or {})}, **kw)
 
     def refuses(self, reason, *args, **kw):
         before = self.tree(self.esp)
@@ -155,6 +158,22 @@ class Mkuki(Case):
             self.assertEqual(self.mkuki("--panel", "oled", "--output", self.out).returncode, 0)
         with open(self.out + ".good", "rb") as f:
             self.assertEqual(f.read(), b"known good")
+
+    def test_an_update_waits_for_the_copy(self):
+        copying = os.path.join(self.tmp, "copying")
+        with concurrent.futures.ThreadPoolExecutor(1) as pool:
+            copy = pool.submit(self.mkuki, "--mark-good", "--output", self.out, env={"SLOW": copying})
+            while not os.path.exists(copying):
+                time.sleep(0.01)
+            self.assertEqual(self.mkuki("--panel", "oled", "--output", self.out).returncode, 0)
+        self.assertEqual(copy.result().returncode, 0, copy.result().stderr)
+        with open(self.out + ".good", "rb") as f:
+            self.assertEqual(f.read(), b"known good")
+
+    def test_an_image_that_has_not_started_is_not_kept(self):
+        self.write("run/boot-changed", "")
+        self.assertEqual(self.mkuki("--mark-good", "--output", self.out).returncode, 0)
+        self.assertEqual(os.listdir(self.esp), ["linux.efi"])
 
     def test_board_drivers_are_always_added(self):
         seen = os.path.join(self.tmp, "seen")

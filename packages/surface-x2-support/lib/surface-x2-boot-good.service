@@ -2,7 +2,7 @@
 Description=Keep a copy of the boot image that just started
 Documentation=https://github.com/ryanidk/x2-elite-arch
 ConditionPathExists=/etc/surface-x2/boot.conf
-# surface-x2-update-boot makes this file: then the image is a newer one.
+# surface-x2-update-boot makes this file: then the image is a newer one. surface-x2-mkuki looks again when it is its turn.
 ConditionPathExists=!/run/surface-x2/boot-changed
 RequiresMountsFor=/boot
 After=multi-user.target gdm.service

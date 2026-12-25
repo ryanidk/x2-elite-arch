@@ -371,7 +371,7 @@ def installed(tmp, out, way, passphrase):
                 "locale -a | grep en_US && grep CA /etc/conf.d/wireless-regdom",
             "our entry is first in the firmware's boot order": "efibootmgr | tee /dev/stderr | grep \"^Boot$(efibootmgr | sed -nE 's/BootOrder: (....).*/\\1/p').* Arch Linux ARM\"",
             "the GNOME login screen is up": "timeout 900 sh -c 'until pgrep -x gnome-shell; do sleep 5; done' && systemctl is-active gdm",
-            "the image that started was kept": "sudo cmp /boot/EFI/Linux/arch-surface-x2.efi /boot/EFI/Linux/arch-surface-x2.efi.good",
+            "the image that started was kept": "timeout 900 sh -c 'until sudo test -e /boot/EFI/Linux/arch-surface-x2.efi.good; do sleep 5; done' && sudo cmp /boot/EFI/Linux/arch-surface-x2.efi /boot/EFI/Linux/arch-surface-x2.efi.good",
             "the clock follows Windows only beside it": f"timedatectl show -p LocalRTC | grep {'yes' if way == 'beside' else 'no'}",
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
             "the image that worked is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'last boot image that worked'",
