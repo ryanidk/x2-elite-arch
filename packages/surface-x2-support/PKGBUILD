@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=2
+pkgrel=3
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -18,9 +18,11 @@ optdepends=('arch-install-scripts: surface-x2-install, in the live system'
             'iptsd: touch and pen, if the digitizer needs it'
             'mesa-surface-x2: graphics driver for the Adreno X2-45'
             'qcom-va-driver: hardware video for programs that use VA-API'
-            'pipewire-libcamera: cameras')
+            'pipewire-libcamera: cameras'
+            'kernel-modules-hook: keeps drivers loadable after a kernel update, until the restart'
+            'rtkit: sound without gaps under load')
 makedepends=(alsa-utils git m4 python)
-backup=(etc/chromium-flags.conf)
+backup=(etc/chromium-flags.conf etc/tmpfiles.d/linux-modules-cleanup.conf)
 options=(!strip !debug)
 install=surface-x2-support.install
 _topology=b4c1510fe6686ab8053715a02c34bec875ca5c6c
@@ -48,7 +50,7 @@ package() {
   cd "$startdir"
   local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
   install -Dt "$pkgdir/usr/bin" bin/*
-  install -Dm755 -t "$lib/surface-x2" lib/start-dsp lib/boot-good $up/omarchy-powerprofiles-floor
+  install -Dm755 -t "$lib/surface-x2" lib/start-dsp lib/boot-good $up/omarchy-powerprofiles-floor $up/omarchy-hw-wait-soundwire
   install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power,boot-good}.service "$up/surface-bluetooth-address@.service"
   install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
   install -Dm644 initcpio/live.install "$lib/initcpio/install/surface-x2-live"
@@ -84,8 +86,26 @@ package() {
   install -Dm644 -t "$share/applications" lib/surface-x2-windows.desktop
   # Omarchy's general settings: compressed swap in memory, disks, network, TPM access.
   install -Dm644 $up/90-omarchy-zram.conf "$lib/systemd/zram-generator.conf.d/90-omarchy.conf"
-  install -Dm644 -t "$lib/sysctl.d" $up/99-omarchy-{sysctl,desktop}.conf
+  install -Dm644 -t "$lib/sysctl.d" $up/99-omarchy-{sysctl,desktop,nmi-watchdog}.conf $up/90-omarchy-{arp,file-watchers}.conf
   install -Dm644 -t "$lib/udev/rules.d" $up/60-omarchy-{nvme-tuning,io-scheduler}.rules $up/71-omarchy-tpm-uaccess.rules
+
+  install -Dm644 -t "$lib/tmpfiles.d" $up/omarchy-{thp,zswap,power-profiles}.conf
+  install -Dm644 -t "$pkgdir/etc/tmpfiles.d" $up/linux-modules-cleanup.conf
+  # Power saving makes this Wi-Fi chip slow to answer and saves next to nothing.
+  install -Dm644 -t "$lib/NetworkManager/conf.d" $up/omarchy-wifi-powersave.conf
+  install -Dm644 $up/10-omarchy-oomd.conf "$lib/systemd/oomd.conf.d/10-omarchy.conf"
+  install -Dm644 -t "$lib/systemd/user/app.slice.d" $up/10-oomd.conf
+  for f in tpm2-setup-early pcrproduct pcrlogin@; do
+    install -Dm644 -t "$lib/systemd/system/systemd-$f.service.d" $up/10-omarchy-nvpcr.conf
+  done
+
+  # WirePlumber looks at the sound card and the cameras once, so they must be ready.
+  sed 's/omarchy-hw-aarch64-qualcomm/true/' $up/omarchy-hw-wait-camera-access |
+    install -Dm755 /dev/stdin "$lib/surface-x2/omarchy-hw-wait-camera-access"
+  install -Dm644 -t "$lib/systemd/user/wireplumber.service.d" lib/10-surface-x2-wait.conf
+  for f in client jack; do
+    install -Dm644 -t "$share/pipewire/$f.conf.d" $up/50-omarchy-rtkit.conf
+  done
 
   # The speaker tuning and limiters, and the rule that hides the way around them.
   install -Dm644 -t "$share/pipewire/pipewire.conf.d" $up/50-surface-pro-12th-edition-speakers.conf

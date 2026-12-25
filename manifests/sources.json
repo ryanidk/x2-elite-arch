@@ -4,7 +4,7 @@
     {
       "repo": "https://github.com/omacom/omarchy",
       "ref": "quattro",
-      "commit": "7a14176846f5edd3a3a353bf55f53cb480007848"
+      "commit": "fea278329ffaf72ca67fe2d3f967f874de1effc7"
     },
     {
       "repo": "https://github.com/omacom/omarchy",
@@ -19,7 +19,7 @@
     {
       "repo": "https://github.com/omacom/omarchy-pkgs",
       "ref": "master",
-      "commit": "a66ab2e87a21d53ab90b972958cb7221a71d2e9a"
+      "commit": "76b1f324a1d347eab44b507808c530d855738950"
     },
     {
       "repo": "https://github.com/omacom/omarchy-pkgs",
@@ -83,7 +83,7 @@
     }
   ],
   "packages": {
-    "linux-omarchy": "7.3.8-32",
+    "linux-omarchy": "7.3.8-36",
     "linux-omarchy-dtbs": "7.3-196",
     "microsoft-surface-pro-12th-edition-support": "1-7",
     "microsoft-surface-pro-12th-edition-firmware": "20261208-1",

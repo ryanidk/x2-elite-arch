@@ -88,7 +88,11 @@ install -Dm644 "$here/pacman-keys.service" -t "$root/etc/systemd/system"
 unit() { inside systemctl --root=/ "$@"; }
 # The base system switches sshd on, and GNOME brings it back.
 unit disable sshd.service systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
-unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service power-profiles-daemon.service pacman-keys.service gdm.service
+unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service power-profiles-daemon.service pacman-keys.service gdm.service \
+  systemd-oomd.service linux-modules-cleanup.service ufw.service
+# As in Omarchy: programs reach out, nothing reaches in.
+sed -i "s/^ENABLED=no$/ENABLED=yes/" "$root/etc/ufw/ufw.conf"
+grep -qx "ENABLED=yes" "$root/etc/ufw/ufw.conf"
 
 step 'live settings'
 # They go to a folder of their own, which the start-up image lays over the

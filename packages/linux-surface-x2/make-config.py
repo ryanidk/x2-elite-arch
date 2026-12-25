@@ -34,7 +34,8 @@ def read_trim():
     for line in open(TRIM):
         line = line.split("#", 1)[0].strip()
         if line.startswith("keep "):
-            keep.update("CONFIG_" + s for s in line.split()[1:])
+            for s in line.split()[1:]:
+                keep.add(s if s.endswith("/") else "CONFIG_" + s)
         elif line:
             drop.append(line)
     return drop, keep
@@ -82,6 +83,7 @@ def main():
         return
     tree, src, dst = sys.argv[1:4]
     drop, keep = read_trim()
+    keep_dirs = tuple(k for k in keep if k.endswith("/"))
     where = defining_dirs(tree)
     values = read_config(src)
     dropped = 0
@@ -89,6 +91,8 @@ def main():
         if val not in ("y", "m") or sym in keep or sym in policy:
             continue
         files = where.get(sym, ())
+        if any(f.startswith(keep_dirs) for f in files):
+            continue
         if files and all(any(f.startswith(d) for d in drop) for f in files):
             values[sym] = "n"
             dropped += 1

@@ -242,6 +242,10 @@ def live(tmp, out):
             "nothing listens for logins": "! pgrep sshd",
             "detection refuses this machine": "surface-x2-detect 2>&1 | tee /dev/stderr | grep -qi 'panel'; test ${PIPESTATUS[0]} = 1",
             "the health check reports the wrong machine": "surface-x2-check >/tmp/check; test $? = 1 && grep '^FAIL  device tree: booted with' /tmp/check",
+            "the firewall is on": "sudo ufw status verbose | tee /dev/stderr | grep 'deny (incoming)'",
+            "Wi-Fi power saving is off": "NetworkManager --print-config | grep -x 'wifi.powersave=2'",
+            "memory is compressed once, large pages on request": "grep N /sys/module/zswap/parameters/enabled && "
+                "grep '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled",
             "programs run at the lowest speed of the balanced profile": "sleep 2; uclampset -p $$ | tee /dev/stderr | grep -q 'min: 768'",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
@@ -356,6 +360,11 @@ def installed(tmp, out, way, passphrase):
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
             "the image that worked is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'last boot image that worked'",
             "no service failed to keep it": "systemctl show -p Result surface-x2-boot-good | grep success",
+            "the firewall is on": "sudo ufw status verbose | tee /dev/stderr | grep 'deny (incoming)'",
+            "Wi-Fi power saving is off": "NetworkManager --print-config | grep -x 'wifi.powersave=2'",
+            "memory is compressed once, large pages on request": "grep N /sys/module/zswap/parameters/enabled && "
+                "grep '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled",
+            "memory settings follow the size of the memory": "sysctl -n vm.swappiness | grep -x 100 && grep '\\[zstd\\]' /sys/block/zram0/comp_algorithm",
             "the file system is healthy": "sudo btrfs device stats --check /",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }.items():

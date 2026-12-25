@@ -7,12 +7,13 @@ sys=${SURFACE_X2_SYSFS:-/sys}
 proc=${SURFACE_X2_PROC:-/proc}
 
 grep -qzFx microsoft,surface-pro-12th-edition "$proc/device-tree/compatible" 2>/dev/null || exit 0
-status=0
+status=0 audio=0
 for rproc in "$sys"/class/remoteproc/remoteproc*; do
   [[ -r $rproc/state ]] || continue
   name=$(<"$rproc/name") state=$(<"$rproc/state")
   # UEFI already runs the USB-C processor. The kernel only attaches to it, also
   # after a crash (patch 9012), so there is nothing to start here.
+  [[ $name != lpass ]] || audio=1
   [[ $state == offline && $name != soccp ]] || { echo "$name: $state"; continue; }
   if echo start >"$rproc/state"; then
     echo "$name: started"
@@ -20,5 +21,10 @@ for rproc in "$sys"/class/remoteproc/remoteproc*; do
     echo "$name: could not be started" >&2
     status=1
   fi
+done
+# The sound card follows a moment later. WirePlumber looks at it once, at login.
+for ((i = 0; audio && status == 0 && i < ${SURFACE_X2_WAIT:-100}; i++)); do
+  [[ ! -e $proc/asound/card0 ]] || break
+  sleep 0.1
 done
 exit $status

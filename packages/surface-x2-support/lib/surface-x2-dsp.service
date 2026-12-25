@@ -2,7 +2,7 @@
 Description=Start the Surface Pro audio and compute processors
 ConditionPathExists=/sys/class/remoteproc
 After=systemd-udev-trigger.service local-fs.target
-Before=sound.target
+Before=sound.target display-manager.service
 
 [Service]
 Type=oneshot

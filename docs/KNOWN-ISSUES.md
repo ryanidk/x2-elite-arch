@@ -23,6 +23,8 @@
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings.
 - Pen input is unconfirmed for the ELAN digitizer. Touch is reported to work upstream.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
+- The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
+  example `sudo ufw allow ssh`.
 - One USB-C plug direction may run at USB 2 speed in safe mode.
 - A start copies the whole system from the stick, which can take a minute.
 - `pacman` works after the signing keys are made, about a minute after the start. The package list must be fetched first

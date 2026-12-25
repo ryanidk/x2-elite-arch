@@ -4,6 +4,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 from common import SETTINGS_OFF, SETTINGS_ON, REPO, SUPPORT, Case, edid
 
@@ -35,13 +36,13 @@ class LiveHook(Case):
 
 
 class StartDsp(Case):
-    def start(self, compatible, state="offline"):
+    def start(self, compatible, state="offline", wait="0"):
         self.write("proc/device-tree/compatible", compatible)
         for i, name in enumerate(("soccp", "lpass", "cdsp")):
             self.write(f"sys/class/remoteproc/remoteproc{i}/name", name + "\n")
             self.write(f"sys/class/remoteproc/remoteproc{i}/state", state + "\n")
         r = self.run_tool("bash", f"{SUPPORT}/lib/start-dsp", env={
-            "SURFACE_X2_SYSFS": self.tmp + "/sys", "SURFACE_X2_PROC": self.tmp + "/proc"})
+            "SURFACE_X2_SYSFS": self.tmp + "/sys", "SURFACE_X2_PROC": self.tmp + "/proc", "SURFACE_X2_WAIT": wait})
         self.assertEqual(r.returncode, 0, r.stderr)
         out = []
         for i in range(3):
@@ -51,6 +52,15 @@ class StartDsp(Case):
 
     def test_starts_all_but_the_usb_c_processor(self):
         self.assertEqual(self.start(BOARD), ["offline", "start", "start"])
+
+    def test_waits_for_the_sound_card(self):
+        began = time.monotonic()
+        self.start(BOARD, wait="5")
+        self.assertGreater(time.monotonic() - began, 0.5)
+        self.write("proc/asound/card0/id", "x\n")
+        began = time.monotonic()
+        self.start(BOARD, wait="100")
+        self.assertLess(time.monotonic() - began, 5)
 
     def test_leaves_running_processors_alone(self):
         self.assertEqual(self.start(BOARD, "running"), ["running"] * 3)

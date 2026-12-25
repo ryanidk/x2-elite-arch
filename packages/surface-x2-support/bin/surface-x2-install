@@ -288,6 +288,14 @@ def configure(a, panel, esp, root, crypt, windows):
     write("/etc/sudoers.d/wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
     if country:
         write("/etc/conf.d/wireless-regdom", f'WIRELESS_REGDOM="{country}"\n')
+    # As in Omarchy: the memory settings follow the size of the memory.
+    with open("/proc/meminfo") as f:
+        gib = int(re.search(r"^MemTotal:\s+(\d+)", f.read(), re.M)[1]) / 1024 ** 2
+    if gib <= 17:
+        write("/etc/systemd/zram-generator.conf.d/95-surface-x2-memory.conf", "[zram0]\nzram-size = ram\ncompression-algorithm = zstd\n")
+        write("/etc/sysctl.d/99-surface-x2-memory.conf", "vm.swappiness=100\n")
+    else:
+        write("/etc/sysctl.d/99-surface-x2-memory.conf", f"vm.watermark_scale_factor={50 if gib <= 34 else 25 if gib <= 68 else 10}\n")
     # As in Omarchy: Bluetooth LE controllers keep their pairing.
     bluetooth = TARGET + "/etc/bluetooth/main.conf"
     if os.path.exists(bluetooth):

@@ -769,4 +769,13 @@
 3119-media-qcom-camss-csiphy-Lower-the-settle-count-on-Galaxy-Book4-Edge-16.patch
 3120-ASoC-qcom-x1e80100-raise-the-Zenbook-A14-UX3407NA-dig.patch
 3121-ASoC-wsa884x-apply-3S-4-ohm-profile-on-Zenbook-A14-U.patch
+3122-tpm-qcom-spss-Do-not-block-suspend-when-the-SPSS-tra.patch
+3123-tpm-qcom-spss-Leave-a-gap-between-SPSS-doorbells.patch
 3124-drm-msm-dpu-Don-t-reuse-an-SSPP-that-another-CRTC-still-scans-out.patch
+3125-media-iris-support-decode-order-output-on-HFI-gen2.patch
+3126-media-iris-allow-larger-capture-buffer-pools-on-HFI-.patch
+3127-media-iris-Preserve-timestamps-on-error-buffers.patch
+3128-media-iris-Recycle-decoder-buffers-for-non-display-p.patch
+3135-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
+3136-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
+3137-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch

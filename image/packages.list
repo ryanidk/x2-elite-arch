@@ -15,10 +15,12 @@ efibootmgr
 gnome-disk-utility
 systemd-ukify
 zram-generator
+kernel-modules-hook
 # network and Bluetooth
 bluez
 bluez-utils
 networkmanager
+ufw
 wpa_supplicant
 # graphics (the driver is packages/mesa-surface-x2)
 brightnessctl
@@ -43,6 +45,7 @@ pipewire-alsa
 pipewire-jack
 pipewire-libcamera
 pipewire-pulse
+rtkit
 wireplumber
 # looking at the hardware
 dmidecode
