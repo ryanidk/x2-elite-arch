@@ -18,7 +18,7 @@ Run on 2026-12-25, on the OLED build of the current sources: kernel package 7.3.
 | ShellCheck | Clean |
 | `make audit`, kernel package | 51 checks, 0 failed |
 | `make verify-image`, OLED image | 69 checks, 0 failed |
-| `make vm-test`, OLED image | 12 of 13 cases passed. The last one, installing over the whole disk, passed its 18 checks of the installed system. Its final step, repairing a broken update, stopped at a mistake in the test and is being repeated |
+| `make vm-test`, OLED image | 13 of 13 cases passed: 22 checks in the live system, 18 after installing beside Windows, 19 after erasing the disk. Erasing failed at first because the last step of the test listed a folder only root may read. It passed on the same image after the test was corrected |
 | `make sbom` | 650 entries |
 | Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
@@ -42,6 +42,6 @@ whether the tablet starts.
 | B Build | Done for OLED |
 | C Automated checks | Done for OLED |
 | D Safety review | Done for OLED. No P0 or P1 in the [risk register](RISK-REGISTER.md) is open in software. R9 and R10 are the owner's preparations |
-| E External boot candidate | Waits for the last test in a virtual machine |
+| E External boot candidate | Reached for OLED |
 | F Tried on the tablet | Not started. Needs the owner's explicit go-ahead |
 | G Installation | Installer done and tested in virtual machines, with both ways to install. On the tablet: not started, needs the owner's own decision |

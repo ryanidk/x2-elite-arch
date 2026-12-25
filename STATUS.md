@@ -1,14 +1,13 @@
 # Status
 
-**Buildable. It has never run on a Surface Pro 12.**
+**External boot candidate for the OLED model. It has never run on a Surface Pro 12.**
 
-One test is still running: repairing a broken update after an installation over the whole disk. Everything else that does not
-need the tablet passed. If that passes too, this is an external boot candidate for the OLED model.
+The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
 
 | | |
 |---|---|
-| Phase | Last test running |
-| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD |
+| Phase | All checks that do not need the tablet are done |
+| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD, repair after a broken update |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
