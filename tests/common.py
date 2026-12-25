@@ -9,7 +9,7 @@ SUPPORT = os.path.join(REPO, "packages/surface-x2-support")
 # Kernel options that must stay off, and those an installed system or the TPM needs.
 # Listed apart from config.policy on purpose.
 SETTINGS_OFF = ("THERMAL_EMULATION",)
-SETTINGS_ON = {"QCOM_SPSS_NVM": "y", "TCG_QCOM_SPSS": "y", "RPMSG_QCOM_GLINK_SPSS": "y", "QCOM_QSEECOM_UEFISECAPP": "y", "EFIVAR_FS": "y",
+SETTINGS_ON = {"QCOM_SPSS_NVM": "y", "TCG_QCOM_SPSS": "y", "RPMSG_QCOM_GLINK_SPSS": "y", "QCOM_QSEECOM_UEFISECAPP": "y", "EFIVAR_FS": "y", "RTC_DRV_EFI": "y",
                "BLK_DEV_NVME": "m", "BTRFS_FS": "y", "DM_CRYPT": "m", "ZRAM": "m"}
 SKU = "Surface_Pro_13in_12th_Ed_Snapdragon_2076"
 

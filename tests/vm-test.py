@@ -136,6 +136,17 @@ class Machine:
     def type(self, text):
         self.serial.sendall(text.encode())
 
+    def prompt(self):
+        """Wait for the shell. When sudo ends it throws away what was typed ahead."""
+        for _ in range(12):
+            self.type("echo READY-$((40+2))\n")
+            try:
+                self.wait("READY-42", 10)
+                return
+            except AssertionError:
+                pass
+        raise AssertionError("the shell does not answer")
+
     def sh(self, command, seconds=60):
         self.type(f"{command}; echo END-$?-END\n")
         start = self.seen
@@ -237,6 +248,7 @@ def live(tmp, out):
             "UEFI variables can be read": "ls /sys/firmware/efi/efivars | grep -q BootOrder",
             "UEFI variables can be written": "sudo efibootmgr --create --disk /dev/nvme0n1 --part 1 --label Test --loader '\\\\x.efi' && "
                 "n=$(efibootmgr | sed -nE 's/^Boot(....)\\*? Test.*/\\1/p') && sudo efibootmgr -b $n -B && ! efibootmgr | grep Test",
+            "the clock is read": f"test $(($(date +%s) - {int(time.time())})) -ge 0 && test $(($(date +%s) - {int(time.time())})) -lt 7200",
             "Windows' clock is left alone": "timedatectl show -p LocalRTC | grep yes",
             "root and alarm cannot log in": "! getent passwd alarm && sudo passwd -S root | grep -q ' L'",
             "nothing listens for logins": "! pgrep sshd",
@@ -256,7 +268,7 @@ def live(tmp, out):
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "
                 "gsettings get org.gnome.desktop.screensaver lock-enabled | grep false && "
                 "gsettings get org.gnome.desktop.media-handling automount | grep false",
-            "the installer stops without a yes": "echo no | sudo surface-x2-install 2>&1 | tee /dev/stderr | grep 'nothing was changed'",
+            "the installer stops without a yes": "{ ! echo no | sudo surface-x2-install 2>&1; } | tee /dev/stderr | grep 'nothing was changed'",
         }
         # Only the desktop may change the profile, not this console, so the user's service manager asks, as for GNOME's slider.
         checks["the lowest speed follows the power profile"] = (
@@ -315,11 +327,13 @@ def installed(tmp, out, way, passphrase):
                 m.type("\x03")
                 m.wait("were removed again", 300)
                 m.wait("Stopped", 60)
+                m.prompt()
                 status, output = m.sh("sync; test $(lsblk -nro NAME /dev/nvme0n1 | wc -l) = 4 && ! findmnt /run/surface-x2-target && test ! -e /dev/mapper/root")
                 assert status == 0, output
         m.wait("6/6", 1800)
         m.wait("Installed\\. Unplug|surface-x2-install: .*", 1200)
         assert "Installed. Unplug" in m.text, m.text[-1500:]
+        m.prompt()
         m.type("sudo poweroff\n")
         m.wait_for_end(300)
     finally:
@@ -347,7 +361,9 @@ def installed(tmp, out, way, passphrase):
         m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail")
         bad = []
         for name, command in {
-            "sudo asks for the password": "! sudo -n true 2>/dev/null && echo secret1 | sudo -S -v",
+            "sudo asks for the password": "! sudo -n true 2>/dev/null && "
+                # Asked once: the checks take longer than sudo remembers.
+                "echo secret1 | sudo -S sh -c 'echo Defaults timestamp_timeout=-1 >/etc/sudoers.d/test' && echo secret1 | sudo -S -v",
             "it runs from the SSD": f"findmnt -no SOURCE / | grep '{'mapper/root' if passphrase else 'nvme0n1p2'}' && findmnt -no FSTYPE / | grep btrfs && "
                 "findmnt /home && findmnt -no FSTYPE /boot | grep vfat",
             "nothing of the live system is left": "! getent passwd live && ! sudo ls /etc/sudoers.d/live /usr/lib/surface-x2/live 2>/dev/null && ! ls -d /home/live",
@@ -380,7 +396,10 @@ def installed(tmp, out, way, passphrase):
             status, output = m.sh("sudo sha256sum /boot/EFI/Linux/*.good | cut -c1-64 >~/good && sudo truncate -s 100000 /boot/EFI/Linux/arch-surface-x2.efi && "
                                   "sudo bootctl set-oneshot previous.conf && sync")
             assert status == 0, output
-            m.type("sudo reboot\n")
+            m.type("sudo poweroff\n")
+            m.wait_for_end(300)
+            m.stop()
+            m = Machine(tmp, None, ssd=ssd, screen=True)
             m.wait("testbox login:", 900)
             m.type("alex\n")
             m.wait("Password:", 120)
