@@ -1,0 +1,15 @@
+[Unit]
+Description=Keep a copy of the boot image that just started
+Documentation=https://github.com/ryanidk/x2-elite-arch
+ConditionPathExists=/etc/surface-x2/boot.conf
+# surface-x2-update-boot makes this file: then the image is a newer one.
+ConditionPathExists=!/run/surface-x2/boot-changed
+RequiresMountsFor=/boot
+After=multi-user.target gdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/surface-x2/boot-good
+
+[Install]
+WantedBy=graphical.target

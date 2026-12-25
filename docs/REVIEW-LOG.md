@@ -116,3 +116,20 @@ WebGPU settings, on 2026-12-24, and compared them with Omarchy's files. No P0.
 
 This cycle replaces two earlier decisions. The speakers are now on, because the owner reports that they work on this same tablet
 with the same limiters, and the power profile driver is back, because GNOME's slider needs it.
+
+## Cycle 5: installation
+
+An eleventh reviewer read the installer and the boot image updates on 2026-12-25, and ran the partitioning part with the real
+`sfdisk` on image files, with 512 and 4096 byte sectors. Every existing partition stayed as it was. No P0.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | If only the last unmounting failed, the finished system was removed again | Nothing is removed once it is complete. Partitions in use are never removed. Unit tests for a failure at every step |
+| P1 | "Previous boot image" could be one that never started, after two updates without a restart or a repair from the stick | A copy is made only after a good start, and only that one is in the menu. A VM case breaks the current image |
+| P1 | The text said the project never changes the TPM. In an installed system systemd does, a little | Said plainly (R1). Kept on, because Omarchy has it on and the owner asked for the same |
+| P2 | Closing the window, or Ctrl+C twice, left half-made partitions, and the next run told the user to shrink Windows more | Handled, and leftovers are named. VM case for the second |
+| P2 | Closing the cover could put the tablet to sleep while it installs | Prevented |
+| P2 | A damaged boot partition stopped the start in a shell nobody can enter | It starts without it |
+| P3 | After a kernel update the kept image has no matching modules | Documented in [ROLLBACK.md](ROLLBACK.md) |
+| P3 | A user name like `games` failed after the whole copy; an old boot entry counted as the new one; a mouse's battery counted as the tablet's; a passphrase with accents could be set but not typed at the start; a disk of exactly 32 GB was erased and then refused | Fixed |
+| P3 | Repair steps did not bring back a missing loader or entry | Added to [RECOVERY.md](../RECOVERY.md) |

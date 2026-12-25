@@ -48,8 +48,8 @@ package() {
   cd "$startdir"
   local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
   install -Dt "$pkgdir/usr/bin" bin/*
-  install -Dm755 -t "$lib/surface-x2" lib/start-dsp $up/omarchy-powerprofiles-floor
-  install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power}.service "$up/surface-bluetooth-address@.service"
+  install -Dm755 -t "$lib/surface-x2" lib/start-dsp lib/boot-good $up/omarchy-powerprofiles-floor
+  install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power,boot-good}.service "$up/surface-bluetooth-address@.service"
   install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
   install -Dm644 initcpio/live.install "$lib/initcpio/install/surface-x2-live"
   # Used by surface-x2-mkuki only: in mkinitcpio.conf.d it would break the

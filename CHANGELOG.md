@@ -3,7 +3,7 @@
 ## Unreleased
 
 - `surface-x2-install` installs to the internal SSD: into free space beside Windows, or on the whole disk. Btrfs, optional
-  encryption, systemd-boot, boot images kept up to date by pacman.
+  encryption, systemd-boot, boot images kept up to date by pacman, and a copy of the last one that worked in the menu.
 - Everything Omarchy enables is enabled: the internal SSD, writable UEFI variables, the TPM with its storage, the clock,
   the battery alarm, compressed swap in memory, its disk and network settings. Earlier builds had these off.
 - "Restart into Windows" in the installed system.

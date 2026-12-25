@@ -1,0 +1,7 @@
+#!/bin/bash
+# The system has started. If it did so from the normal boot image, and not from
+# the copy in the start menu, make that image the new copy.
+set -euo pipefail
+entry=/sys/firmware/efi/efivars/LoaderEntrySelected-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
+[[ $(tail -c +5 "$entry" | tr -d '\0') == arch-surface-x2.efi ]] || exit 0
+exec surface-x2-mkuki --mark-good --output /boot/EFI/Linux/arch-surface-x2.efi

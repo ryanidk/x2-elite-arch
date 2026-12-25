@@ -292,14 +292,27 @@ def installed(tmp, out, way, passphrase):
     m = Machine(tmp, make_stick(tmp, out), ssd=ssd)
     try:
         boot(m)
-        m.type("sudo surface-x2-install\n")
-        for question, answer in [
+        answers = [
             ("All three", "yes"), ("How", way), ("user name", "alex"), ("Password", "secret1"), ("Again", "secret1"),
             ("computer", "testbox"), ("Time zone", "America/Vancouver"), ("Language", ""), ("Keyboard", ""), ("Encrypt", "yes" if passphrase else "no"),
             *([("Passphrase", passphrase), ("Again", passphrase)] if passphrase else []),
-            ("Type \"[^\"]*\" to start", "install" if way == "beside" else "erase nvme0n1")]:
-            m.wait(question + ".*: ", 120)
-            m.type(answer + "\n")
+            ("Type \"[^\"]*\" to start", "install" if way == "beside" else "erase nvme0n1")]
+        for stop in [True, False] if way == "beside" else [False]:
+            m.type("sudo surface-x2-install\n")
+            for question, answer in answers:
+                m.wait(question + ".*: ", 120)
+                m.type(answer + "\n")
+            if stop:
+                # Interrupted twice while it copies: the new partitions go, and nothing else.
+                m.wait("4/6", 900)
+                time.sleep(5)
+                m.type("\x03")
+                m.wait("Cleaning up", 120)
+                m.type("\x03")
+                m.wait("were removed again", 300)
+                m.wait("Stopped", 60)
+                status, output = m.sh("sync; test $(lsblk -nro NAME /dev/nvme0n1 | wc -l) = 4 && ! findmnt /run/surface-x2-target && test ! -e /dev/mapper/root")
+                assert status == 0, output
         m.wait("6/6", 1800)
         m.wait("Installed\\. Unplug|surface-x2-install: .*", 1200)
         assert "Installed. Unplug" in m.text, m.text[-1500:]
@@ -338,8 +351,11 @@ def installed(tmp, out, way, passphrase):
                 "locale -a | grep en_US && grep CA /etc/conf.d/wireless-regdom",
             "our entry is first in the firmware's boot order": "efibootmgr | tee /dev/stderr | grep \"^Boot$(efibootmgr | sed -nE 's/BootOrder: (....).*/\\1/p').* Arch Linux ARM\"",
             "the GNOME login screen is up": "timeout 900 sh -c 'until pgrep -x gnome-shell; do sleep 5; done' && systemctl is-active gdm",
+            "the image that started was kept": "sudo cmp /boot/EFI/Linux/arch-surface-x2.efi /boot/EFI/Linux/arch-surface-x2.efi.good",
+            "the clock follows Windows only beside it": f"timedatectl show -p LocalRTC | grep {'yes' if way == 'beside' else 'no'}",
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
-            "the image before is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'previous boot image'",
+            "the image that worked is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'last boot image that worked'",
+            "no service failed to keep it": "systemctl show -p Result surface-x2-boot-good | grep success",
             "the file system is healthy": "sudo btrfs device stats --check /",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }.items():
@@ -349,6 +365,24 @@ def installed(tmp, out, way, passphrase):
         m.qmp("screendump", filename=f"{tmp}/desktop.ppm", device="gpu")
         shutil.copyfile(f"{tmp}/desktop.ppm", f"/tmp/vm-{way}.ppm")
         assert not bad, ", ".join(bad)
+        if way == "erase":
+            # A broken update: the copy that worked starts instead, and can repair it.
+            status, output = m.sh("sudo sha256sum /boot/EFI/Linux/*.good | cut -c1-64 >~/good && sudo truncate -s 100000 /boot/EFI/Linux/arch-surface-x2.efi && "
+                                  "sudo bootctl set-oneshot previous.conf && sync")
+            assert status == 0, output
+            m.type("sudo reboot\n")
+            m.wait("testbox login:", 900)
+            m.type("alex\n")
+            m.wait("Password:", 120)
+            m.type("secret1\n")
+            m.wait(r"\$ ", 180)
+            m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail; echo secret1 | sudo -S -v")
+            status, output = m.sh("sudo bootctl status 2>/dev/null | grep -A3 'Current Boot Loader Entry\\|Current Entry' ; "
+                                  "timeout 900 sh -c 'while systemctl is-active -q surface-x2-boot-good || systemctl list-jobs | grep -q boot-good; do sleep 5; done'; "
+                                  "sudo surface-x2-update-boot && test $(sudo stat -c %s /boot/EFI/Linux/arch-surface-x2.efi) -gt 9999999 && "
+                                  "sudo sha256sum /boot/EFI/Linux/*.good | cut -c1-64 | cmp - ~/good", 1200)
+            print(f"  {'ok  ' if status == 0 else 'FAIL'} {way}: the copy that worked starts and repairs a broken boot image", flush=True)
+            assert status == 0, output
         m.type("sudo poweroff\n")
         m.wait_for_end(300)
     finally:

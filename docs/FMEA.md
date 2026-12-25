@@ -23,7 +23,7 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | UEFI boot entries damaged | Tablet does not find its system | Volume Down starts a stick, recovery stick, only one entry is added | 3 | 1 | 2 | 6 |
 | Installation stops half-way beside Windows | Space not usable | New partitions are removed again, Windows' are not touched | 2 | 2 | 1 | 4 |
 | Wrong disk or mode chosen | Files lost | Only internal unused disks are listed, typed words, backup | 5 | 1 | 1 | 5 |
-| Update makes a boot image that does not start | Linux does not start | "Previous boot image" in the start menu | 2 | 2 | 1 | 4 |
+| Update makes a boot image that does not start | Linux does not start | "Last boot image that worked" in the start menu | 2 | 2 | 1 | 4 |
 | TPM storage misbehaves | BitLocker asks for the key | Omarchy's tested driver, recovery key | 4 | 1 | 2 | 8 |
 | UEFI refuses the unsigned loader | Windows starts | Expected with Secure Boot on; nothing changes | 1 | 4 | 1 | 4 |
 | Battery runs empty | Sudden power-off, only memory is lost | Level in the check | 1 | 3 | 2 | 6 |

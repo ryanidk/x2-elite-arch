@@ -23,7 +23,7 @@ download server: build them again with [BUILD.md](../BUILD.md), copy them to the
 sudo pacman -U *.pkg.tar.zst
 ```
 
-The boot image is built again by itself, and the one before stays in the start menu. pacman refuses an LLVM update that
+The boot image is built again by itself, and the last one that worked stays in the start menu. pacman refuses an LLVM update that
 would break the graphics driver, until you install one built for it.
 
 ## Building again

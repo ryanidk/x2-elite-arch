@@ -2,7 +2,10 @@
 import importlib.machinery
 import importlib.util
 import os
+import re
+import signal
 import subprocess
+import time
 import unittest
 from unittest import mock
 
@@ -159,10 +162,101 @@ class Partitioning(Case):
         self.assertEqual([p["uuid"] for p in t["partitions"]], ["U1", "U2", "U3", "U4"])
 
 
+class CleanUp(Case):
+    """What happens to the new partitions when a step fails."""
+
+    def go(self, fail_at, error=install.Stop("no"), way="beside", busy=False):
+        t, state = table(*Plan.WINDOWS), {"mounted": False}
+
+        def run(*args, **kw):
+            line = " ".join(args)
+            self.log.append(line)
+            if args[0] == "sfdisk" and "--append" in args:
+                t["partitions"] += [{"node": f"/dev/nvme0n1p{n}", "start": 0, "size": 1, "type": "T", "uuid": i} for n, i in zip((5, 6), self.ids)]
+            if args[0] == "sfdisk" and "--delete" in args:
+                t["partitions"] = [p for p in t["partitions"] if p["node"] != f"/dev/nvme0n1p{args[3]}"]
+            if args[0] == "mount":
+                state["mounted"] = True
+            if args[0] == "umount" and not busy:
+                state["mounted"] = False
+            if fail_at and re.search(fail_at, line):
+                raise error
+            return ""
+        self.log, self.ids = [], ["AAAA", "BBBB"]
+        real = os.path.exists
+        with mock.patch.multiple(install, run=run, TARGET=self.tmp, LOWER=self.tmp, read_table=lambda d: t, listen=mock.DEFAULT, configure=mock.DEFAULT,
+                                 write=mock.DEFAULT, device_of=lambda i: "/dev/nvme0n1p" + ("5" if i == "aaaa" else "6"),
+                                 boot_entry=mock.DEFAULT) as did, \
+                mock.patch.object(install.uuid, "uuid4", side_effect=self.ids), mock.patch.object(install.subprocess, "Popen"), \
+                mock.patch.object(install.shutil, "rmtree"), mock.patch.object(install.shutil, "copy"), mock.patch.object(install.time, "sleep"), \
+                mock.patch.object(install.os, "makedirs"), mock.patch("builtins.open", mock.mock_open()), \
+                mock.patch.object(install.os.path, "ismount", side_effect=lambda p: state["mounted"]), \
+                mock.patch.object(install.os.path, "exists", side_effect=lambda p: p != "/dev/mapper/root" and real(p)), mock.patch("builtins.print") as said:
+            try:
+                install.install("/dev/nvme0n1", way, t, *install.free_space(t), {"passphrase": None}, "none")
+                self.error = None
+            except BaseException as e:
+                self.error = e
+        self.did, self.said = did, " ".join(str(c.args[0]) for c in said.call_args_list if c.args)
+        return [p["uuid"] for p in t["partitions"]]
+
+    def test_every_step_can_fail(self):
+        for step in ("mkfs.fat", "mkfs.btrfs", "subvolume", "^cp ", "bootctl", "update-boot", "^sync"):
+            for error in (install.Stop("no"), KeyboardInterrupt()):
+                self.assertEqual(self.go(step, error), ["U1", "U2", "U3", "U4"], step)
+                self.assertIs(self.error, error)
+                self.assertIn("were removed again", self.said)
+                self.did["boot_entry"].assert_not_called()
+
+    def test_finished_system_is_never_removed(self):
+        self.assertEqual(self.go(None, busy=True), ["U1", "U2", "U3", "U4", "AAAA", "BBBB"])
+        self.assertIsNone(self.error)
+        self.assertIn("complete but still in use", self.said)
+        self.assertFalse([c for c in self.log if "--delete" in c])
+
+    def test_partitions_in_use_are_left(self):
+        self.assertIn("AAAA", self.go("^cp ", busy=True))
+        self.assertIn("still in use", self.said)
+        self.assertFalse([c for c in self.log if "--delete" in c])
+
+    def test_erase_removes_nothing_afterwards(self):
+        self.go("^cp ", way="erase")
+        self.assertFalse([c for c in self.log if "--delete" in c])
+
+    def test_signals_stop_the_work_but_not_the_clean_up(self):
+        old = {n: signal.getsignal(n) for n in install.SIGNALS}
+        try:
+            install.listen(True)
+            for number, error in ((signal.SIGINT, KeyboardInterrupt), (signal.SIGHUP, install.Stop), (signal.SIGTERM, install.Stop)):
+                with self.assertRaises(error):
+                    os.kill(os.getpid(), number)
+                    time.sleep(1)
+            install.listen(False)
+            for number in install.SIGNALS:
+                os.kill(os.getpid(), number)
+        finally:
+            for number, handler in old.items():
+                signal.signal(number, handler)
+
+
+class BootEntry(Case):
+    def entry(self, before, after):
+        answers = iter((before, "", after))
+        with mock.patch.object(install, "run", side_effect=lambda *a, **k: next(answers)), mock.patch("builtins.print"):
+            return install.boot_entry("/dev/nvme0n1", "/dev/nvme0n1p5")
+
+    def test_only_a_new_first_entry_counts(self):
+        old = "BootOrder: 0000,0001\nBoot0000* Windows Boot Manager\tHD(1)\nBoot0001* Arch Linux ARM\tHD(5)\n"
+        self.assertTrue(self.entry(old, old.replace("0000,0001", "0002,0000,0001") + "Boot0002* Arch Linux ARM\tHD(5)\n"))
+        self.assertFalse(self.entry(old, old))
+        self.assertFalse(self.entry(old, old.replace("0000,0001", "0001,0000")))
+        self.assertFalse(self.entry(old, old + "Boot0002* Arch Linux ARM\tHD(5)\n"))
+
+
 class UpdateBoot(Case):
     def update(self, *args):
         return self.run_tool("bash", f"{SUPPORT}/bin/surface-x2-update-boot", *args, env={
-            "SURFACE_X2_CONF": self.tmp + "/boot.conf", "SURFACE_X2_BOOT": self.tmp + "/boot", "SURFACE_X2_CMDLINE": self.tmp + "/cmdline",
+            "SURFACE_X2_CONF": self.tmp + "/boot.conf", "SURFACE_X2_BOOT": self.tmp + "/boot", "SURFACE_X2_CMDLINE": self.tmp + "/cmdline", "SURFACE_X2_RUN": self.tmp + "/run",
             "PATH": f"{self.tmp}/bin:{os.environ['PATH']}"})
 
     def test_arguments(self):
@@ -175,6 +269,7 @@ class UpdateBoot(Case):
         os.makedirs(self.tmp + "/boot/EFI/Linux")
         r = self.update("--hook")
         self.assertEqual(r.stdout, f"<--panel><lcd><--output><{self.tmp}/boot/EFI/Linux/arch-surface-x2.efi><--cmdline><root=UUID=1 rw quiet>")
+        self.assertTrue(os.path.exists(self.tmp + "/run/boot-changed"), "an image that has not started is not kept as a good one")
 
 
 if __name__ == "__main__":

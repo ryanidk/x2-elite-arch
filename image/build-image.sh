@@ -125,6 +125,8 @@ step 'clean up'
 cp "$work/pacman.conf" "$root/etc/pacman.conf"
 rm -rf "${root:?}/etc/pacman.d/gnupg" "${root:?}/etc/pacman.d/hooks" "${root:?}/packages"
 find "${root:?}/var/log" "${root:?}/var/lib/pacman/sync" -type f -delete
+# The base system's own kernel files. Boot images are kept elsewhere.
+find "${root:?}/boot" -mindepth 1 -delete
 qcom=${root:?}/usr/lib/firmware/qcom
 find "$qcom" -mindepth 1 ! -path "$qcom/gen80100*" ! -path "$qcom/vpu*" ! -path "$qcom/glymur" \
   ! -path "$qcom/glymur/microsoft*" ! -path "$qcom/glymur/surface-pro-12th-edition*" \

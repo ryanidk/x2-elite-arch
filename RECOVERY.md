@@ -26,7 +26,7 @@ Microsoft's own instructions and recovery images are at <https://support.microso
 
 | Problem | What to do |
 |---|---|
-| It does not start after an update | Choose "Arch Linux ARM, previous boot image" in the start menu (press a key when it shows) |
+| It does not start after an update | Choose "Arch Linux ARM, last boot image that worked" in the start menu (press a key when it shows). Then run `sudo surface-x2-update-boot`, or put the older package back with `pacman -U` |
 | The tablet starts Windows instead | UEFI settings (Volume Up while turning on), Boot configuration: move "Arch Linux ARM" up. Or start the stick and repair as below |
 | The passphrase is refused | Check the keyboard layout you chose, and Caps Lock |
 | Nothing is found to start | Start the stick, and repair as below |
@@ -40,6 +40,16 @@ sudo cryptsetup open /dev/nvme0n1pROOT root
 
 ```bash
 sudo mount -o subvol=@ /dev/mapper/root /mnt && sudo mount /dev/nvme0n1pBOOT /mnt/boot && sudo arch-chroot /mnt surface-x2-update-boot
+```
+
+If the tablet finds nothing to start at all, put the loader and its entry back too. `N` is the number of the "Arch boot" partition:
+
+```bash
+sudo arch-chroot /mnt bootctl --no-variables install
+```
+
+```bash
+sudo efibootmgr --create --disk /dev/nvme0n1 --part N --label "Arch Linux ARM" --loader '\EFI\systemd\systemd-bootaa64.efi'
 ```
 
 ## Remove the installed system

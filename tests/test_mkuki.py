@@ -142,6 +142,12 @@ class Mkuki(Case):
             self.assertEqual(f.read(), b"known good")
         self.assertEqual(sorted(os.listdir(self.esp)), ["linux.efi", "linux.efi.old"])
 
+    def test_leftovers_of_a_power_failure_go(self):
+        for name in (".aB3xYz", ".old.aB3xYz", ".good.aB3xYz"):
+            self.write(self.out + name, "x")
+        self.assertEqual(self.mkuki("--panel", "oled", "--output", self.out).returncode, 0)
+        self.assertEqual(sorted(os.listdir(self.esp)), ["linux.efi", "linux.efi.old"])
+
     def test_good_image_survives_later_builds(self):
         r = self.mkuki("--mark-good", "--output", self.out)
         self.assertEqual(r.returncode, 0, r.stderr)

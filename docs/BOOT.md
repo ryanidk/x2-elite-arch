@@ -26,8 +26,8 @@ GRUB compares the SHA-256 of the boot image with `boot.sha256` before each start
 ## Installed system
 
 UEFI starts systemd-boot from a boot partition of its own, not from Windows'. It starts one file, `EFI/Linux/arch-surface-x2.efi`,
-with the kernel, device tree, firmware and command line in it. The menu shows for three seconds; "previous boot image" is
-the one before the last update. pacman runs `surface-x2-update-boot` after updates that matter. Run it yourself after a
+with the kernel, device tree, firmware and command line in it. The menu shows for three seconds; "last boot image
+that worked" is a copy made after the last good start. pacman runs `surface-x2-update-boot` after updates that matter. Run it yourself after a
 change to `/etc/kernel/cmdline`:
 
 ```bash

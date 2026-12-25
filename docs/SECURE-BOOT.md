@@ -2,7 +2,8 @@
 
 The boot files are not signed, so UEFI refuses them while Secure Boot is on. This is expected.
 
-This project never changes Secure Boot, its keys, BitLocker or the TPM. If you turn Secure Boot off, you do it in the
+This project never changes Secure Boot, its keys or BitLocker's settings. (An installed system uses the TPM a little, see R1
+in the [risk register](RISK-REGISTER.md).) If you turn Secure Boot off, you do it in the
 UEFI settings (hold Volume Up while pressing the power button, then Security), and you should know this first:
 
 - Windows will probably ask for the BitLocker recovery key when it starts while Secure Boot is off. Save the key and

@@ -56,8 +56,12 @@ for kept in "$output.old" "$output.good"; do
   [[ ! -L $kept && (! -e $kept || -f $kept) ]] || fail "$kept is not a regular file"
 done
 
+# Left behind if the power failed during an earlier run.
+rm -f -- "$output".?????? "$output".old.?????? "$output".good.??????
+
 if [[ -n $good ]]; then
   [[ -s $output ]] || fail "$output does not exist"
+  ! cmp -s -- "$output" "$output.good" || exit 0
   place "$output" "$output.good"
   echo "surface-x2-mkuki: kept a copy as $output.good"
   exit 0
