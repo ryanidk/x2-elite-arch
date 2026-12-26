@@ -168,3 +168,17 @@ the unused USB controller. No P0 or P1.
 | P2 | On an ARM computer, Ubuntu's `makepkg` settings gave packages of a format that the image step does not take | One settings file on every computer |
 | P3 | The base system's address over HTTPS has a certificate for another name, so the download failed | Plain address. The signature is checked, as before |
 | P3 | The safety audit said that direct access to I2C, SPI and memory was compiled out. It is there for the administrator, as in Omarchy | Corrected |
+
+## Cycle 8: what had been left out on purpose
+
+On 2026-12-26 the owner asked for an audit of how Omarchy had been taken out, and for nothing to be left out that works there. It
+showed that parts had been picked out of Omarchy, instead of taking all of it and removing the desktop. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | Working parts were missing, among them snapshots before updates, printing, most fonts, signed drivers and `sched_ext`, and the documents called some of them optional | Back in. [OMARCHY.md](OMARCHY.md) says what happened to each part, and a list of all 1,272 files and 194 packages is checked by a program |
+| P2 | An installed system went to sleep after 15 minutes without use, on the charger and at the login screen too. This is GNOME's own setting; Omarchy never does it. Found because a slow installation test stopped | Off, as in Omarchy. Image and virtual machine checks |
+| P2 | A snapshot made while `pacman` ran contained its lock, so the restored system could not install anything | The lock is removed when it is put back. Unit test, virtual machine check |
+| P3 | In a started snapshot one service failed, because it wanted to use the SSD's mount options for a system that runs in memory | Off in a snapshot's menu entry |
+| P3 | Folders with a Btrfs subvolume of their own stay behind when a snapshot is put back | It says which |
+| P3 | The build stopped on a computer without `hexdump` | In the list of tools |
