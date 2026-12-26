@@ -29,7 +29,8 @@ memory=$(awk '/^MemTotal/ {print int($2 / 1048576)}' /proc/meminfo)
 # About 1 GB of memory for each compiler process.
 jobs=$(nproc); ((jobs <= memory)) || jobs=$memory
 export JOBS=${JOBS:-$jobs} VM_SPEED=${VM_SPEED:-3} TMPDIR=$W/tmp PACKAGER='surface-x2 local build'
-export VM_JOBS=${VM_JOBS:-$((memory >= 14 ? 2 : 1))}
+# A test machine takes up to 6.5 GB. With too little left, Linux stops one, and its test fails.
+export VM_JOBS=${VM_JOBS:-$((memory >= 15 ? 2 : 1))}
 mkdir -p "$W"/{logs,done,tmp} && chmod 1777 "$W/tmp" || exit 1
 chown "$user:" "$W"
 free=$(df -BG --output=avail "$W" | tail -1 | tr -dc 0-9)
