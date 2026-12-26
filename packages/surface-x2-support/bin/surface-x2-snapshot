@@ -55,12 +55,13 @@ add_entry() {
     place "$images/$name" <"$image" || return 1
   fi
   text=$(sed -n 's#.*<description>\(.*\)</description>.*#\1#p' "$store/$n/info.xml" 2>/dev/null | tr -cd '[:alnum:] .,:()_-' | cut -c1-60)
+  # A snapshot's root is in memory, so the mount options for the SSD do not fit it.
   place "$entries/snapshot-$n.conf" <<CONF
 title Arch Linux ARM, snapshot $n of $(date -r "$store/$n/info.xml" '+%Y-%m-%d %H:%M')${text:+, $text}
 sort-key x2-snapshot
 version $n
 efi /EFI/surface-x2/$name
-options $options
+options $options systemd.mask=systemd-remount-fs.service
 CONF
 }
 

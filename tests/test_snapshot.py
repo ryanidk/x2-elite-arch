@@ -50,7 +50,7 @@ class Snapshot(Case):
         self.snapshot(2)
         self.assertEqual(self.call("sync").returncode, 0)
         first = self.entry(2)
-        self.assertEqual(first["options"], "root=UUID=1 rootflags=subvol=/.snapshots/2/snapshot rw quiet")
+        self.assertEqual(first["options"], "root=UUID=1 rootflags=subvol=/.snapshots/2/snapshot rw quiet systemd.mask=systemd-remount-fs.service")
         self.assertEqual(self.entry(1)["efi"], first["efi"])
         self.assertEqual(list(self.images().values()), ["image one"])
         self.write("boot/EFI/Linux/arch-surface-x2.efi", "image two")

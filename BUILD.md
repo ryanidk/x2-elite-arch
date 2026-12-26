@@ -23,7 +23,7 @@ what failed; the logs are in `build/logs`. Run it again to go on after an interr
 Names in Ubuntu 24.04. Older versions, such as 20.04 and 22.04, lack some of them or have ones too old:
 
 ```bash
-sudo apt install -y bc bison gawk flex build-essential gcc-aarch64-linux-gnu libssl-dev libelf-dev dwarves cpio rsync python3 python3-pefile device-tree-compiler libtalloc-dev pkg-config makepkg pacman-package-manager libarchive-tools zstd xz-utils 7zip msitools alsa-utils m4 git gnupg curl erofs-utils mtools gdisk grub-common qemu-user-static qemu-system-arm qemu-efi-aarch64 shellcheck
+sudo apt install -y bc bison gawk flex build-essential gcc-aarch64-linux-gnu libssl-dev libelf-dev dwarves bsdextrautils cpio rsync python3 python3-pefile device-tree-compiler libtalloc-dev pkg-config makepkg pacman-package-manager libarchive-tools zstd xz-utils 7zip msitools alsa-utils m4 git gnupg curl erofs-utils mtools gdisk grub-common qemu-user-static qemu-system-arm qemu-efi-aarch64 shellcheck
 ```
 
 `proot` must be version 5.5.0. Debian and Ubuntu ship 5.1, which misses a system call and makes programs look
