@@ -182,3 +182,13 @@ showed that parts had been picked out of Omarchy, instead of taking all of it an
 | P3 | In a started snapshot one service failed, because it wanted to use the SSD's mount options for a system that runs in memory | Off in a snapshot's menu entry |
 | P3 | Folders with a Btrfs subvolume of their own stay behind when a snapshot is put back | It says which |
 | P3 | The build stopped on a computer without `hexdump` | In the list of tools |
+
+## Cycle 9: the first build on an ARM computer
+
+On 2026-12-26 the owner built everything on an ARM virtual machine. Open: the `live` case failed there and passes here.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | `proot` 5.5.0 for ARM64 does not know the call `faccessat2`, so programs looked at the outer system's files and the signing keys could not be set up | [`tools/proot-arm64.patch`](../tools/proot-arm64.patch), and a check that names the problem |
+| P3 | 206 of 207 tests of `power-profiles-daemon` timed out in `proot`, wrongly put down to emulation before | They need D-Bus and are not run there. Run once on emulated ARM64 outside it |
+| P3 | Time limits inside the test machines did not follow `VM_SPEED`, a missing desktop was reported without a reason, and systemd's limit of 90 seconds for GNOME Shell could end the desktop on a slow machine | Limits follow it, a report and a picture of the screen are kept, and the test machines get a longer limit. That limit is not proven to be the cause: with one core and the normal limit the case passed here |

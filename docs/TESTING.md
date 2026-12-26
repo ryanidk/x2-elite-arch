@@ -23,12 +23,12 @@ support package 1-9, commit `d75c7d9`.
 | `make sbom` | 724 entries |
 | Drivers compared with Omarchy's kernel package 7.3.8-36 | All 8,515 modules are there. Four of them (EROFS, FAT, VFAT, overlay) are built in |
 | Kernel headers package | A small module was compiled against it on x86_64 and has the right version. It holds no signing key. On ARM: NOT RUN |
-| Build on an ARM computer | NOT RUN as a whole. In an emulated ARM Ubuntu 24.04 the tools, the support package, ShellCheck and the kernel's patches and configuration passed |
+| Build on an ARM computer | On an Ubuntu 24.04 ARM virtual machine with 4 cores and 24 GB of memory, all packages, the kernel, the image and the file checks passed. `vm-test` did **not** pass there: in `live`, GNOME was not running, for a reason not known yet. The other cases were still running at the last report, with no other failure |
 | Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message. In the virtual machine no service failed |
-| `power-profiles-daemon`'s own tests | 207 passed on x86_64; one, for AMD graphics, needed a second try. NOT RUN while the package is built: they need D-Bus, which does not accept the user that `proot` pretends |
+| `power-profiles-daemon`'s own tests | 207 passed on x86_64; one, for AMD graphics, needed a second try. On emulated ARM64, outside `proot`, 206 passed. The last, `test_vanishing_hold`, gives a program one second to start and hung; with 30 seconds it passed three times out of three. NOT RUN while the package is built: they need D-Bus, which does not accept the user that `proot` pretends |
 | `iptsd`'s and the video driver's own tests | Passed while they were built, in emulation |
 | Graphics driver, WebGPU, video, touch, pen, speakers in use | NOT RUN: they need the tablet. The files are checked, not what they do |
 | LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
