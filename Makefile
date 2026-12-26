@@ -10,7 +10,7 @@ PROOT ?= proot
 MAKEPKG = env SRCDEST=$(B)/sources PKGDEST=$(PKGDEST) BUILDDIR=$(B)/makepkg GNUPGHOME=$(B)/gnupg \
   makepkg --config $(CURDIR)/packages/makepkg-cross.conf -d -f -C --noconfirm
 TOOLS := 7z alsatplg bc bison bsdtar curl dtc flex fsck.erofs gawk git gpg grub-script-check m4 makepkg mcopy mformat mkfs.erofs \
-  modinfo msiextract python3 qemu-system-aarch64 sgdisk shellcheck xz zstd
+  modinfo msiextract pahole python3 qemu-system-aarch64 sgdisk shellcheck xz zstd
 
 doctor:
 	@bad=0; for t in $(TOOLS); do command -v $$t >/dev/null || { echo "missing: $$t"; bad=1; }; done; \
@@ -75,7 +75,7 @@ lint:
 audit: verify-sources lint test
 	mkdir -p $(B)
 	dir=$$(mktemp -d $(B)/audit.XXXXXX); \
-	bsdtar -xf $(PKGDEST)/linux-surface-x2-*.pkg.tar.zst -C "$$dir"; \
+	bsdtar -xf $(PKGDEST)/linux-surface-x2-[0-9]*.pkg.tar.zst -C "$$dir"; \
 	python3 -B tests/inspect-build.py kernel "$$dir"
 
 panel:

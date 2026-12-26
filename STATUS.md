@@ -6,7 +6,7 @@ The next step is a start from the USB stick, without installing. Install only af
 
 | | |
 |---|---|
-| Phase | Built and checked with Omarchy's whole kernel configuration (7.3.8-6). Waiting for the first start on the tablet |
+| Phase | Everything of Omarchy that is no desktop, brand or preinstalled program was put back, see [docs/OMARCHY.md](docs/OMARCHY.md). **This version is not built and checked yet: wait for that before building it yourself.** The results below are the last version's (kernel 7.3.8-6) |
 | Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD, repair after a broken update |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |

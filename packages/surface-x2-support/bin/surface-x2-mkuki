@@ -125,6 +125,11 @@ for want in .linux .initrd .cmdline .uname $([[ $panel == none ]] || echo .dtb);
   [[ " $sections" == *" $want "* ]] || fail "the new image has no $want section; nothing was changed"
 done
 
+# With keys that you made yourself, see docs/SECURE-BOOT.md.
+if [[ -s ${SURFACE_X2_KEYS:-/var/lib/sbctl/keys}/db/db.key ]]; then
+  sbctl sign "$work/uki.efi" >/dev/null || fail 'the new image could not be signed; nothing was changed'
+fi
+
 [[ ! -f $output ]] || place "$output" "$output.old"
 place "$work/uki.efi" "$output"
 echo "surface-x2-mkuki: $output ($(stat -c %s "$output") bytes, $kernel, panel $panel)"

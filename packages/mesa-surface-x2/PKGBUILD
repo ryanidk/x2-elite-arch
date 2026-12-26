@@ -3,21 +3,24 @@
 # CPU draws everything. Based on Omarchy's mesa recipe, which does the same.
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 #
-# It has its own name so that an update cannot quietly bring back Arch's build,
-# and only the drivers this tablet can use. Drop it when Arch Linux ARM's mesa
+# It has its own name so that an update cannot quietly bring back Arch's build.
+# The options and the list of drivers are Omarchy's. Drop it when Arch Linux ARM's mesa
 # lists "Adreno (TM) X2-45" (Mesa 26.4 will).
 pkgname=mesa-surface-x2
 pkgver=26.3.3
-pkgrel=1
+pkgrel=2
 pkgdesc='OpenGL and Vulkan drivers with Adreno X2-45 support (Snapdragon X2)'
 url='https://www.mesa3d.org/'
 arch=(aarch64)
 license=('MIT AND BSD-3-Clause AND SGI-B-2.0')
-depends=(expat glibc libdrm libelf libgcc libglvnd libstdc++ libx11 libxcb libxext libxshmfence libxxf86vm llvm-libs libLLVM.so
-  spirv-tools systemd-libs vulkan-icd-loader wayland xcb-util-keysyms zlib zstd)
-makedepends=(glslang libxrandr llvm meson python-mako python-packaging python-yaml wayland-protocols xorgproto)
-provides=("mesa=1:$pkgver" "vulkan-freedreno=1:$pkgver" "mesa-libgl=1:$pkgver" opengl-driver vulkan-driver)
-conflicts=(mesa vulkan-freedreno mesa-libgl)
+depends=(expat glibc libdisplay-info libdisplay-info.so libdrm libelf libgcc libglvnd libstdc++ libx11 libxcb libxext libxshmfence
+  libxxf86vm llvm-libs libLLVM.so lm_sensors spirv-tools systemd-libs vulkan-icd-loader vulkan-mesa-implicit-layers wayland
+  xcb-util-keysyms zlib zstd)
+makedepends=(clang clang-libs cmake directx-headers elfutils glslang libclc libpng libva libxml2 libxrandr llvm meson python-lxml
+  python-mako python-packaging python-ply python-pycparser python-yaml spirv-llvm-translator valgrind wayland-protocols xorgproto)
+provides=("mesa=1:$pkgver" "vulkan-freedreno=1:$pkgver" "mesa-libgl=1:$pkgver" "libva-mesa-driver=1:$pkgver" libva-driver
+  opengl-driver vulkan-driver)
+conflicts=(mesa vulkan-freedreno mesa-libgl libva-mesa-driver)
 options=(!debug !lto)
 source=("https://archive.mesa3d.org/mesa-$pkgver.tar.xz"{,.sig}
         # Both are upstream, after 26.3: 02d8e720ee76 and merge request 45928. The
@@ -41,24 +44,27 @@ prepare() {
 }
 
 build() {
-  # The CPU driver (llvmpipe) stays for virtual machines and as a fallback.
   arch-meson "mesa-$pkgver" build \
     --optimization 2 \
+    -D amdgpu-virtio=true \
     -D android-libbacktrace=disabled \
     -D b_ndebug=true \
-    -D display-info=disabled \
-    -D freedreno-kmds=msm \
-    -D gallium-drivers=freedreno,llvmpipe,zink \
+    -D freedreno-kmds=msm,virtio \
+    -D gallium-drivers=all \
+    -D gallium-extra-hud=true \
     -D gallium-mediafoundation=disabled \
-    -D gallium-va=disabled \
+    -D gallium-rusticl=false \
     -D html-docs=disabled \
     -D intel-rt=disabled \
+    -D intel-virtio-experimental=true \
     -D libunwind=disabled \
-    -D lmsensors=disabled \
     -D microsoft-clc=disabled \
-    -D platforms=x11,wayland \
-    -D valgrind=disabled \
+    -D panfrost-virtio=true \
+    -D teflon=true \
+    -D valgrind=enabled \
+    -D video-codecs=all \
     -D vulkan-drivers=freedreno \
+    -D vulkan-layers= \
     -D vulkan-loader-rpath= \
     -D vulkan-manifest-per-architecture=false
   meson compile -C build
@@ -67,5 +73,13 @@ build() {
 package() {
   meson install -C build --destdir "$pkgdir" --no-rebuild
   ln -s libGLX_mesa.so.0 "$pkgdir/usr/lib/libGLX_indirect.so.0"
+  # Settings of the other Vulkan drivers, which Arch's mesa has too.
+  local conf
+  for conf in amd/vulkan/01-radv-performance asahi/vulkan/00-hk-defaults broadcom/vulkan/00-v3dv-defaults \
+    gallium/frontends/lavapipe/00-lavapipe-defaults imagination/vulkan/00-pvr-defaults intel/vulkan/00-anv-defaults \
+    intel/vulkan_hasvk/00-hasvk-defaults microsoft/vulkan/00-dzn-defaults nouveau/vulkan/00-nvk-defaults \
+    panfrost/vulkan/00-panvk-defaults virtio/vulkan/00-venus-defaults; do
+    install -Dm644 "mesa-$pkgver/src/$conf.conf" -t "$pkgdir/usr/share/drirc.d"
+  done
   install -Dm644 "mesa-$pkgver/docs/license.rst" -t "$pkgdir/usr/share/licenses/$pkgname"
 }

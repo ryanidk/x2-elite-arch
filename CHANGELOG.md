@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Restored from Omarchy, which has it on and earlier builds left out: snapshots before every update that can be started and put back,
+  printing and finding devices nearby, `ddcutil`, network folders and phones, fonts for all scripts, all firmware, the performance
+  profile while plugged in, short shutdown, log and memory limits, login attempts, `sudo` and SSH settings, `ntsync`, signed
+  drivers, `sched_ext` and type information in the kernel, the kernel headers package, `xpadneo`, and all of Mesa's drivers.
+- `manifests/omarchy.tsv` lists every system file and package of Omarchy with what became of it, and `tools/compare-omarchy.py` checks it.
+- The installed system's boot partition has 2 GB, and logs and package files have their own Btrfs subvolumes, as in Omarchy.
+- Boot images are signed when you have made keys with `sbctl`. Nothing puts a key into UEFI.
 - `surface-x2-install` installs to the internal SSD: into free space beside Windows, or on the whole disk. Btrfs, optional
   encryption, systemd-boot, boot images kept up to date by pacman, and a copy of the last one that worked in the menu.
 - Everything Omarchy enables is enabled: the internal SSD, writable UEFI variables, the TPM with its storage, the clock,

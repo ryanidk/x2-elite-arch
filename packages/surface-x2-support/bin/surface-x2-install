@@ -28,12 +28,24 @@ LOWER = "/run/surface-x2/lower"
 TARGET = "/run/surface-x2-target"
 LABEL = "Arch Linux ARM"
 MIB = 1 << 20
-ESP_SIZE = 1024 * MIB
+ESP_SIZE = 2048 * MIB  # as in Omarchy: room for the boot images of the snapshots
 SMALLEST = 32 * 1024 * MIB  # both partitions together
 ESP_TYPE = "C12A7328-F81F-11D2-BA4B-00A0C93EC93B"
 NAMES = ("Arch boot", "Arch root")
 LINUX_TYPE = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
-HOOKS = "base udev modconf keyboard keymap block {}filesystems fsck"
+HOOKS = "base udev omarchy-slim-hwdb modconf keyboard keymap block {}filesystems fsck omarchy-snapshot-overlay"
+# As in Omarchy, but the snapshots lie beside the system and not inside it, so putting one in its place is one step.
+SUBVOLUMES = {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", ".snapshots": "/.snapshots"}
+MOUNT = "noatime,compress=zstd:1"
+# Omarchy's default/snapper/root.
+SNAPPER = """SUBVOLUME="/"
+FSTYPE="btrfs"
+NUMBER_CLEANUP="yes"
+NUMBER_MIN_AGE="0"
+NUMBER_LIMIT="5"
+NUMBER_LIMIT_IMPORTANT="5"
+TIMELINE_CREATE="no"
+"""
 # Omarchy's settings for Snapdragon laptops.
 CMDLINE = "clk_ignore_unused pd_ignore_unused initramfs_async=0 arm64.nopauth iommu.passthrough=0 systemd.tpm2_wait=0 loglevel=4 console=tty0"
 WINDOWS_TYPES = {"E3C9E316-0B5C-4DB8-817D-F92DF00215AE", "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"}
@@ -263,9 +275,8 @@ def configure(a, panel, esp, root, crypt, windows):
         for line in f:
             if line.rstrip("\n").split("\t")[2:3] == [a["zone"]]:
                 country = line[:2]
-    options = "rw,noatime,compress=zstd:1"
     ident = run("blkid", "-s", "UUID", "-o", "value", root).strip()
-    write("/etc/fstab", f"UUID={ident} / btrfs {options},subvol=/@ 0 0\nUUID={ident} /home btrfs {options},subvol=/@home 0 0\n"
+    write("/etc/fstab", "".join(f"UUID={ident} {place} btrfs rw,{MOUNT},subvol=/{name} 0 0\n" for name, place in SUBVOLUMES.items()) +
           f"UUID={run('blkid', '-s', 'UUID', '-o', 'value', esp).strip()} /boot vfat rw,noatime,nofail,fmask=0077,dmask=0077 0 2\n")
     where = f"root=UUID={ident}"
     if crypt:
@@ -274,6 +285,8 @@ def configure(a, panel, esp, root, crypt, windows):
     write("/etc/kernel/cmdline", f"{where} rootflags=subvol=/@ rw {CMDLINE}{console}\n")
     write("/etc/surface-x2/boot.conf", f"# Read by surface-x2-update-boot.\nPANEL={panel}\n")
     write("/etc/mkinitcpio.conf.d/surface-x2.conf", f"HOOKS=({HOOKS.format('encrypt ' if crypt else '')})\n")
+    write("/etc/snapper/configs/root", SNAPPER, 0o640)
+    write("/etc/conf.d/snapper", 'SNAPPER_CONFIGS="root"\n')
     write("/etc/hostname", a["host"] + "\n")
     write("/etc/hosts", f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {a['host']}\n")
     write("/etc/locale.conf", f"LANG={a['language']}\n")
@@ -315,7 +328,7 @@ def configure(a, panel, esp, root, crypt, windows):
     run(*chroot, "useradd", "-m", "-G", "wheel", "-s", "/bin/bash", a["user"])
     run(*chroot, "chpasswd", text=f"{a['user']}:{a['password']}\n")
     run(*chroot, "systemctl", "enable", "systemd-boot-update.service", "fstrim.timer", "systemd-timesyncd.service",
-        "surface-x2-boot-good.service")
+        "surface-x2-boot-good.service", "snapper-cleanup.timer")
 
 
 def boot_entry(disk, esp):
@@ -394,17 +407,17 @@ def install(disk, way, table, start, size, a, panel):
         run("mkfs.btrfs", "-q", "-f", "-L", "arch", root)
         os.makedirs(TARGET, exist_ok=True)
         run("mount", root, TARGET)
-        run("btrfs", "subvolume", "create", TARGET + "/@")
-        run("btrfs", "subvolume", "create", TARGET + "/@home")
+        for name in SUBVOLUMES:
+            run("btrfs", "subvolume", "create", f"{TARGET}/{name}")
         run("umount", TARGET)
-        options = "noatime,compress=zstd:1"
-        run("mount", "-o", f"{options},subvol=/@", root, TARGET)
+        for name, place in SUBVOLUMES.items():
+            os.makedirs(TARGET + place, exist_ok=True)
+            run("mount", "-o", f"{MOUNT},subvol=/{name}", root, TARGET + place)
+        run("chmod", "750", TARGET + SUBVOLUMES[".snapshots"])
         print("4/6  copying the system, which takes a few minutes")
         run("cp", "-a", LOWER + "/.", TARGET)
         shutil.rmtree(TARGET + "/usr/lib/surface-x2/live")
-        for name, mode in (("home", 0o755), ("boot", 0o700)):
-            os.makedirs(f"{TARGET}/{name}", mode, exist_ok=True)
-        run("mount", "-o", f"{options},subvol=/@home", root, TARGET + "/home")
+        os.makedirs(TARGET + "/boot", 0o700, exist_ok=True)
         run("mount", "-o", "fmask=0077,dmask=0077", esp, TARGET + "/boot")
         print("5/6  setting it up")
         configure(a, panel, esp, root, crypt, windows)
@@ -414,7 +427,7 @@ def install(disk, way, table, start, size, a, panel):
         run("arch-chroot", TARGET, "bootctl", "--esp-path=/boot", "--no-variables", "install")
         write("/boot/loader/loader.conf", "default arch-surface-x2.efi\ntimeout 3\n")
         # surface-x2-boot-good.service keeps this copy. It is not in the menu until there is one.
-        write("/boot/loader/entries/previous.conf", "title Arch Linux ARM, last boot image that worked\nefi /EFI/Linux/arch-surface-x2.efi.good\n")
+        write("/boot/loader/entries/previous.conf", "title Arch Linux ARM, last boot image that worked\nsort-key surface-x2\nefi /EFI/Linux/arch-surface-x2.efi.good\n")
         os.makedirs(TARGET + "/boot/EFI/Linux", exist_ok=True)
         run("arch-chroot", TARGET, "surface-x2-update-boot")
         run("sync")

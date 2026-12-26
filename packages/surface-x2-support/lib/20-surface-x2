@@ -1,0 +1,6 @@
+#!/bin/bash
+# snapper runs this after it made or deleted a snapshot.
+if [[ $1 == @(create|delete)-snapshot-post && $2 == / ]]; then
+  /usr/bin/surface-x2-snapshot sync --hook || logger -t surface-x2-snapshot 'the start menu is not up to date'
+fi
+exit 0

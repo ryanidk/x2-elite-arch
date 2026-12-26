@@ -7,7 +7,7 @@
 #
 # makepkg refuses to run as root, so its steps run as the user who called sudo.
 # Settings, after sudo: PANEL (oled or lcd), JOBS (compiler processes), VM_JOBS
-# (test machines at once, 5 GB of memory each), VM_SPEED (raise it if they time out).
+# (test machines at once, 6 GB of memory each), VM_SPEED (raise it if they time out).
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 W=$PWD/build P=${PANEL:-oled} user=${SUDO_USER:-}
@@ -35,7 +35,7 @@ chown "$user:" "$W"
 free=$(df -BG --output=avail "$W" | tail -1 | tr -dc 0-9)
 echo "computer: $(uname -m), $(nproc) cores, $memory GB of memory, $free GB of disk free"
 ((memory >= 7)) || stop 'at least 8 GB of memory are needed'
-((free >= 40)) || [[ -e $W/done/kernel ]] || stop 'at least 40 GB of free disk are needed'
+((free >= 60)) || [[ -e $W/done/kernel ]] || stop 'at least 60 GB of free disk are needed'
 
 # sudo leaves root's home folder in the environment.
 as_user=(runuser -u "$user" -- env HOME="$(getent passwd "$user" | cut -d: -f6)")

@@ -1,0 +1,10 @@
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = *
+
+[Action]
+Description = Making a snapshot of the system...
+When = PreTransaction
+Depends = snapper
+Exec = /usr/bin/surface-x2-snapshot create --hook before an update

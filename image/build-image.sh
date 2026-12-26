@@ -37,7 +37,7 @@ out=$(realpath "$out") packages=$(realpath "$packages")
 mkdir -p "$cache"; cache=$(realpath "$cache")
 work=$(mktemp -d "$(realpath "$work")/build.XXXXXX")
 
-mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' | sort)
+mapfile -t local < <(find "$packages" -maxdepth 1 -name '*.pkg.tar.zst' ! -name '*-headers-*' | sort)
 for name in linux-surface-x2 surface-x2-support mesa-surface-x2 omarchy-power-profiles-daemon qcom-va-driver iptsd; do
   count=$(printf '%s\n' "${local[@]}" | grep -cE "/$name-[0-9][^/]*\.pkg" || :)
   ((count == 1)) || fail "expected one $name package in $packages, found $count"
@@ -89,10 +89,21 @@ unit() { inside systemctl --root=/ "$@"; }
 # The base system switches sshd on, and GNOME brings it back.
 unit disable sshd.service systemd-networkd.service systemd-networkd.socket systemd-networkd-wait-online.service
 unit enable NetworkManager.service bluetooth.service surface-x2-dsp.service surface-x2-power.service power-profiles-daemon.service pacman-keys.service gdm.service \
-  systemd-oomd.service linux-modules-cleanup.service ufw.service
+  systemd-oomd.service linux-modules-cleanup.service ufw.service systemd-resolved.service avahi-daemon.service cups.socket cups.path \
+  omarchy-shutdown-ramfs.timer
+unit mask NetworkManager-wait-online.service
 # As in Omarchy: programs reach out, nothing reaches in.
 sed -i "s/^ENABLED=no$/ENABLED=yes/" "$root/etc/ufw/ufw.conf"
 grep -qx "ENABLED=yes" "$root/etc/ufw/ufw.conf"
+
+# Also as in Omarchy, in files of other packages: ten tries before a login is
+# locked for two minutes, and names of printers and computers nearby.
+sed -i -E 's/^(auth\s+required\s+pam_faillock.so)\s+preauth.*/\1 preauth silent deny=10 unlock_time=120/
+  s/^(auth\s+\[default=die\]\s+pam_faillock.so)\s+authfail.*/\1 authfail deny=10 unlock_time=120/' "$root/etc/pam.d/system-auth"
+(($(grep -c 'deny=10 unlock_time=120' "$root/etc/pam.d/system-auth") == 2)) || fail 'the settings for failed logins changed'
+echo 'deny = 10' >>"$root/etc/security/faillock.conf"
+sed -i 's/^hosts:.*/hosts: mymachines mdns_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns/' "$root/etc/nsswitch.conf"
+grep -q '^hosts:.*mdns_minimal' "$root/etc/nsswitch.conf"
 
 step 'live settings'
 # They go to a folder of their own, which the start-up image lays over the
@@ -122,6 +133,7 @@ inside glib-compile-schemas --strict --targetdir=/usr/lib/surface-x2/live/usr/sh
 for name in systemd-firstboot systemd-tpm2-setup systemd-tpm2-setup-early mkinitcpio-generate-shutdown-ramfs; do
   ln -s /dev/null "$live/etc/systemd/system/$name.service"
 done
+ln -s /dev/null "$live/etc/systemd/system/omarchy-shutdown-ramfs.timer"
 
 step 'clean up'
 # Build leftovers, the signing key made above, and Qualcomm firmware for other

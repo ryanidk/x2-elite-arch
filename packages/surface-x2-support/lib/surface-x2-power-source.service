@@ -1,0 +1,14 @@
+# As in Omarchy: the performance profile while plugged in, balanced on battery.
+# What you choose in GNOME's menu holds until the charger is plugged in or out.
+# To do without it: systemctl --user mask --now surface-x2-power-source
+[Unit]
+Description=Power profile by power source
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Environment=PATH=/usr/lib/surface-x2:/usr/bin
+ExecStart=/usr/lib/surface-x2/omarchy-powerprofiles-monitor
+Restart=on-failure
+RestartSec=2
+Slice=session.slice

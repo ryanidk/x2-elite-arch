@@ -74,7 +74,7 @@ def windows_state(ssd):
 
 
 class Machine:
-    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=5120, screen=False, ssd=None):
+    def __init__(self, tmp, stick, sku=SKU, vendor="Microsoft Corporation", memory=6144, screen=False, ssd=None):
         self.tmp, self.text, self.seen = tmp, "", 0
         # An SSD that is handed in may be written to, and the firmware keeps its variables between starts.
         self.disks = {p: sha(p) for p in ([] if ssd else [make_ssd(tmp)]) + [stick] * bool(stick)}
@@ -376,6 +376,11 @@ def installed(tmp, out, way, passphrase):
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
             "the boot image has the audio processor's firmware": "sudo lsinitcpio -l /boot/EFI/Linux/arch-surface-x2.efi | grep surface-pro-12th-edition/qcadsp8480.mbn",
             "the image that worked is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'last boot image that worked'",
+            "printing, names of nearby computers, name lookup": "systemctl is-active cups.socket avahi-daemon systemd-resolved && grep mdns_minimal /etc/nsswitch.conf && lpstat -r",
+            "the power profile follows the charger": "systemctl is-enabled snapper-cleanup.timer && ls /usr/lib/systemd/user/gnome-session@gnome.target.wants/surface-x2-power-source.service",
+            "Omarchy's settings hold": "test $(ulimit -n -H) -ge 524288 && systemctl show -p DefaultTimeoutStopUSec | grep =5s && "
+                "ls /dev/ntsync && systemctl show -p UserTasksMax user-$(id -u).slice && grep -c 'deny=10' /etc/pam.d/system-auth | grep 2",
+            "the folders lie on subvolumes of their own": "findmnt -no FSROOT /var/log | grep -x /@log && findmnt -no FSROOT /var/cache/pacman/pkg | grep -x /@pkg && findmnt -no FSROOT /.snapshots | grep -x /.snapshots",
             "no service failed to keep it": "systemctl show -p Result surface-x2-boot-good | grep success",
             "the firewall is on": "sudo ufw status verbose | tee /dev/stderr | grep 'deny (incoming)'",
             "Wi-Fi power saving is off": "NetworkManager --print-config | grep -x 'wifi.powersave=2'",
@@ -401,24 +406,69 @@ def installed(tmp, out, way, passphrase):
             m.wait_for_end(300)
             m.stop()
             m = Machine(tmp, None, ssd=ssd, screen=True)
-            m.wait("testbox login:", 900)
-            m.type("alex\n")
-            m.wait("Password:", 120)
-            m.type("secret1\n")
-            m.wait(r"\$ ", 180)
-            m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail; echo secret1 | sudo -S -v")
+            log_in(m)
             status, output = m.sh("sudo bootctl status 2>/dev/null | grep -A3 'Current Boot Loader Entry\\|Current Entry' ; "
                                   "timeout 900 sh -c 'while systemctl is-active -q surface-x2-boot-good || systemctl list-jobs | grep -q boot-good; do sleep 5; done'; "
                                   "sudo surface-x2-update-boot && test $(sudo stat -c %s /boot/EFI/Linux/arch-surface-x2.efi) -gt 9999999 && "
                                   "sudo sha256sum /boot/EFI/Linux/arch-surface-x2.efi.good | cut -c1-64 | cmp - ~/good", 1200)
             print(f"  {'ok  ' if status == 0 else 'FAIL'} {way}: the copy that worked starts and repairs a broken boot image", flush=True)
             assert status == 0, output
+            m = snapshots(tmp, m, ssd)
         m.type("sudo poweroff\n")
         m.wait_for_end(300)
     finally:
         m.stop()
     if way == "beside":
         assert windows_state(ssd) == before, "Windows' partitions changed"
+
+
+def log_in(m):
+    m.wait("testbox login:", 900)
+    m.type("alex\n")
+    m.wait("Password:", 120)
+    m.type("secret1\n")
+    m.wait(r"\$ ", 180)
+    m.sh("stty -echo; PS1=; unset PROMPT_COMMAND; set -o pipefail; echo secret1 | sudo -S sh -c 'echo Defaults timestamp_timeout=-1 >/etc/sudoers.d/test'; echo secret1 | sudo -S -v")
+
+
+def snapshots(tmp, m, ssd):
+    """Make one, change the system, start the snapshot, put it back. Returns the last machine."""
+    healthy = "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend | tee /tmp/failed; ! grep -q . /tmp/failed"
+
+    def step(name, command):
+        status, output = m.sh(command, 1200)
+        print(f"  {'ok  ' if status == 0 else 'FAIL'} snapshots: {name}" + ("" if status == 0 else f": {output.strip()[-600:]}"), flush=True)
+        assert status == 0, name
+
+    def restart():
+        m.type("sudo poweroff\n")
+        m.wait_for_end(300)
+        m.stop()
+        new = Machine(tmp, None, ssd=ssd, screen=True)
+        log_in(new)
+        return new
+    step("one is made and is in the start menu",
+         "echo before | sudo tee /etc/x2-test >~/mine && sudo surface-x2-snapshot create a test && ls /boot >/dev/null 2>&1; "
+         "sudo surface-x2-snapshot list && sudo grep -r . /boot/loader/entries/ && "
+         "n=$(sudo ls /boot/loader/entries | sed -n 's/^snapshot-\\(.*\\).conf/\\1/p' | sort -n | tail -1) && test -n \"$n\" && echo $n >~/n && "
+         "sudo bootctl list 2>/dev/null | grep \"snapshot $n of\"")
+    # Also with unsigned drivers refused, as with Secure Boot on.
+    step("the system changes afterwards", "echo after | sudo tee /etc/x2-test && echo mine >~/mine && "
+         "sudo sed -i '/^options/s/$/ module.sig_enforce=1/' /boot/loader/entries/snapshot-$(cat ~/n).conf && "
+         "sudo bootctl set-oneshot snapshot-$(cat ~/n).conf && sync")
+    m = restart()
+    step("the snapshot starts, in memory", "grep before /etc/x2-test && grep mine ~/mine && findmnt -no FSTYPE / | grep overlay && sudo touch /etc/x2-gone")
+    step("it runs with signed drivers only", "grep Y /sys/module/module/parameters/sig_enforce && lsmod | grep -c . && ! sudo dmesg | grep 'Loading of unsigned'")
+    step("it runs without failed services", healthy)
+    step("it leaves the boot image alone", "! sudo surface-x2-update-boot && ! sudo surface-x2-snapshot create")
+    step("it becomes the system", "printf 'restore\\n' | sudo surface-x2-snapshot restore")
+    m = restart()
+    step("the restored system starts", "grep before /etc/x2-test && grep mine ~/mine && findmnt -no FSROOT / | grep -x /@ && ! ls /etc/x2-gone 2>/dev/null && "
+         "sudo touch /usr/x2-writable && sudo journalctl --list-boots | tail -n +2 | grep -c .")
+    step("it has no failed services", healthy)
+    step("it can make the next one", "sudo surface-x2-snapshot create again && for i in 1 2 3 4; do sudo surface-x2-snapshot create more >/dev/null || exit 1; done; "
+         "test $(sudo ls /boot/loader/entries | grep -c '^snapshot-') -le 5 && sudo surface-x2-update-boot >/dev/null 2>&1")
+    return m
 
 
 def safe_mode(tmp, out):

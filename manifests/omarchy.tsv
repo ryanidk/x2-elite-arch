@@ -1,0 +1,1504 @@
+# Every system file, set-up script and package that Omarchy fc75a661 has for this
+# tablet, and what became of it here. tools/compare-omarchy.py checks this list.
+#
+# same      used unchanged; the note is our copy
+# adapted   does the same in another place
+# replaced  another way to the same end
+# desktop   Omarchy's desktop, branding, menus or servers
+# app       a program Omarchy preinstalls and Arch does not
+# hardware  only for other computers or parts
+# unused    Omarchy does not use it on this tablet either
+#
+# what	SHA-256 (first 16)	path or package	note
+desktop	761a5a7409cd99be	bin/omarchy	a command of its menus and shell
+desktop	a2e0ba40189bd75a	bin/omarchy-agent	a command of its menus and shell
+desktop	544e0c2f0b1b0329	bin/omarchy-agent-account-add	a command of its menus and shell
+desktop	7673c9d43cd66f44	bin/omarchy-agent-account-copy	a command of its menus and shell
+desktop	f3ec7fd3917cb3f1	bin/omarchy-agent-account-dispatch	a command of its menus and shell
+desktop	2c3286a962348d40	bin/omarchy-agent-account-exec	a command of its menus and shell
+desktop	eb15790f3e70927f	bin/omarchy-agent-account-home	a command of its menus and shell
+desktop	7548b3673b53c740	bin/omarchy-agent-account-list	a command of its menus and shell
+desktop	2c2ff1a0de65719f	bin/omarchy-agent-account-remove	a command of its menus and shell
+desktop	ba2f9aeb2d789762	bin/omarchy-agent-account-rename	a command of its menus and shell
+desktop	53c13896a6e7cdfd	bin/omarchy-agent-account-state	a command of its menus and shell
+desktop	4105208ddd1c0fe9	bin/omarchy-agent-account-threshold	a command of its menus and shell
+desktop	09e676ae74507327	bin/omarchy-agent-account-transfer	a command of its menus and shell
+desktop	92d1a810a755a343	bin/omarchy-agent-account-use	a command of its menus and shell
+desktop	220dec64e3fc4a7d	bin/omarchy-agent-browser	a command of its menus and shell
+desktop	389d943eade51249	bin/omarchy-agent-computer	a command of its menus and shell
+desktop	f35d58d9b4f4601b	bin/omarchy-agent-cpu-supported	a command of its menus and shell
+desktop	016e30db8f7c9af6	bin/omarchy-agent-crash	a command of its menus and shell
+desktop	f6f8462c8f534251	bin/omarchy-agent-instructions	a command of its menus and shell
+desktop	fa0b4726355b1310	bin/omarchy-agent-integrate-herdr	a command of its menus and shell
+desktop	b951f2c6ead32c43	bin/omarchy-agent-launcher	a command of its menus and shell
+desktop	1eb974f2cff1367f	bin/omarchy-agent-logo	a command of its menus and shell
+desktop	51b27443e93d163e	bin/omarchy-agent-look-app	a command of its menus and shell
+desktop	433af7b4334fab6a	bin/omarchy-agent-look-page	a command of its menus and shell
+desktop	e48824877d915a6c	bin/omarchy-agent-look-plugin	a command of its menus and shell
+desktop	1f87c22d37bad420	bin/omarchy-agent-look-screensaver	a command of its menus and shell
+desktop	ad7638207bf2b04f	bin/omarchy-agent-look-theme	a command of its menus and shell
+desktop	66aa5445fbf11951	bin/omarchy-agent-pi-defaults	a command of its menus and shell
+desktop	3a929fda70a64b07	bin/omarchy-agent-prompt	a command of its menus and shell
+desktop	43d6cef7d57ec560	bin/omarchy-agent-resume	a command of its menus and shell
+desktop	cdaeba2e692f4c13	bin/omarchy-agent-skills-link	a command of its menus and shell
+desktop	02523be5e7082c3d	bin/omarchy-agent-usage-agy	a command of its menus and shell
+desktop	9b3be6d4a64ce081	bin/omarchy-agent-usage-claude	a command of its menus and shell
+desktop	62f2f254e3e1e5fc	bin/omarchy-agent-usage-codex	a command of its menus and shell
+desktop	089b0e7ca4a4d539	bin/omarchy-agent-usage-copilot	a command of its menus and shell
+desktop	2a2a0b9d5d2d58d5	bin/omarchy-agent-usage-cursor	a command of its menus and shell
+desktop	1f1baf36dbca7b31	bin/omarchy-agent-usage-deepseek	a command of its menus and shell
+desktop	b94a811aa5bf6c77	bin/omarchy-agent-usage-devin	a command of its menus and shell
+desktop	fdd2b2f69c7012f3	bin/omarchy-agent-usage-fireworks	a command of its menus and shell
+desktop	628459d34db629aa	bin/omarchy-agent-usage-grok	a command of its menus and shell
+desktop	03a5196c01de95ff	bin/omarchy-agent-usage-grokbot	a command of its menus and shell
+desktop	5f3e885f0a25a456	bin/omarchy-agent-usage-hermes	a command of its menus and shell
+desktop	66ef670b0be3c9b3	bin/omarchy-agent-usage-kimchi	a command of its menus and shell
+desktop	0cfd1e17b7d46084	bin/omarchy-agent-usage-kimi	a command of its menus and shell
+desktop	ab166ae788985236	bin/omarchy-agent-usage-local	a command of its menus and shell
+desktop	8cc10c29f1704b90	bin/omarchy-agent-usage-minimax	a command of its menus and shell
+desktop	75ecc39b6356a34e	bin/omarchy-agent-usage-muse	a command of its menus and shell
+desktop	cfc41e659aec9236	bin/omarchy-agent-usage-ollama	a command of its menus and shell
+desktop	21153ed38d062758	bin/omarchy-agent-usage-opencode	a command of its menus and shell
+desktop	3b25de6b5eb915e7	bin/omarchy-agent-usage-openrouter	a command of its menus and shell
+desktop	5526c074a4e60f08	bin/omarchy-agent-usage-qwen	a command of its menus and shell
+desktop	af63043d7ae225fb	bin/omarchy-agent-usage-synthetic	a command of its menus and shell
+desktop	2b092de853f14815	bin/omarchy-agent-usage-update	a command of its menus and shell
+desktop	087ed08700da6050	bin/omarchy-agent-usage-vibe	a command of its menus and shell
+desktop	33b4279f6647c458	bin/omarchy-agent-usage-zai	a command of its menus and shell
+desktop	307faf9b0f219ea1	bin/omarchy-apply-app-setup	a command of its menus and shell
+adapted	1bdd4c5e7bc0aff4	bin/omarchy-apply-bluetooth-privacy	image/build-image.sh and surface-x2-install
+desktop	5bb31ab555216760	bin/omarchy-apply-fingerprint-pam	a command of its menus and shell
+hardware	317dc72b2f526ad3	bin/omarchy-apply-gpu-memory	or a question its scripts ask
+replaced	2db2369d8f9f1de2	bin/omarchy-apply-hardware	surface-x2-detect: there is one kind of tablet to know here
+same	7efb9b1a158f002e	bin/omarchy-apply-high-memory	packages/surface-x2-support/omarchy/usr/bin/omarchy-apply-high-memory
+hardware	8695031fc5dff134	bin/omarchy-apply-hp-omnibook-x14-kr1-sleep	or a question its scripts ask
+desktop	5483ffd6078a7abb	bin/omarchy-apply-lock	a command of its menus and shell
+hardware	ceafbfb77ccc21b8	bin/omarchy-apply-n1x-gpu-memory	or a question its scripts ask
+desktop	b8d47bf9a6deff0a	bin/omarchy-apply-pacman	a command of its menus and shell
+replaced	403b83536e698126	bin/omarchy-apply-system	surface-x2-detect: there is one kind of tablet to know here
+desktop	6dd655fdf301ab87	bin/omarchy-apply-timezone	a command of its menus and shell
+adapted	84e6490ba9ed1ec5	bin/omarchy-apply-wifi-country	image/build-image.sh and surface-x2-install
+desktop	9640bc210e8cfe01	bin/omarchy-ascii	a command of its menus and shell
+desktop	b6189f3a32b420a3	bin/omarchy-audio-input-mute	a command of its menus and shell
+desktop	753239a07324ebb5	bin/omarchy-audio-input-set-default	a command of its menus and shell
+hardware	636ebffeed230fdc	bin/omarchy-audio-mv7plus	or a question its scripts ask
+desktop	cb6244584eed45bc	bin/omarchy-audio-output-set-default	a command of its menus and shell
+desktop	02786468c8646d8f	bin/omarchy-audio-output-sink	a command of its menus and shell
+desktop	4e365f18f1870389	bin/omarchy-audio-output-switch	a command of its menus and shell
+desktop	25be16ab56684afd	bin/omarchy-audio-output-volume	a command of its menus and shell
+desktop	eee3da5e97e1cc08	bin/omarchy-audio-sink-availability	a command of its menus and shell
+desktop	b60c7c4de324a65f	bin/omarchy-audio-source-switch	a command of its menus and shell
+replaced	9f9dff8cc6ab68b1	bin/omarchy-audio-tuning	the speaker chain is on for every user
+desktop	96151e92940c909c	bin/omarchy-authenticated-github	a command of its menus and shell
+desktop	4184cd43b4b1144e	bin/omarchy-bar	a command of its menus and shell
+desktop	fd361cd1ac10d416	bin/omarchy-bar-text-color	a command of its menus and shell
+replaced	de0a3f505f515dc1	bin/omarchy-battery-limit	GNOME's switch for battery health, or see README.md
+desktop	d0010202db040710	bin/omarchy-battery-low	a command of its menus and shell
+same	2aa7d4fab8cca678	bin/omarchy-battery-present	packages/surface-x2-support/omarchy/usr/lib/surface-x2/omarchy-battery-present
+desktop	1147234f028e2a70	bin/omarchy-battery-status	a command of its menus and shell
+desktop	8bfd1be9e46583ef	bin/omarchy-battery-usage	a command of its menus and shell
+desktop	c14cf24295667364	bin/omarchy-bluetooth	a command of its menus and shell
+desktop	e1b9acf4838070af	bin/omarchy-bluetooth-device	a command of its menus and shell
+desktop	08a9cfb7928841f6	bin/omarchy-bluetooth-power	a command of its menus and shell
+replaced	e8b71c0859633375	bin/omarchy-boot-backend	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	04a65de31fa96e2d	bin/omarchy-boot-cmdline	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	37c6cb94865ad1ab	bin/omarchy-boot-notify	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	d591bfa43a69cfa9	bin/omarchy-boot-partitions	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	24bd761f561300a8	bin/omarchy-boot-rebuild	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	237f8e40477d2963	bin/omarchy-boot-switch	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	c663677919a88e7d	bin/omarchy-boot-sync	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+replaced	16a53c4c45f60523	bin/omarchy-boot-sync-initcpio	surface-x2-mkuki, surface-x2-update-boot and surface-x2-snapshot
+desktop	4f486dbbfa12d90e	bin/omarchy-branding-about	a command of its menus and shell
+desktop	96fa873abc5d9220	bin/omarchy-branding-about-animation	a command of its menus and shell
+desktop	7b4667e1ece42a0e	bin/omarchy-branding-about-cpu	a command of its menus and shell
+desktop	baca46d87852fa6f	bin/omarchy-branding-screensaver	a command of its menus and shell
+desktop	8b01938c601c1105	bin/omarchy-brightness-display	a command of its menus and shell
+hardware	01878dcfc746c836	bin/omarchy-brightness-display-apple	or a question its scripts ask
+desktop	cb6b10b7a377ae67	bin/omarchy-brightness-display-ddc	a command of its menus and shell
+desktop	8dbfc40c0f3d4b1a	bin/omarchy-brightness-keyboard	a command of its menus and shell
+desktop	1f00dd2fb61b5f27	bin/omarchy-brightness-keyboard-mute	a command of its menus and shell
+hardware	857a2493cad8df2f	bin/omarchy-camera	or a question its scripts ask
+hardware	65ff3f5ff62ef3ba	bin/omarchy-camera-guard	or a question its scripts ask
+hardware	f5ea25905b71952e	bin/omarchy-camera-privacy	or a question its scripts ask
+hardware	2c577e821ecdd2bf	bin/omarchy-camera-relay	or a question its scripts ask
+hardware	cf9b35fa4cec82d3	bin/omarchy-camera-relay-daemon	or a question its scripts ask
+hardware	30bb813f10d32221	bin/omarchy-camera-tuning	or a question its scripts ask
+desktop	7d826c0a950f0f56	bin/omarchy-capture-color	a command of its menus and shell
+desktop	f2f0caea4d01401c	bin/omarchy-capture-qr	a command of its menus and shell
+desktop	8e0db7b3202550a1	bin/omarchy-capture-region	a command of its menus and shell
+desktop	678ff2bfcf37a2ec	bin/omarchy-capture-screenrecording	a command of its menus and shell
+desktop	d09e497124ed1cf4	bin/omarchy-capture-screenrecording-process	a command of its menus and shell
+desktop	0d74479c2c3eb631	bin/omarchy-capture-screenrecording-with-webcam	a command of its menus and shell
+desktop	d5af4dcbfea5d43b	bin/omarchy-capture-screenshot	a command of its menus and shell
+desktop	263eb245468a64c0	bin/omarchy-capture-text	a command of its menus and shell
+desktop	444756590bb6f48b	bin/omarchy-capture-webcam-list	a command of its menus and shell
+desktop	d7f9f3ceba8f7dc5	bin/omarchy-capture-webcam-resize	a command of its menus and shell
+desktop	72c6abc2d877e5af	bin/omarchy-channel-current	a command of its menus and shell
+desktop	f371479342668c3d	bin/omarchy-channel-set	a command of its menus and shell
+adapted	96832cfc2094fac4	bin/omarchy-chromium-add-feature	packages/surface-x2-support/lib/chromium-flags.conf
+desktop	f50fb1c6d6c1505a	bin/omarchy-chromium-copy-url-host	a command of its menus and shell
+desktop	22a5d5ac4bf65b63	bin/omarchy-chromium-ytdlp-host	a command of its menus and shell
+desktop	1add64f621e87f79	bin/omarchy-clipboard-open	a command of its menus and shell
+desktop	ab081a13ebe4a70e	bin/omarchy-clipboard-paste-file	a command of its menus and shell
+desktop	005a3029563f603a	bin/omarchy-clipboard-paste-text	a command of its menus and shell
+desktop	3fa07fdd05b9f19d	bin/omarchy-clipboard-send	a command of its menus and shell
+desktop	fc89623df460a864	bin/omarchy-cmd-browser-handoff	a command of its menus and shell
+desktop	3b7d7f2e28a9ed0c	bin/omarchy-cmd-browser-prewarm-stop	a command of its menus and shell
+desktop	0c3fd4ac0cfebcae	bin/omarchy-cmd-complete	a command of its menus and shell
+desktop	7e877b60ec80f7d0	bin/omarchy-cmd-default-browser	a command of its menus and shell
+desktop	789da4d3479888e3	bin/omarchy-cmd-editor-mimetypes	a command of its menus and shell
+desktop	791f70dda4f3b27d	bin/omarchy-cmd-missing	a command of its menus and shell
+desktop	cb9ba1b2bc9c7290	bin/omarchy-cmd-present	a command of its menus and shell
+desktop	4c83388af463a9d8	bin/omarchy-cmd-run	a command of its menus and shell
+desktop	b490f7398d9e1075	bin/omarchy-cmd-terminal-cwd	a command of its menus and shell
+desktop	2479fe20ee9d99b7	bin/omarchy-crash-mute	a command of its menus and shell
+desktop	89141bd5462ee401	bin/omarchy-crash-watch	a command of its menus and shell
+desktop	9949cd027a06fd7f	bin/omarchy-cursors	a command of its menus and shell
+desktop	bd179cae4182d262	bin/omarchy-debug	a command of its menus and shell
+desktop	c7a61fbdb701d3ef	bin/omarchy-debug-idle	a command of its menus and shell
+desktop	5bbba54f8f06db01	bin/omarchy-default-agent	a command of its menus and shell
+desktop	b9d32090f905d821	bin/omarchy-default-browser	a command of its menus and shell
+desktop	07ac0249f2a6a604	bin/omarchy-default-browser-offer-chrome	a command of its menus and shell
+desktop	ea0fe23af6017427	bin/omarchy-default-browser-switch-to-chrome	a command of its menus and shell
+desktop	36655c24ccd2756e	bin/omarchy-default-dictation	a command of its menus and shell
+desktop	4eb601df00c2603e	bin/omarchy-default-editor	a command of its menus and shell
+desktop	f1fa68b4395c46b8	bin/omarchy-default-terminal	a command of its menus and shell
+desktop	e9975559b87dda8d	bin/omarchy-dev-add-migration	a command of its menus and shell
+desktop	49bd647000811d4d	bin/omarchy-dev-benchmark-cli	a command of its menus and shell
+desktop	7c5a75754edcf8b1	bin/omarchy-dev-benchmark-theme-switcher	a command of its menus and shell
+desktop	dc4f87acff6ce5f0	bin/omarchy-dev-font	a command of its menus and shell
+desktop	2646087587450ca9	bin/omarchy-dev-install-ydoo	a command of its menus and shell
+desktop	ec941609e3ffb3dc	bin/omarchy-dev-link	a command of its menus and shell
+desktop	1d9c8bb3a2984112	bin/omarchy-dev-notification-demo	a command of its menus and shell
+desktop	6c74a668a165e31a	bin/omarchy-dev-pack-chrome-extensions	a command of its menus and shell
+desktop	61fa5afb747ecb38	bin/omarchy-dev-pkg-test	a command of its menus and shell
+desktop	62b77c30958d0484	bin/omarchy-dev-status	a command of its menus and shell
+desktop	9013ce5aee2e7de1	bin/omarchy-dev-theme-preview	a command of its menus and shell
+desktop	e43e90ed2dd80d6f	bin/omarchy-dev-ui-preview	a command of its menus and shell
+desktop	b85a9f4307b1c920	bin/omarchy-dev-unlink	a command of its menus and shell
+hardware	8125c634b0cc23e5	bin/omarchy-device-gpu-hybrid	or a question its scripts ask
+desktop	2470998e53850c3b	bin/omarchy-device-keyboard-toprow	a command of its menus and shell
+desktop	9a784e440deb88d5	bin/omarchy-device-touchpad	a command of its menus and shell
+desktop	6aeec07c2d46c5fe	bin/omarchy-device-touchscreen	a command of its menus and shell
+desktop	5f28b79450f92266	bin/omarchy-dictation	a command of its menus and shell
+desktop	ac62e3e7683ecb3d	bin/omarchy-dictation-hex	a command of its menus and shell
+desktop	abb1111347f8683b	bin/omarchy-dictation-superwhisper	a command of its menus and shell
+desktop	0c2d0904106d7de7	bin/omarchy-dictation-use	a command of its menus and shell
+desktop	74c56b1a2526762c	bin/omarchy-dictation-voxtype	a command of its menus and shell
+desktop	eae2a9eca638045e	bin/omarchy-disk-speedtest	a command of its menus and shell
+desktop	93295b480e203108	bin/omarchy-display-text-size	a command of its menus and shell
+desktop	0ed369a76abf7591	bin/omarchy-dns	a command of its menus and shell
+desktop	06afb70235904084	bin/omarchy-dock	a command of its menus and shell
+desktop	2415ad8eb50dce68	bin/omarchy-done	a command of its menus and shell
+desktop	afef528cedc8b861	bin/omarchy-drive-automount	a command of its menus and shell
+desktop	d9b07f5b57c53f29	bin/omarchy-drive-info	a command of its menus and shell
+desktop	4a7ba31bb4ee7f4d	bin/omarchy-drive-mount	a command of its menus and shell
+desktop	5944557c0319f36c	bin/omarchy-drive-password	a command of its menus and shell
+desktop	1bffef60aeea4acc	bin/omarchy-drive-select	a command of its menus and shell
+desktop	ec14546d3d205093	bin/omarchy-drive-unlock	a command of its menus and shell
+desktop	610a9dd58c6e71cd	bin/omarchy-drive-unmount	a command of its menus and shell
+desktop	b824f650e5227274	bin/omarchy-file-select	a command of its menus and shell
+desktop	8268aef6515ce8bb	bin/omarchy-font-cjk	a command of its menus and shell
+desktop	2fbaa43d7d3266ec	bin/omarchy-font-current	a command of its menus and shell
+desktop	c37bde46e0f62516	bin/omarchy-font-list	a command of its menus and shell
+desktop	afae6e33dd349fce	bin/omarchy-font-set	a command of its menus and shell
+desktop	ecd78c46d24bde92	bin/omarchy-games-retro-cores	a command of its menus and shell
+desktop	b2e8616a4a09ccb3	bin/omarchy-games-retro-install	a command of its menus and shell
+desktop	39d172ff5f8fea90	bin/omarchy-games-vibes-copy	a command of its menus and shell
+desktop	d924edc891ed6e1e	bin/omarchy-games-vibes-install	a command of its menus and shell
+desktop	9b07ba1843f42461	bin/omarchy-games-vibes-launch	a command of its menus and shell
+desktop	9934c14379490635	bin/omarchy-games-vibes-remove	a command of its menus and shell
+desktop	c2c7dca8f884b9b0	bin/omarchy-games-vibes-update	a command of its menus and shell
+desktop	a5f856bbdc621bfb	bin/omarchy-git-url-check	a command of its menus and shell
+desktop	07f55e144de836b2	bin/omarchy-hibernation-available	a command of its menus and shell
+desktop	ba8735add6ea3fec	bin/omarchy-hibernation-encrypted	a command of its menus and shell
+desktop	35c9912314f38d2c	bin/omarchy-hibernation-remove	a command of its menus and shell
+desktop	a614a77b6133e1be	bin/omarchy-hibernation-setup	a command of its menus and shell
+desktop	2fc588a8bffd9dea	bin/omarchy-hook	a command of its menus and shell
+desktop	f39945c587899c4d	bin/omarchy-hook-install	a command of its menus and shell
+hardware	dd2df0834b8e4662	bin/omarchy-hw-aarch64	or a question its scripts ask
+hardware	c8868dba1aecb65b	bin/omarchy-hw-aarch64-apple	or a question its scripts ask
+hardware	bdc603b98d2d82bd	bin/omarchy-hw-aarch64-gb10	or a question its scripts ask
+hardware	8e44d080089966a6	bin/omarchy-hw-aarch64-n1x	or a question its scripts ask
+replaced	9ce59bf0dc5bccfb	bin/omarchy-hw-aarch64-qualcomm	surface-x2-detect: there is one kind of tablet to know here
+hardware	5908bef971462503	bin/omarchy-hw-amd-gfx6-8	or a question its scripts ask
+hardware	f4b151a281d7a8d0	bin/omarchy-hw-apple-silicon	or a question its scripts ask
+hardware	caae8ab2079cf0ca	bin/omarchy-hw-asus-expertbook-b9406	or a question its scripts ask
+hardware	1332866c553d7196	bin/omarchy-hw-asus-rog	or a question its scripts ask
+hardware	535fe811af3af0ef	bin/omarchy-hw-asus-zenbook-ux5406aa	or a question its scripts ask
+hardware	a522ede5d3d1f877	bin/omarchy-hw-clamshell	or a question its scripts ask
+hardware	acb495900ae58f96	bin/omarchy-hw-dell-xps-haptic-touchpad	or a question its scripts ask
+hardware	2c95d265ac8bf6c9	bin/omarchy-hw-dell-xps-oled	or a question its scripts ask
+hardware	15f303a2f274eb76	bin/omarchy-hw-display	or a question its scripts ask
+hardware	131141793a98628a	bin/omarchy-hw-elgato-camlink-4k	or a question its scripts ask
+hardware	fd0b29d786a77c7b	bin/omarchy-hw-external-monitors	or a question its scripts ask
+hardware	469d14e31cd641ac	bin/omarchy-hw-facetimehd	or a question its scripts ask
+hardware	a987402bc7f5e113	bin/omarchy-hw-fingerprint	or a question its scripts ask
+hardware	8188011a4b0e40d2	bin/omarchy-hw-framework16	or a question its scripts ask
+hardware	46008a99f2b088e8	bin/omarchy-hw-hybrid-gpu	or a question its scripts ask
+hardware	b9a9de41dcfcd3b6	bin/omarchy-hw-intel	or a question its scripts ask
+hardware	4dc192394e755e97	bin/omarchy-hw-intel-ptl	or a question its scripts ask
+hardware	8d1deb1e01fadfc2	bin/omarchy-hw-intel-sof	or a question its scripts ask
+hardware	f6caa78f894b8192	bin/omarchy-hw-intel-vaapi-driver	or a question its scripts ask
+replaced	44a66001326d14bd	bin/omarchy-hw-laptop	surface-x2-detect: there is one kind of tablet to know here
+hardware	e6dab3c5b435c84e	bin/omarchy-hw-laptop-closed	or a question its scripts ask
+replaced	60e1696b6e0fec73	bin/omarchy-hw-match	surface-x2-detect: there is one kind of tablet to know here
+hardware	5bb2bea66f4cd2ff	bin/omarchy-hw-match-device-tree	or a question its scripts ask
+hardware	f894a780267a97e1	bin/omarchy-hw-mt7925-bluetooth-shutdown	or a question its scripts ask
+hardware	370f46defa994524	bin/omarchy-hw-n1x	or a question its scripts ask
+hardware	ba31a52afa37149f	bin/omarchy-hw-nvidia	or a question its scripts ask
+hardware	5364c9e88e5c964d	bin/omarchy-hw-nvidia-display	or a question its scripts ask
+hardware	afcc8facc11e3a62	bin/omarchy-hw-nvidia-gsp	or a question its scripts ask
+hardware	6b863b07420aa4ae	bin/omarchy-hw-nvidia-without-gsp	or a question its scripts ask
+hardware	7da3b6a2d4ebead2	bin/omarchy-hw-pci	or a question its scripts ask
+replaced	5f947205442e8be9	bin/omarchy-hw-platform	surface-x2-detect: there is one kind of tablet to know here
+hardware	8df3de9b81f8d513	bin/omarchy-hw-razer	or a question its scripts ask
+hardware	7ca3abc6091e6038	bin/omarchy-hw-recover-internal-monitor	or a question its scripts ask
+hardware	1a90b165b40d31f7	bin/omarchy-hw-software-rendering	or a question its scripts ask
+replaced	fc37b429df807dc2	bin/omarchy-hw-surface	surface-x2-detect: there is one kind of tablet to know here
+hardware	aebdbd8192772a5a	bin/omarchy-hw-touchpad	or a question its scripts ask
+hardware	c2481e1acfaaa906	bin/omarchy-hw-touchscreen	or a question its scripts ask
+replaced	9fe2db83e5f68054	bin/omarchy-hw-tpm2	surface-x2-detect: there is one kind of tablet to know here
+hardware	e8cb1698f417812d	bin/omarchy-hw-vm	or a question its scripts ask
+hardware	4b9334992e2279e2	bin/omarchy-hw-vulkan	or a question its scripts ask
+same	758646e604cc8c1b	bin/omarchy-hw-wait-camera-access	packages/surface-x2-support/upstream/omarchy-hw-wait-camera-access
+same	4fefeca9c1ad2ad5	bin/omarchy-hw-wait-soundwire	packages/surface-x2-support/upstream/omarchy-hw-wait-soundwire
+hardware	c0696d1cf9d4ee1a	bin/omarchy-hw-webcam	or a question its scripts ask
+hardware	cd9adf92bacaa5b5	bin/omarchy-hw-x86	or a question its scripts ask
+desktop	cbdd5a617e044e1d	bin/omarchy-hyprland-animations-off	a command of its menus and shell
+desktop	27702a4132f388bf	bin/omarchy-hyprland-corners	a command of its menus and shell
+desktop	11ddd984019e9997	bin/omarchy-hyprland-focus-app	a command of its menus and shell
+desktop	6359d63f652b272b	bin/omarchy-hyprland-monitor-clamshell	a command of its menus and shell
+desktop	acfd37c583d7e69f	bin/omarchy-hyprland-monitor-config-upgrade	a command of its menus and shell
+desktop	9a7fd61f005fc5bc	bin/omarchy-hyprland-monitor-external-active	a command of its menus and shell
+desktop	c3f4e85b13ca93d0	bin/omarchy-hyprland-monitor-focused	a command of its menus and shell
+desktop	7d513a2b931b2e80	bin/omarchy-hyprland-monitor-focused-apple	a command of its menus and shell
+desktop	e7352dba1da11454	bin/omarchy-hyprland-monitor-identity	a command of its menus and shell
+desktop	280cf36baa40665a	bin/omarchy-hyprland-monitor-internal	a command of its menus and shell
+desktop	1f0071d3e79ce167	bin/omarchy-hyprland-monitor-internal-mirror	a command of its menus and shell
+desktop	ba4cab25f4c3a6cb	bin/omarchy-hyprland-monitor-laptop	a command of its menus and shell
+desktop	6e38a60ed26920b1	bin/omarchy-hyprland-monitor-layout	a command of its menus and shell
+desktop	81e5c83170ebc87a	bin/omarchy-hyprland-monitor-modeless	a command of its menus and shell
+desktop	811971e10704f8bb	bin/omarchy-hyprland-monitor-persist	a command of its menus and shell
+desktop	2f4e67691a064880	bin/omarchy-hyprland-monitor-resolution	a command of its menus and shell
+desktop	b60a68093230acf1	bin/omarchy-hyprland-monitor-rotate	a command of its menus and shell
+desktop	49c9e15d47d3869e	bin/omarchy-hyprland-monitor-scaling	a command of its menus and shell
+desktop	f2cd0054ef5c3368	bin/omarchy-hyprland-monitor-watch	a command of its menus and shell
+desktop	d5875732dfa9b146	bin/omarchy-hyprland-reload-guard	a command of its menus and shell
+desktop	6de8de35390771dd	bin/omarchy-hyprland-session-lock-stranded	a command of its menus and shell
+desktop	e5004580e4147593	bin/omarchy-hyprland-session-locked	a command of its menus and shell
+desktop	1f241650c560a632	bin/omarchy-hyprland-software-rendering	a command of its menus and shell
+desktop	458e3a8aba130d05	bin/omarchy-hyprland-toggle	a command of its menus and shell
+desktop	9a8559e7d0d06436	bin/omarchy-hyprland-toggle-disabled	a command of its menus and shell
+desktop	9e00dfd49ffdea12	bin/omarchy-hyprland-toggle-enabled	a command of its menus and shell
+desktop	7c2165c00ff2cf2c	bin/omarchy-hyprland-window-close-all	a command of its menus and shell
+desktop	479b0d1139a1883e	bin/omarchy-hyprland-window-gaps-toggle	a command of its menus and shell
+desktop	92257c7a72e24ab1	bin/omarchy-hyprland-window-minimize	a command of its menus and shell
+desktop	0a3b5032ea26df34	bin/omarchy-hyprland-window-pop	a command of its menus and shell
+desktop	c4767a69ff6ef640	bin/omarchy-hyprland-window-single-square-aspect-toggle	a command of its menus and shell
+desktop	f7d92094bf69c66b	bin/omarchy-hyprland-window-tile	a command of its menus and shell
+desktop	b5bf5e5eab1e220b	bin/omarchy-hyprland-window-tiled-fullscreen-toggle	a command of its menus and shell
+desktop	ad9a41e735df33c2	bin/omarchy-hyprland-window-transparency	a command of its menus and shell
+desktop	f212542052f45f2e	bin/omarchy-hyprland-window-transparency-toggle	a command of its menus and shell
+desktop	05c04205395cbb96	bin/omarchy-hyprland-window-width	a command of its menus and shell
+desktop	c747ee879c526282	bin/omarchy-hyprland-workspace-layout-current	a command of its menus and shell
+desktop	134bfdb19f987dd5	bin/omarchy-hyprland-workspace-layout-default	a command of its menus and shell
+desktop	9d42f53b486bfd7f	bin/omarchy-hyprland-workspace-layout-toggle	a command of its menus and shell
+desktop	3fae755003d305ba	bin/omarchy-i18n	a command of its menus and shell
+desktop	3990094c13773e88	bin/omarchy-icons-current	a command of its menus and shell
+desktop	f722fde11a98bef4	bin/omarchy-icons-extras	a command of its menus and shell
+desktop	cfacc8df1221a0fa	bin/omarchy-icons-install	a command of its menus and shell
+desktop	88ddb21507768b95	bin/omarchy-icons-list	a command of its menus and shell
+desktop	db30619f87073e76	bin/omarchy-icons-preview	a command of its menus and shell
+desktop	ffdf3422fe01c394	bin/omarchy-icons-remove	a command of its menus and shell
+desktop	94b387c0cf491df1	bin/omarchy-icons-set	a command of its menus and shell
+desktop	da378ce2dd390e8d	bin/omarchy-icons-switcher	a command of its menus and shell
+desktop	b52ae0406d304cb4	bin/omarchy-icons-update	a command of its menus and shell
+desktop	dc0836bc3bd1768d	bin/omarchy-input-method	a command of its menus and shell
+desktop	a29f593f2995c388	bin/omarchy-install-ai-chatgpt	a command of its menus and shell
+desktop	535a876d194a924a	bin/omarchy-install-ai-claude	a command of its menus and shell
+desktop	31e56ec36503bcab	bin/omarchy-install-ai-cli	a command of its menus and shell
+desktop	e74f3c6f1c99ab6c	bin/omarchy-install-ai-cli-agy	a command of its menus and shell
+desktop	7b82547b2fbe3b34	bin/omarchy-install-ai-herdr	a command of its menus and shell
+desktop	ef2a78423712ccc4	bin/omarchy-install-ai-hermes	a command of its menus and shell
+desktop	3100d068a33a1892	bin/omarchy-install-ai-muse	a command of its menus and shell
+desktop	428558b847040f0d	bin/omarchy-install-ai-openclaw	a command of its menus and shell
+desktop	7b4f4a61f7b2ab6c	bin/omarchy-install-ai-t3-code	a command of its menus and shell
+desktop	31c5705e3dd43e0b	bin/omarchy-install-and-launch	a command of its menus and shell
+desktop	5768f15b62acff2e	bin/omarchy-install-app	a command of its menus and shell
+desktop	ed8635ee284d36f7	bin/omarchy-install-browser	a command of its menus and shell
+desktop	6a87fa8d020d9869	bin/omarchy-install-browser-extensions	a command of its menus and shell
+desktop	8a17b2e4d9fc7b7b	bin/omarchy-install-camera	a command of its menus and shell
+desktop	e4fdcf0206ebc8a0	bin/omarchy-install-chromium-claude	a command of its menus and shell
+desktop	018a8e92485dc0ba	bin/omarchy-install-chromium-copy-url	a command of its menus and shell
+desktop	d2de61a774020c13	bin/omarchy-install-chromium-system-title-bar	a command of its menus and shell
+desktop	ffbb55bf75b3a658	bin/omarchy-install-chromium-ytdlp	a command of its menus and shell
+desktop	1a194d4c730379cd	bin/omarchy-install-cli-basecamp	a command of its menus and shell
+desktop	76f42382add40b7d	bin/omarchy-install-cli-hey	a command of its menus and shell
+desktop	c9e6dfa482b58425	bin/omarchy-install-dev-env	a command of its menus and shell
+desktop	b5a9bc0853301739	bin/omarchy-install-dictation-hex	a command of its menus and shell
+desktop	db2b1158f2beb37e	bin/omarchy-install-dictation-superwhisper	a command of its menus and shell
+desktop	65b9b2587dfd514a	bin/omarchy-install-dictation-voxtype	a command of its menus and shell
+desktop	2540448fa9daeeba	bin/omarchy-install-docker-dbs	a command of its menus and shell
+desktop	57880f5e99807d7d	bin/omarchy-install-editor-emacs	a command of its menus and shell
+desktop	c89147e3a39e7277	bin/omarchy-install-editor-helix	a command of its menus and shell
+desktop	e34f6eafd4c0b89b	bin/omarchy-install-editor-vscode	a command of its menus and shell
+desktop	9e458804b4a07b57	bin/omarchy-install-editor-zed	a command of its menus and shell
+desktop	82c8d78a6f7e4773	bin/omarchy-install-flatpak	a command of its menus and shell
+desktop	8ec0af6acc43794f	bin/omarchy-install-font	a command of its menus and shell
+desktop	62de14b95ccdebee	bin/omarchy-install-gaming-battlenet	a command of its menus and shell
+desktop	65aff8d05ef5fe10	bin/omarchy-install-gaming-epic	a command of its menus and shell
+desktop	19081f1a01384d31	bin/omarchy-install-gaming-geforce-now	a command of its menus and shell
+desktop	766580e500f4f893	bin/omarchy-install-gaming-gpu-lib32	a command of its menus and shell
+desktop	72d1c498ee9476ab	bin/omarchy-install-gaming-heroic	a command of its menus and shell
+desktop	015a1baf6131cac8	bin/omarchy-install-gaming-lutris	a command of its menus and shell
+desktop	8e92d8af845f0e63	bin/omarchy-install-gaming-retroarch	a command of its menus and shell
+desktop	fccc46bead9bba61	bin/omarchy-install-gaming-steam	a command of its menus and shell
+desktop	02c50a1ddd6de2fc	bin/omarchy-install-gaming-xbox-cloud	a command of its menus and shell
+desktop	18ff3b5bfe0103f5	bin/omarchy-install-gaming-xbox-controllers	a command of its menus and shell
+desktop	f1ffbc7892d7bf14	bin/omarchy-install-hermes-cli	a command of its menus and shell
+desktop	c5cede24825e1249	bin/omarchy-install-note	a command of its menus and shell
+desktop	a70b1fd5b04b6dd8	bin/omarchy-install-openclaw-cli	a command of its menus and shell
+desktop	94c47cfd6fe7d0dc	bin/omarchy-install-preinstalls	a command of its menus and shell
+desktop	e4eb4f405bb99856	bin/omarchy-install-progress	a command of its menus and shell
+desktop	d0759041331a1d39	bin/omarchy-install-service-1password	a command of its menus and shell
+desktop	77265a3adee948cb	bin/omarchy-install-service-dropbox	a command of its menus and shell
+desktop	9db102d3198942fc	bin/omarchy-install-service-microsoft	a command of its menus and shell
+desktop	f8a7595e1655ee6d	bin/omarchy-install-service-nordvpn	a command of its menus and shell
+desktop	d057050a4e4741c3	bin/omarchy-install-service-once	a command of its menus and shell
+desktop	16960b9247339fd9	bin/omarchy-install-service-signal	a command of its menus and shell
+desktop	768a2f5bee46469a	bin/omarchy-install-service-sunshine	a command of its menus and shell
+desktop	41cbbc9401f76fef	bin/omarchy-install-service-tailscale	a command of its menus and shell
+desktop	ff49f57108c1a372	bin/omarchy-install-t3code-app	a command of its menus and shell
+desktop	f006b37b0c85c0e9	bin/omarchy-install-terminal	a command of its menus and shell
+desktop	66facb39c53f3c5c	bin/omarchy-install-video-decode	a command of its menus and shell
+desktop	46ef944348ec9de8	bin/omarchy-kernel	a command of its menus and shell
+desktop	3f3f4996405bc24e	bin/omarchy-language	a command of its menus and shell
+desktop	402ba2ea44d2df0b	bin/omarchy-launch-1password	a command of its menus and shell
+desktop	38c526f146fe4253	bin/omarchy-launch-about	a command of its menus and shell
+desktop	a8250ea28932057b	bin/omarchy-launch-app	a command of its menus and shell
+desktop	01aecddc91ca6f06	bin/omarchy-launch-battlenet	a command of its menus and shell
+desktop	902d6aae672e598d	bin/omarchy-launch-browser	a command of its menus and shell
+desktop	d3979290ee508020	bin/omarchy-launch-browser-prewarm	a command of its menus and shell
+desktop	8453b8c3ade77dbc	bin/omarchy-launch-discord-community	a command of its menus and shell
+desktop	c79f03b54b23cf2b	bin/omarchy-launch-docker-tui	a command of its menus and shell
+desktop	ebfb2814c2c78e7e	bin/omarchy-launch-editor	a command of its menus and shell
+desktop	6909df9b4e72cd81	bin/omarchy-launch-files	a command of its menus and shell
+desktop	3585707e3c81d603	bin/omarchy-launch-files-cwd	a command of its menus and shell
+desktop	90fa256b0e53446c	bin/omarchy-launch-floating-terminal-with-presentation	a command of its menus and shell
+desktop	570720337729b04b	bin/omarchy-launch-manual	a command of its menus and shell
+desktop	bf718ab6491ea143	bin/omarchy-launch-nautilus	a command of its menus and shell
+desktop	787c714484b32bfa	bin/omarchy-launch-nautilus-cwd	a command of its menus and shell
+desktop	d69c4f3de9cb47b1	bin/omarchy-launch-openclaw	a command of its menus and shell
+desktop	50c3a11a150c17c4	bin/omarchy-launch-or-focus	a command of its menus and shell
+desktop	b6a70e1b591285a2	bin/omarchy-launch-or-focus-tui	a command of its menus and shell
+desktop	8741b2dcff501003	bin/omarchy-launch-or-focus-webapp	a command of its menus and shell
+desktop	e138a2ed28159e4e	bin/omarchy-launch-screensaver	a command of its menus and shell
+desktop	5f3d74f8a4926d35	bin/omarchy-launch-shell	a command of its menus and shell
+desktop	d04a9c3724f7e594	bin/omarchy-launch-signal	a command of its menus and shell
+desktop	7595e0d75e8e2902	bin/omarchy-launch-spotify	a command of its menus and shell
+desktop	9e5ae61a434d7d03	bin/omarchy-launch-terminal	a command of its menus and shell
+desktop	bdac07c1911f49d4	bin/omarchy-launch-terminal-herdr	a command of its menus and shell
+desktop	a677848fdd80a5b0	bin/omarchy-launch-terminal-tmux	a command of its menus and shell
+desktop	2c92e6fd781f2118	bin/omarchy-launch-tui	a command of its menus and shell
+desktop	e11450133c47a3fc	bin/omarchy-launch-versions	a command of its menus and shell
+desktop	0317922c65315332	bin/omarchy-launch-webapp	a command of its menus and shell
+desktop	3d7fd6725a151c4a	bin/omarchy-lifecycle-dispatch	a command of its menus and shell
+desktop	fcdc94440b645757	bin/omarchy-locale-generate	a command of its menus and shell
+desktop	30c2ccd28e843879	bin/omarchy-locale-session	a command of its menus and shell
+desktop	62036833e555a56a	bin/omarchy-luks-tpm2	a command of its menus and shell
+desktop	0fab971881766098	bin/omarchy-menu	a command of its menus and shell
+desktop	39a636d8034ccb3b	bin/omarchy-menu-clipboard	a command of its menus and shell
+desktop	9ca9274e98111b28	bin/omarchy-menu-emoji	a command of its menus and shell
+desktop	92e8c4b576cca607	bin/omarchy-menu-emoji-insert	a command of its menus and shell
+desktop	3a3ee5e8d0930ce9	bin/omarchy-menu-file	a command of its menus and shell
+desktop	af6a9c214679cb21	bin/omarchy-menu-herdr-keybindings	a command of its menus and shell
+desktop	7d8eff433f08ea38	bin/omarchy-menu-images	a command of its menus and shell
+desktop	251e94306edd5dca	bin/omarchy-menu-input	a command of its menus and shell
+desktop	c7c0105f667cbf66	bin/omarchy-menu-keybindings	a command of its menus and shell
+desktop	748f8aa215c02f33	bin/omarchy-menu-plugin	a command of its menus and shell
+desktop	a6191c5ef83740bd	bin/omarchy-menu-region-formats	a command of its menus and shell
+desktop	eeecbc16aedc4f27	bin/omarchy-menu-select	a command of its menus and shell
+desktop	02951cac76ed47f4	bin/omarchy-menu-share	a command of its menus and shell
+desktop	6def565dddb9cb2e	bin/omarchy-menu-timezone	a command of its menus and shell
+desktop	c90d217265101733	bin/omarchy-menu-tmux-keybindings	a command of its menus and shell
+desktop	459297e04faa52a3	bin/omarchy-migrate	a command of its menus and shell
+desktop	cbdd65adeb8faa5d	bin/omarchy-migrate-notify	a command of its menus and shell
+desktop	56baa08acacd761a	bin/omarchy-mise-default-tools	a command of its menus and shell
+desktop	e88db5ae08a4ce16	bin/omarchy-mise-install	a command of its menus and shell
+desktop	84602ce7bc4532b7	bin/omarchy-models	a command of its menus and shell
+desktop	187a96e9df382563	bin/omarchy-models-launchers	a command of its menus and shell
+desktop	53f562ba953b3f77	bin/omarchy-models-warmup	a command of its menus and shell
+desktop	f6c94d22fc4dc81d	bin/omarchy-monitor-state	a command of its menus and shell
+hardware	aef9e54700d0c750	bin/omarchy-n1x-gpu-modules	or a question its scripts ask
+hardware	cf1163741497fa6a	bin/omarchy-n1x-probe	or a question its scripts ask
+desktop	f82dba98647e9487	bin/omarchy-network-band	a command of its menus and shell
+desktop	e13246a92696b31d	bin/omarchy-network-captive-dns	a command of its menus and shell
+desktop	7e4b661ef7f3d71e	bin/omarchy-network-captive-portal	a command of its menus and shell
+desktop	94d691c2b080ccdf	bin/omarchy-network-ethernet	a command of its menus and shell
+desktop	2cdf306b4fa38ae2	bin/omarchy-network-password	a command of its menus and shell
+desktop	619b82eeea233061	bin/omarchy-network-qr	a command of its menus and shell
+desktop	ba9f2a8a7a78e4e4	bin/omarchy-network-speedtest	a command of its menus and shell
+desktop	d10e336c77459326	bin/omarchy-network-status	a command of its menus and shell
+desktop	82d3e8d7539ca6eb	bin/omarchy-network-suggest-timezone	a command of its menus and shell
+desktop	f920647b1b51e412	bin/omarchy-network-wifi	a command of its menus and shell
+desktop	a69f3abd03b72657	bin/omarchy-network-wifi-connected	a command of its menus and shell
+same	9ee148373934b669	bin/omarchy-network-wifi-powersave	packages/surface-x2-support/omarchy/usr/bin/omarchy-network-wifi-powersave
+desktop	dfc65faf626d8a96	bin/omarchy-notification-battery	a command of its menus and shell
+desktop	ca563bbaeaa9252a	bin/omarchy-notification-dismiss	a command of its menus and shell
+desktop	4f0128674cdf053c	bin/omarchy-notification-send	a command of its menus and shell
+desktop	9b2d8b530b8a19df	bin/omarchy-notification-time	a command of its menus and shell
+desktop	779023787cc3a678	bin/omarchy-notification-wait	a command of its menus and shell
+desktop	e9e75b64881a85cb	bin/omarchy-notification-weather	a command of its menus and shell
+desktop	c07ca5f134ed96f2	bin/omarchy-openclaw-onboard	a command of its menus and shell
+desktop	f31425d1fbc0d933	bin/omarchy-osd	a command of its menus and shell
+desktop	e3c25fb3aa40bf24	bin/omarchy-pkg-add	a command of its menus and shell
+desktop	85a7543d46921bc3	bin/omarchy-pkg-add-curated	a command of its menus and shell
+desktop	a9ac3f275c19c406	bin/omarchy-pkg-aur-accessible	a command of its menus and shell
+desktop	77279a9faf895398	bin/omarchy-pkg-aur-add	a command of its menus and shell
+desktop	702f42079cb2165e	bin/omarchy-pkg-aur-install	a command of its menus and shell
+desktop	a0795aa28983d32e	bin/omarchy-pkg-defaults	a command of its menus and shell
+desktop	0e2ec756ceb3d4a1	bin/omarchy-pkg-drop	a command of its menus and shell
+desktop	2c51e9b54597193b	bin/omarchy-pkg-install	a command of its menus and shell
+desktop	2cfa64af694cc58d	bin/omarchy-pkg-missing	a command of its menus and shell
+desktop	3d6b2d498a3ebdf7	bin/omarchy-pkg-present	a command of its menus and shell
+desktop	b591764abec88fa7	bin/omarchy-pkg-remove	a command of its menus and shell
+desktop	e09d05be2cc38eea	bin/omarchy-plugin-add	a command of its menus and shell
+desktop	f995166899b794b4	bin/omarchy-plugin-catalog	a command of its menus and shell
+desktop	cc25674aa6305e3d	bin/omarchy-plugin-clone	a command of its menus and shell
+desktop	bb21ad3cb58f80ef	bin/omarchy-plugin-disable	a command of its menus and shell
+desktop	8a13139c614f2247	bin/omarchy-plugin-enable	a command of its menus and shell
+desktop	81b990d021a53cbe	bin/omarchy-plugin-list	a command of its menus and shell
+desktop	9cab051f3c6cd857	bin/omarchy-plugin-remove	a command of its menus and shell
+desktop	d0f513baff2b2b0b	bin/omarchy-plugin-update	a command of its menus and shell
+desktop	b6f6aba33a329a5c	bin/omarchy-plugin-validate	a command of its menus and shell
+desktop	d6574d8426f74114	bin/omarchy-plymouth-set	
+desktop	4691bfec9ec4123d	bin/omarchy-power-present	a command of its menus and shell
+desktop	483b08483c0b24d9	bin/omarchy-powerprofiles-cycle	a command of its menus and shell
+same	7f132ba4b1389ef1	bin/omarchy-powerprofiles-floor	packages/surface-x2-support/upstream/omarchy-powerprofiles-floor
+replaced	db4246e18be79cd2	bin/omarchy-powerprofiles-init	surface-x2-power-source.service
+same	3d2e4b3d5ad974aa	bin/omarchy-powerprofiles-list	packages/surface-x2-support/omarchy/usr/lib/surface-x2/omarchy-powerprofiles-list
+same	08501726c22da522	bin/omarchy-powerprofiles-monitor	packages/surface-x2-support/omarchy/usr/lib/surface-x2/omarchy-powerprofiles-monitor
+same	c126a1c84c043275	bin/omarchy-powerprofiles-set	packages/surface-x2-support/omarchy/usr/lib/surface-x2/omarchy-powerprofiles-set
+desktop	2d8f6f8a9dd8328e	bin/omarchy-provision-first-run	a command of its menus and shell
+adapted	7063330c6f76c850	bin/omarchy-provision-hardware	image/build-image.sh and surface-x2-install
+desktop	2d5a2ac571c86596	bin/omarchy-provision-next-boot	a command of its menus and shell
+desktop	e9bc7e9603fac9a6	bin/omarchy-provision-owner	a command of its menus and shell
+desktop	9eecd17e3b979e18	bin/omarchy-provision-user	a command of its menus and shell
+desktop	3974b57b499be0ab	bin/omarchy-realtime-repair	a command of its menus and shell
+desktop	dd663ff3a022d4b8	bin/omarchy-refresh-applications	a command of its menus and shell
+desktop	b0a687e55dc376aa	bin/omarchy-refresh-chromium	a command of its menus and shell
+desktop	6c8c7c54c51b9471	bin/omarchy-refresh-config	a command of its menus and shell
+desktop	f8806affe2efe92e	bin/omarchy-refresh-dock	a command of its menus and shell
+desktop	a2db4f1394a23d6b	bin/omarchy-refresh-herdr	a command of its menus and shell
+desktop	414629d811332017	bin/omarchy-refresh-herdr-app	a command of its menus and shell
+desktop	4860c774ac268786	bin/omarchy-refresh-hyprland	a command of its menus and shell
+desktop	b0d48f8a811a9303	bin/omarchy-refresh-hyprsunset	a command of its menus and shell
+desktop	6a58a3c1525dc61e	bin/omarchy-refresh-limine	a command of its menus and shell
+desktop	dce12b5ac650b211	bin/omarchy-refresh-pacman	a command of its menus and shell
+desktop	d36a91232b57d10d	bin/omarchy-refresh-shell	a command of its menus and shell
+desktop	3bb77fb6c6d42ae5	bin/omarchy-refresh-tmux	a command of its menus and shell
+desktop	20c61d9581f4a8a2	bin/omarchy-region	a command of its menus and shell
+desktop	a9cfb24862b595b5	bin/omarchy-region-cn	a command of its menus and shell
+desktop	8b028af13c52b660	bin/omarchy-region-formats	a command of its menus and shell
+desktop	405792faba55040f	bin/omarchy-region-global	a command of its menus and shell
+desktop	5958e9b8082c7932	bin/omarchy-region-set	a command of its menus and shell
+desktop	b666b612f76c8a8b	bin/omarchy-reinstall	a command of its menus and shell
+desktop	a52d37903eea2593	bin/omarchy-reinstall-configs	a command of its menus and shell
+desktop	43735e98fe9a3678	bin/omarchy-reinstall-pkgs	a command of its menus and shell
+desktop	aefc3c5aa6104fe7	bin/omarchy-reminder	a command of its menus and shell
+desktop	5af9168320c390d1	bin/omarchy-remove-ai-amp	a command of its menus and shell
+desktop	7d0be3326e5201bf	bin/omarchy-remove-ai-antigravity	a command of its menus and shell
+desktop	9f7a64bd2cb658ce	bin/omarchy-remove-ai-chatgpt	a command of its menus and shell
+desktop	d15118fadfe6d009	bin/omarchy-remove-ai-claude	a command of its menus and shell
+desktop	037da257daeff251	bin/omarchy-remove-ai-cli	a command of its menus and shell
+desktop	75603e36c232fc6b	bin/omarchy-remove-ai-grok-bot	a command of its menus and shell
+desktop	1664ce173f5f2ba7	bin/omarchy-remove-ai-hermes	a command of its menus and shell
+desktop	eee6a97cac1eef6a	bin/omarchy-remove-ai-lm-studio	a command of its menus and shell
+desktop	a264a6073ae4884d	bin/omarchy-remove-ai-muse	a command of its menus and shell
+desktop	ad3786f22a66d3f8	bin/omarchy-remove-ai-ollama	a command of its menus and shell
+desktop	cd6addc658f2acf9	bin/omarchy-remove-ai-openclaw	a command of its menus and shell
+desktop	feff81b408664551	bin/omarchy-remove-ai-perplexity	a command of its menus and shell
+desktop	9cf54a87af9b0dc9	bin/omarchy-remove-ai-t3-code	a command of its menus and shell
+desktop	242bafefecbaa966	bin/omarchy-remove-browser	a command of its menus and shell
+desktop	ba5b9e2431a0f251	bin/omarchy-remove-dev-env	a command of its menus and shell
+desktop	b828bb1b79e38c08	bin/omarchy-remove-dictation-hex	a command of its menus and shell
+desktop	6391ac74d291c0c8	bin/omarchy-remove-dictation-superwhisper	a command of its menus and shell
+desktop	a16c233d9c972c78	bin/omarchy-remove-dictation-voxtype	a command of its menus and shell
+desktop	40daedeb6a383ebf	bin/omarchy-remove-gaming-battlenet	a command of its menus and shell
+desktop	88591c89bb02b8e8	bin/omarchy-remove-gaming-epic	a command of its menus and shell
+desktop	58f8da26f4178506	bin/omarchy-remove-gaming-geforce-now	a command of its menus and shell
+desktop	1da372fffca5b357	bin/omarchy-remove-gaming-heroic	a command of its menus and shell
+desktop	42599f8cc97c6a06	bin/omarchy-remove-gaming-lutris	a command of its menus and shell
+desktop	60ef7d0d47935705	bin/omarchy-remove-gaming-minecraft	a command of its menus and shell
+desktop	bad2eac5aefcecce	bin/omarchy-remove-gaming-moonlight	a command of its menus and shell
+desktop	2f824735b7200aae	bin/omarchy-remove-gaming-retroarch	a command of its menus and shell
+desktop	89063c992a2e657a	bin/omarchy-remove-gaming-steam	a command of its menus and shell
+desktop	c9c2897c5d39d124	bin/omarchy-remove-gaming-xbox-cloud	a command of its menus and shell
+desktop	62a0f7b7ce9f42a6	bin/omarchy-remove-gaming-xbox-controllers	a command of its menus and shell
+desktop	742037aaccfb3e8a	bin/omarchy-remove-launcher-entry	a command of its menus and shell
+desktop	0e2bfe897fe8d1d6	bin/omarchy-remove-preinstalls	a command of its menus and shell
+desktop	501e79a3505ed4e1	bin/omarchy-remove-service-1password	a command of its menus and shell
+desktop	1598455fb3cace52	bin/omarchy-remove-service-dropbox	a command of its menus and shell
+desktop	2882cc3802eb19cd	bin/omarchy-remove-service-microsoft	a command of its menus and shell
+desktop	bd3e2b380f81616c	bin/omarchy-remove-service-sunshine	a command of its menus and shell
+desktop	a9a34ecca1197b4d	bin/omarchy-remove-service-tailscale	a command of its menus and shell
+desktop	5c4d72cf8cc91392	bin/omarchy-restart-app	a command of its menus and shell
+desktop	6d6920ec86683b8d	bin/omarchy-restart-audio	a command of its menus and shell
+desktop	68189b54e2f7d1aa	bin/omarchy-restart-bluetooth	a command of its menus and shell
+desktop	ab2d8b41a33fd9f5	bin/omarchy-restart-browser	a command of its menus and shell
+desktop	48be8d1cd6a4ee8c	bin/omarchy-restart-btop	a command of its menus and shell
+desktop	cf68aadf12d6890d	bin/omarchy-restart-helix	a command of its menus and shell
+desktop	6876b813c7462dbf	bin/omarchy-restart-herdr	a command of its menus and shell
+desktop	5ef0099935a5c753	bin/omarchy-restart-hyprctl	a command of its menus and shell
+desktop	08b057f5d29131bd	bin/omarchy-restart-hyprsunset	a command of its menus and shell
+desktop	0dd1397fdad70cf1	bin/omarchy-restart-opencode	a command of its menus and shell
+desktop	4a13246ec0bdc614	bin/omarchy-restart-shell	a command of its menus and shell
+desktop	ff00313332bf6180	bin/omarchy-restart-terminal	a command of its menus and shell
+desktop	fce7ae138a2faf15	bin/omarchy-restart-tmux	a command of its menus and shell
+desktop	fb0b912bd4a84384	bin/omarchy-restart-trackpad	a command of its menus and shell
+desktop	8b6b23afba9ffc6a	bin/omarchy-restart-wifi	a command of its menus and shell
+desktop	198ad3ca97cf3dec	bin/omarchy-restart-xcompose	a command of its menus and shell
+desktop	09c82d092f7e4fa7	bin/omarchy-rollcall	a command of its menus and shell
+desktop	f0e0f74e4047b6fa	bin/omarchy-runs-browser	a command of its menus and shell
+desktop	dca05c5c0b961621	bin/omarchy-runs-dropbox	a command of its menus and shell
+desktop	f427f692e0b4d00d	bin/omarchy-runs-hyprsunset	a command of its menus and shell
+desktop	888a950b91451a66	bin/omarchy-runs-tailscale	a command of its menus and shell
+desktop	725dea8bba38f2b3	bin/omarchy-screensaver-current	a command of its menus and shell
+desktop	7409e9c270b63030	bin/omarchy-screensaver-install	a command of its menus and shell
+desktop	1ba818ac656349ed	bin/omarchy-screensaver-list	a command of its menus and shell
+desktop	330655c41f389564	bin/omarchy-screensaver-remove	a command of its menus and shell
+desktop	82e91fec5c3f4518	bin/omarchy-screensaver-run	a command of its menus and shell
+desktop	14777f247d68d99c	bin/omarchy-screensaver-set	a command of its menus and shell
+desktop	4de7b608a1e8cc71	bin/omarchy-screensaver-update	a command of its menus and shell
+desktop	40f6f7cbbec19aa2	bin/omarchy-security-fido2	a command of its menus and shell
+desktop	fe87fafe5ee5bb57	bin/omarchy-security-fingerprint	a command of its menus and shell
+desktop	c42d36251f245e7a	bin/omarchy-security-functions	a command of its menus and shell
+desktop	cc95852f083c61b2	bin/omarchy-security-password	a command of its menus and shell
+desktop	d90d8602f847f22d	bin/omarchy-security-passwordless-login	a command of its menus and shell
+desktop	71c373e4c54a7800	bin/omarchy-security-passwordless-sudo	a command of its menus and shell
+desktop	6fd5434ac4085072	bin/omarchy-security-secure-boot	a command of its menus and shell
+desktop	b0cfc99cd0c728d9	bin/omarchy-security-ssh-agent	a command of its menus and shell
+desktop	651fbad84e2bcbbf	bin/omarchy-security-ssh-agent-auto	a command of its menus and shell
+desktop	7e81bcfb0a8e6154	bin/omarchy-security-ssh-key	a command of its menus and shell
+desktop	5949b2d5b9042048	bin/omarchy-security-ssh-publish	a command of its menus and shell
+desktop	9e69f2f26c0c22a1	bin/omarchy-security-ssh-revoke	a command of its menus and shell
+desktop	e41c224be980d9aa	bin/omarchy-security-ssh-sync	a command of its menus and shell
+desktop	a6e70d1395c718c1	bin/omarchy-security-sshd	a command of its menus and shell
+desktop	6d5792cff1fcd015	bin/omarchy-security-sudoless-docker	a command of its menus and shell
+desktop	ed0158d67e225746	bin/omarchy-security-tpm	a command of its menus and shell
+desktop	377fac4d260e241e	bin/omarchy-setup-git	a command of its menus and shell
+desktop	77b74aea5f403d9b	bin/omarchy-setup-hostname	a command of its menus and shell
+desktop	287c81ae4a45ac93	bin/omarchy-setup-input	a command of its menus and shell
+desktop	4eaac292c7b08931	bin/omarchy-setup-keyboard	a command of its menus and shell
+desktop	a37ecb54417af939	bin/omarchy-setup-security-fingerprint-enroll	a command of its menus and shell
+desktop	8f91bf9857c979ad	bin/omarchy-setup-security-passwordless-login	a command of its menus and shell
+desktop	ad6f14a33dee69b4	bin/omarchy-setup-security-secure-boot-resume	a command of its menus and shell
+desktop	f6d6c3576f012449	bin/omarchy-shell	a command of its menus and shell
+desktop	9b4a6e623e028d0c	bin/omarchy-shell-config	a command of its menus and shell
+desktop	5b258cb5cf80389f	bin/omarchy-show-done	a command of its menus and shell
+desktop	d29f497f7f649438	bin/omarchy-show-logo	a command of its menus and shell
+desktop	bf7754098ffceec5	bin/omarchy-sleep-disabled	a command of its menus and shell
+replaced	315b8bc84e73a830	bin/omarchy-snapshot	surface-x2-snapshot
+desktop	b9884894ea653e42	bin/omarchy-state	a command of its menus and shell
+desktop	beadf449eb181b0b	bin/omarchy-studio	a command of its menus and shell
+desktop	856538a4b872f94f	bin/omarchy-studio-launch	a command of its menus and shell
+desktop	fbbb2d500767a301	bin/omarchy-sudo-docker	a command of its menus and shell
+desktop	02ef92fd32cd3088	bin/omarchy-sudo-keepalive	a command of its menus and shell
+desktop	f3e944fef1733db9	bin/omarchy-sudo-passwordless	a command of its menus and shell
+desktop	011607b1e385704e	bin/omarchy-sudo-prompt	a command of its menus and shell
+desktop	e0dd8c7cdfe28ff7	bin/omarchy-system	a command of its menus and shell
+desktop	410dcefc21e834f3	bin/omarchy-system-factory-reset	a command of its menus and shell
+desktop	9e0a8f74aabe0d3c	bin/omarchy-system-factory-reset-finish	a command of its menus and shell
+desktop	c41fa05e52a6507a	bin/omarchy-system-lid-close	a command of its menus and shell
+desktop	b5fa68255a611f75	bin/omarchy-system-lid-inhibit	a command of its menus and shell
+desktop	1d995ee4feb80b40	bin/omarchy-system-lid-open	a command of its menus and shell
+desktop	18fd4097d70a8dca	bin/omarchy-system-lock	a command of its menus and shell
+desktop	d508a77fe7de7bfb	bin/omarchy-system-login	a command of its menus and shell
+desktop	866d8ab84c716258	bin/omarchy-system-login-recover	
+desktop	7bd4a0acff8907d6	bin/omarchy-system-session	a command of its menus and shell
+hardware	49ae9aeebb65011f	bin/omarchy-system-sleep-brcmfmac	or a question its scripts ask
+hardware	b0d4d13470abfc8f	bin/omarchy-system-sleep-facetimehd	or a question its scripts ask
+desktop	a853ddede037c21f	bin/omarchy-system-sleep-lock	a command of its menus and shell
+desktop	45a5beb17600ed95	bin/omarchy-system-sleep-monitor	a command of its menus and shell
+desktop	527ba99dca7103c0	bin/omarchy-system-stats	a command of its menus and shell
+desktop	6cd630eddfd12aa9	bin/omarchy-system-stats-memory	a command of its menus and shell
+desktop	0c768f16b682cdd8	bin/omarchy-system-tiny	a command of its menus and shell
+desktop	df11b7dd1854f036	bin/omarchy-system-wait-drm	a command of its menus and shell
+desktop	fb938c20587b91e0	bin/omarchy-system-wake	a command of its menus and shell
+desktop	a84df571694ce2c8	bin/omarchy-tailscale-bridge	a command of its menus and shell
+desktop	2c99f81187503cec	bin/omarchy-tailscale-receive	a command of its menus and shell
+desktop	128167e3c2edc97a	bin/omarchy-tailscale-send	a command of its menus and shell
+desktop	8c110d9e05168baf	bin/omarchy-theme-available	a command of its menus and shell
+desktop	fa999fca565b7fe2	bin/omarchy-theme-bg-boot-intro	a command of its menus and shell
+desktop	c7f5351abef1a338	bin/omarchy-theme-bg-cache	a command of its menus and shell
+desktop	4ff6f961d378c43c	bin/omarchy-theme-bg-current	a command of its menus and shell
+desktop	84dce0008400a8f1	bin/omarchy-theme-bg-generate	a command of its menus and shell
+desktop	eff3941f5ce70d79	bin/omarchy-theme-bg-install	a command of its menus and shell
+desktop	0a6059bd937eb2c5	bin/omarchy-theme-bg-intro	a command of its menus and shell
+desktop	98937d90d026b041	bin/omarchy-theme-bg-loops	a command of its menus and shell
+desktop	c29a2cdbd95ad6bf	bin/omarchy-theme-bg-next	a command of its menus and shell
+desktop	8dfeff9d0b337b27	bin/omarchy-theme-bg-set	a command of its menus and shell
+desktop	1e358fc112233fd2	bin/omarchy-theme-bg-switcher	a command of its menus and shell
+desktop	57a10ef0868aa02a	bin/omarchy-theme-color	a command of its menus and shell
+desktop	b7fef9bcf13ae32f	bin/omarchy-theme-colors-from-alacritty	a command of its menus and shell
+desktop	bda9450876347d59	bin/omarchy-theme-current	a command of its menus and shell
+desktop	91e72b4dbc26edbd	bin/omarchy-theme-default	a command of its menus and shell
+desktop	46e3a96bd25c78b5	bin/omarchy-theme-dir	a command of its menus and shell
+desktop	a8e9a8904afb61a5	bin/omarchy-theme-extras	a command of its menus and shell
+desktop	f6c7421609c6182a	bin/omarchy-theme-icon-palette	a command of its menus and shell
+desktop	f08635d3d58f56ee	bin/omarchy-theme-install	a command of its menus and shell
+desktop	f10f882d130c359a	bin/omarchy-theme-list	a command of its menus and shell
+desktop	2257089a53a12f2f	bin/omarchy-theme-logo-colors	a command of its menus and shell
+desktop	38be968fef972a63	bin/omarchy-theme-osc	a command of its menus and shell
+desktop	b9d8bcd1d8598cc2	bin/omarchy-theme-refresh	a command of its menus and shell
+desktop	662698b1ae236ecd	bin/omarchy-theme-remove	a command of its menus and shell
+desktop	8315b5a58b59ff66	bin/omarchy-theme-set	a command of its menus and shell
+desktop	af8ac9a68694f04d	bin/omarchy-theme-set-browser	a command of its menus and shell
+desktop	644aefa2176223e6	bin/omarchy-theme-set-browser-policy	a command of its menus and shell
+desktop	29b11141cff82f06	bin/omarchy-theme-set-claude	a command of its menus and shell
+desktop	2a059a996d95fe30	bin/omarchy-theme-set-cursors	a command of its menus and shell
+desktop	92187dc9d7ae3926	bin/omarchy-theme-set-fcitx5	a command of its menus and shell
+desktop	c5df0403c93ae56d	bin/omarchy-theme-set-foot	a command of its menus and shell
+desktop	e4b4ed5ee99b610d	bin/omarchy-theme-set-glass	a command of its menus and shell
+desktop	14567d0fcc9e0d23	bin/omarchy-theme-set-gnome	a command of its menus and shell
+desktop	c677c72c21eaf033	bin/omarchy-theme-set-herdr-app	a command of its menus and shell
+desktop	098300398efacb2a	bin/omarchy-theme-set-herdr-machines	a command of its menus and shell
+desktop	de8db6b066c51c18	bin/omarchy-theme-set-hermes	a command of its menus and shell
+desktop	6d2925a8fe3c1096	bin/omarchy-theme-set-hunk	a command of its menus and shell
+desktop	a6abe3cfa9b0112e	bin/omarchy-theme-set-icons	a command of its menus and shell
+desktop	f63afc37e69d3488	bin/omarchy-theme-set-keyboard	a command of its menus and shell
+desktop	7c0124a379ec3c93	bin/omarchy-theme-set-keyboard-asus-rog	a command of its menus and shell
+desktop	2cb67f3583901886	bin/omarchy-theme-set-keyboard-f16	a command of its menus and shell
+desktop	c77b243004a4f13e	bin/omarchy-theme-set-keyboard-razer	a command of its menus and shell
+desktop	049ab79abab5cf39	bin/omarchy-theme-set-obsidian	a command of its menus and shell
+desktop	cbee4837e2f329bf	bin/omarchy-theme-set-pi	a command of its menus and shell
+desktop	4f0afb2fc9763c4b	bin/omarchy-theme-set-qt	a command of its menus and shell
+desktop	eb25b87f2451d1b4	bin/omarchy-theme-set-retroarch	a command of its menus and shell
+desktop	02a1803fd1b13622	bin/omarchy-theme-set-splash	
+desktop	2788888dbda89ca0	bin/omarchy-theme-set-splash-colors	
+desktop	72a5dad9d5747db7	bin/omarchy-theme-set-splash-icon	
+desktop	880672bd114531be	bin/omarchy-theme-set-t3code	a command of its menus and shell
+desktop	9a2cc080dcb59f6d	bin/omarchy-theme-set-templates	a command of its menus and shell
+desktop	d2cc58f34d9930dc	bin/omarchy-theme-set-tiny	a command of its menus and shell
+desktop	c7c693c70f1fb058	bin/omarchy-theme-set-tmux	a command of its menus and shell
+desktop	a2231019a576efc8	bin/omarchy-theme-set-vscode	a command of its menus and shell
+desktop	75267a36cc64ea8f	bin/omarchy-theme-switcher	a command of its menus and shell
+desktop	82da4b01cb983e01	bin/omarchy-theme-update	a command of its menus and shell
+desktop	f1e8dfb25e31a79f	bin/omarchy-toggle	a command of its menus and shell
+desktop	f81e2f961bc0c811	bin/omarchy-toggle-animations	a command of its menus and shell
+desktop	936660563a3f853e	bin/omarchy-toggle-bar	a command of its menus and shell
+desktop	090867375612dcdd	bin/omarchy-toggle-crash-capture	a command of its menus and shell
+desktop	5f5b2797e2f5912f	bin/omarchy-toggle-enabled	a command of its menus and shell
+desktop	b1e84568b9e0cc6f	bin/omarchy-toggle-fullscreen-desktop	a command of its menus and shell
+desktop	caf9d2bbae05e9ed	bin/omarchy-toggle-hybrid-gpu	a command of its menus and shell
+desktop	69afeddb67a40895	bin/omarchy-toggle-idle	a command of its menus and shell
+desktop	8dae1533f5ccacd7	bin/omarchy-toggle-input-device	a command of its menus and shell
+desktop	bfeb5f29b34bd07c	bin/omarchy-toggle-nightlight	a command of its menus and shell
+desktop	977f0b65c81632a8	bin/omarchy-toggle-notification-silencing	a command of its menus and shell
+desktop	52f2afa978cb2a0b	bin/omarchy-toggle-screensaver	a command of its menus and shell
+desktop	3ad2294c0550fe15	bin/omarchy-toggle-suspend	a command of its menus and shell
+desktop	f83905b4acc51374	bin/omarchy-toggle-theme-sync	a command of its menus and shell
+desktop	2c5e5d398cf1862e	bin/omarchy-toggle-touchpad	a command of its menus and shell
+desktop	ac75a3ae09821904	bin/omarchy-toggle-touchscreen	a command of its menus and shell
+desktop	d66bc1baf81f60bc	bin/omarchy-transcode	a command of its menus and shell
+desktop	7dbe46ea83d066e3	bin/omarchy-transcode-ascii	a command of its menus and shell
+desktop	6e00a8e9c285aec5	bin/omarchy-tray-context-menu	a command of its menus and shell
+desktop	27e9eee5694ed894	bin/omarchy-tui-install	a command of its menus and shell
+desktop	d7c1e77b27647577	bin/omarchy-tui-remove	a command of its menus and shell
+desktop	aca7b8da9f56a81c	bin/omarchy-tui-remove-all	a command of its menus and shell
+desktop	db9fe77117c7d4d7	bin/omarchy-update	a command of its menus and shell
+desktop	0ec11267cd3cdb75	bin/omarchy-update-analyze-logs	a command of its menus and shell
+hardware	de955c23550a4371	bin/omarchy-update-apple-graphics	or a question its scripts ask
+desktop	332f9b87dd2cc16d	bin/omarchy-update-aur-pkgs	a command of its menus and shell
+desktop	9f841831581a7178	bin/omarchy-update-available	a command of its menus and shell
+replaced	bdc52d04860d7750	bin/omarchy-update-boot	surface-x2-update-boot
+desktop	e514bf58d3443cbb	bin/omarchy-update-boot-splash	
+desktop	40cb39c12f5d4838	bin/omarchy-update-confirm	a command of its menus and shell
+desktop	b817bce7eb2786ee	bin/omarchy-update-dev	a command of its menus and shell
+desktop	426879104ce9de55	bin/omarchy-update-firmware	a command of its menus and shell
+desktop	e531c31b8aca4ead	bin/omarchy-update-keyring	a command of its menus and shell
+desktop	db35751113de972d	bin/omarchy-update-keyring-wkd-sync	a command of its menus and shell
+hardware	05ff933fc361b47e	bin/omarchy-update-legacy-mac-check	or a question its scripts ask
+desktop	a5835dc31d57b7bc	bin/omarchy-update-lock	a command of its menus and shell
+desktop	6cdafa99f9a47734	bin/omarchy-update-memory	a command of its menus and shell
+desktop	b0d62ad7b33c77b5	bin/omarchy-update-mise	a command of its menus and shell
+desktop	5651d4932f31eef8	bin/omarchy-update-orphan-pkgs	a command of its menus and shell
+desktop	024f9161ad2a1bca	bin/omarchy-update-pacman	a command of its menus and shell
+desktop	aa56714de498170c	bin/omarchy-update-pacman-guard	a command of its menus and shell
+desktop	55166c7318ea028f	bin/omarchy-update-pkg-prune	a command of its menus and shell
+replaced	45869a90e53b699b	bin/omarchy-update-qualcomm-device-trees	the tree comes with the kernel package
+desktop	a6b53e6ac5071b9a	bin/omarchy-update-requires-free-space	a command of its menus and shell
+desktop	5f63d4598dcedc82	bin/omarchy-update-restart	a command of its menus and shell
+desktop	fdca38ed49e781a8	bin/omarchy-update-status	a command of its menus and shell
+desktop	7aebfa584bf24f8d	bin/omarchy-update-stay-awake	a command of its menus and shell
+desktop	4f28b8f310e645dd	bin/omarchy-update-system-pkgs	a command of its menus and shell
+desktop	f9676d98ad0de30b	bin/omarchy-update-system-pkgs-when-conflicted	a command of its menus and shell
+desktop	72fac707c08f25f0	bin/omarchy-update-time	a command of its menus and shell
+desktop	4722e0e3331e9ea1	bin/omarchy-update-user-notify	a command of its menus and shell
+desktop	e0cc2c0cffdacee5	bin/omarchy-upgrade-to-quattro	a command of its menus and shell
+desktop	78e167d5c9147faf	bin/omarchy-upload-log	a command of its menus and shell
+desktop	beea763bfa1e1a9b	bin/omarchy-version	a command of its menus and shell
+desktop	5fd547f604a2d51a	bin/omarchy-version-branch	a command of its menus and shell
+desktop	957558e43eb7647c	bin/omarchy-version-channel	a command of its menus and shell
+desktop	400aef8f7322bcd8	bin/omarchy-version-pkgs	a command of its menus and shell
+desktop	580cf2c7e588c379	bin/omarchy-voice	a command of its menus and shell
+desktop	4b8e8c98dfc59955	bin/omarchy-voxtype-config	a command of its menus and shell
+desktop	f7b2c059ce76cf39	bin/omarchy-voxtype-model	a command of its menus and shell
+desktop	9557b7fecb4e5d40	bin/omarchy-weather-icon	a command of its menus and shell
+desktop	7d4bfc9ffece2d5a	bin/omarchy-weather-location	a command of its menus and shell
+desktop	d4bf91dad1d30a5c	bin/omarchy-weather-status	a command of its menus and shell
+desktop	679a7f9a1ae018cd	bin/omarchy-webapp-handler-hey	a command of its menus and shell
+desktop	bf41c3ab831f381d	bin/omarchy-webapp-handler-zoom	a command of its menus and shell
+desktop	f82ae60bac1b0802	bin/omarchy-webapp-install	a command of its menus and shell
+desktop	9577278cba3ba395	bin/omarchy-webapp-remove	a command of its menus and shell
+desktop	659dc2976d599793	bin/omarchy-webapp-remove-all	a command of its menus and shell
+desktop	d80b91d6b6490b4c	bin/omarchy-webapp-window-class	a command of its menus and shell
+desktop	3a90acff1521a92c	bin/omarchy-windows-key	a command of its menus and shell
+desktop	73c5247eeb311c25	bin/omarchy-windows-vm	a command of its menus and shell
+desktop	3e341215143a2dd4	config/alacritty/alacritty.toml	settings and looks of its programs
+desktop	a0260e7f35579a73	config/autostart/limine-snapper-notify.desktop	settings and looks of its programs
+desktop	a0260e7f35579a73	config/autostart/org.fcitx.Fcitx5.desktop	settings and looks of its programs
+desktop	a0260e7f35579a73	config/autostart/print-applet.desktop	settings and looks of its programs
+desktop	dea855b92df5146d	config/btop/btop.conf	settings and looks of its programs
+desktop	23c53f2cc3bef982	config/chrome-flags.conf	what matters for the graphics is in surface-x2-support
+desktop	23c53f2cc3bef982	config/chromium-flags.conf	what matters for the graphics is in surface-x2-support
+desktop	0d8a1c31e41294e8	config/chromium/Default/Preferences	what matters for the graphics is in surface-x2-support
+desktop	9e73064dedf54f0e	config/cliamp/config.toml	settings and looks of its programs
+desktop	2d53b40811ee7ceb	config/fcitx5/conf/clipboard.conf	settings and looks of its programs
+desktop	7388ffde834d54a9	config/fcitx5/conf/pinyin.conf	settings and looks of its programs
+desktop	dd64432a78c391bc	config/fcitx5/conf/quickphrase.conf	settings and looks of its programs
+desktop	f5cf059182c4361f	config/fcitx5/conf/wayland.conf	settings and looks of its programs
+desktop	f5cf059182c4361f	config/fcitx5/conf/xcb.conf	settings and looks of its programs
+desktop	16353c2bc8a6d8e2	config/fcitx5/config	settings and looks of its programs
+desktop	c396487d68a7f8c2	config/foot/foot.ini	settings and looks of its programs
+desktop	87b7fa254cab399f	config/ghostty/config	settings and looks of its programs
+desktop	3e1bdf77aa65b7bb	config/git/config	settings and looks of its programs
+desktop	3d90d1ee180133e3	config/herdr/config.toml	settings and looks of its programs
+desktop	b43ec8c97504a15e	config/hypr/.luarc.json	settings and looks of its programs
+desktop	907eddc68deabc3e	config/hypr/autostart.lua	settings and looks of its programs
+desktop	cacd3c26faab5ac4	config/hypr/bindings.lua	settings and looks of its programs
+desktop	6075f84ab2524cae	config/hypr/hyprland.lua	settings and looks of its programs
+desktop	8674c758b41d2308	config/hypr/hyprsunset.conf	settings and looks of its programs
+desktop	b6e20aca9c3c4d34	config/hypr/input.lua	settings and looks of its programs
+desktop	e9a272c2c40ad778	config/hypr/looknfeel.lua	settings and looks of its programs
+desktop	b058b91a105fb8f0	config/hypr/monitors.lua	settings and looks of its programs
+desktop	2fded88a27b89f33	config/hypr/xdph.conf	settings and looks of its programs
+desktop	d9fa7aff0d400678	config/hyprland-mimeapps.list	settings and looks of its programs
+desktop	b2eb82413614b69f	config/hyprland-preview-share-picker/config.yaml	settings and looks of its programs
+desktop	1869e1ea69076ecd	config/kitty/kitty.conf	settings and looks of its programs
+desktop	e3b0c44298fc1c14	config/lazygit/config.yml	settings and looks of its programs
+desktop	6c00f4daeff2b018	config/obsidian/user-flags.conf	settings and looks of its programs
+desktop	26feaf966aa7e3a0	config/omarchy/defaults/dictation	settings and looks of its programs
+desktop	993e531f96056749	config/omarchy/extensions/omarchy-menu.jsonc	settings and looks of its programs
+desktop	d96d7c94882cb429	config/omarchy/hooks/battery-low.d/play-warning-sound.sample	settings and looks of its programs
+desktop	e17820fe53bda1a6	config/omarchy/hooks/font-set.d/show-font-notification.sample	settings and looks of its programs
+desktop	cfe6e51d487ec173	config/omarchy/hooks/post-boot.d/weather.sample	settings and looks of its programs
+desktop	6dc9f09e62e91d62	config/omarchy/hooks/post-update.d/show-update-notification.sample	settings and looks of its programs
+desktop	9ddbf854d5956885	config/omarchy/hooks/pre-refresh-pacman.d/add-custom-repo.sample	settings and looks of its programs
+desktop	b38be30a51cdbc36	config/omarchy/hooks/theme-set.d/show-theme-notification.sample	settings and looks of its programs
+desktop	b9e7f983d61aa3a3	config/omarchy/shell.json	settings and looks of its programs
+desktop	711f4956e879e5b9	config/omarchy/themed/alacritty.toml.tpl.sample	settings and looks of its programs
+desktop	628bc6aaaaeee516	config/opencode/cli.json	settings and looks of its programs
+desktop	255fa864ea403402	config/opencode/opencode.json	settings and looks of its programs
+desktop	7cce13923ffdfda8	config/qtengine/config.json	settings and looks of its programs
+desktop	b17c9b5f096fc125	config/starship.toml	settings and looks of its programs
+desktop	d3eeec762196b313	config/tmux/tmux.conf	settings and looks of its programs
+same	825aa71689d21579	config/wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf	packages/surface-x2-support/omarchy/usr/share/wireplumber/wireplumber.conf.d/bluetooth-a2dp-autoconnect.conf
+hardware	1d886ce53461eb68	config/wireplumber/wireplumber.conf.d/kef-lsx-no-suspend.conf	KEF loudspeakers
+desktop	5fb63142421b38ec	config/xdg-desktop-portal/hyprland-portals.conf	settings and looks of its programs
+hardware	6390504a611a4876	default/alsa/ucm2/AMD/amd-soundwire/HP-ZBOOK-ULTRA-G3A-HiFi.conf	the tablet's own settings are in its support package
+hardware	6f9714f447a27ce6	default/alsa/ucm2/AMD/amd-soundwire/HP-ZBOOK-ULTRA-G3A.conf	the tablet's own settings are in its support package
+same	ebffd84f252e01bb	default/alsa/ucm2/AMD/amd-soundwire/LICENSE.HP-ZBook	packages/surface-x2-support/upstream/LICENSE.alsa-ucm-conf
+hardware	f5d1ac8e388f3a18	default/alsa/ucm2/CIX/cix-ipbloq-hda/HiFi-orion-o6.conf	the tablet's own settings are in its support package
+hardware	db1fa58126fcb516	default/alsa/ucm2/CIX/cix-ipbloq-hda/cix-ipbloq-hda.conf	the tablet's own settings are in its support package
+hardware	1d8e1043e1d000a8	default/alsa/ucm2/CIX/cix_sky1/HiFi.conf	the tablet's own settings are in its support package
+hardware	3d1c7a94368eac49	default/alsa/ucm2/CIX/cix_sky1/cix_sky1.conf	the tablet's own settings are in its support package
+hardware	80134df9447ec96a	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-cs35l56x2-cs42l43.conf	the tablet's own settings are in its support package
+hardware	980a28a56870dfae	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-cs35l56x4-cs42l43.conf	the tablet's own settings are in its support package
+hardware	21ddf592504599b8	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-cs42l43-cs35l56x2.conf	the tablet's own settings are in its support package
+hardware	2f4f530de2596e9e	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-cs42l43-cs35l56x4.conf	the tablet's own settings are in its support package
+hardware	4f6ba3d0040ceab1	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-rt1320x2-rt712-refboard.conf	the tablet's own settings are in its support package
+hardware	5c2fb985cb6fafbf	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-rt1320x2-rt712.conf	the tablet's own settings are in its support package
+hardware	5d84c93fc012a385	default/alsa/ucm2/MediaTek/mt8901-soundwir/HiFi-rt1321x2-rt713.conf	the tablet's own settings are in its support package
+hardware	3c1511c7a5ff1a6e	default/alsa/ucm2/MediaTek/mt8901-soundwir/mt8901-soundwir.conf	the tablet's own settings are in its support package
+hardware	66340210268b9816	default/alsa/ucm2/Qualcomm/glymur/ANDURIL-BLUECHIP-HiFi.conf	the tablet's own settings are in its support package
+hardware	a5c56d198247f1b8	default/alsa/ucm2/Qualcomm/glymur/ANDURIL-BLUECHIP.conf	the tablet's own settings are in its support package
+same	ebffd84f252e01bb	default/alsa/ucm2/Qualcomm/glymur/LICENSE.Anduril-BlueChip	packages/surface-x2-support/upstream/LICENSE.alsa-ucm-conf
+hardware	852495ecde65eac1	default/alsa/ucm2/Qualcomm/x1e80100/HP-DMIC2EnableSeq.conf	the tablet's own settings are in its support package
+hardware	85bf7221308f606f	default/alsa/ucm2/Qualcomm/x1e80100/HP-ELITEBOOK-ULTRA-G1Q.conf	the tablet's own settings are in its support package
+hardware	a6423c20d44ef43c	default/alsa/ucm2/Qualcomm/x1e80100/HP-HiFi.conf	the tablet's own settings are in its support package
+same	ebffd84f252e01bb	default/alsa/ucm2/Qualcomm/x1e80100/LICENSE.HP-EliteBook	packages/surface-x2-support/upstream/LICENSE.alsa-ucm-conf
+hardware	de506436161e815a	default/alsa/ucm2/conf.d/amd-soundwire/HP-HPZBookUltraG3a16inchMobileWorkstationPC-SBKPFV3-8F6D.conf	the tablet's own settings are in its support package
+hardware	047b72cc6679a59b	default/alsa/ucm2/conf.d/cix-ipbloq-hda/cix-ipbloq-hda.conf	the tablet's own settings are in its support package
+hardware	0c17f5a7a1d1ab09	default/alsa/ucm2/conf.d/cix_sky1/cix_sky1.conf	the tablet's own settings are in its support package
+hardware	8c551cca3cae7476	default/alsa/ucm2/conf.d/glymur/COMPAL-QualcommGlymur-V0.04-NY4P9.conf	the tablet's own settings are in its support package
+hardware	8167ad2f019f3bbb	default/alsa/ucm2/conf.d/mt8901-soundwir/mt8901-soundwir.conf	the tablet's own settings are in its support package
+hardware	d8db82876fcc3c2b	default/alsa/ucm2/conf.d/x1e80100/HP-HPEliteBookUltraG1q14inchNotebookAIPC-ConfigID-8CBE.conf	the tablet's own settings are in its support package
+hardware	d8db82876fcc3c2b	default/alsa/ucm2/conf.d/x1e80100/X1E80100-HP-ELITEBOOK-ULTRA-G1Q.conf	the tablet's own settings are in its support package
+hardware	51b7cab1c6999081	default/audio/filter-chain-host.conf	the tablet's own settings are in its support package
+hardware	50bc07fafd1a06b1	default/audio/tunings/asus-proart-p14-n1x/filter-chain.conf	the tablet's own settings are in its support package
+hardware	7e3ed24cfb1fc1e9	default/audio/tunings/asus-proart-p14-n1x/tuning.conf	the tablet's own settings are in its support package
+hardware	4d8af1b13385a477	default/audio/tunings/asus-zenbook-14-ux3480qa/filter-chain.conf	the tablet's own settings are in its support package
+hardware	1fb33d03d309aabe	default/audio/tunings/asus-zenbook-14-ux3480qa/tuning.conf	the tablet's own settings are in its support package
+hardware	ab0b3cc1fe39f4ed	default/audio/tunings/asus-zenbook-a16-ux3607oa/filter-chain.conf	the tablet's own settings are in its support package
+hardware	22ee457b2ab87f51	default/audio/tunings/asus-zenbook-a16-ux3607oa/tuning.conf	the tablet's own settings are in its support package
+hardware	48559b0085d859e7	default/audio/tunings/dell-xps-16-n1x/filter-chain.conf	the tablet's own settings are in its support package
+hardware	b5676bf9f83b9306	default/audio/tunings/dell-xps-16-n1x/tuning.conf	the tablet's own settings are in its support package
+hardware	4dfa0117e2043b8b	default/audio/tunings/dell-xps-2026/filter-chain.conf	the tablet's own settings are in its support package
+hardware	757225e5c9269432	default/audio/tunings/dell-xps-2026/tuning.conf	the tablet's own settings are in its support package
+hardware	45b9f4da20a81cb0	default/audio/tunings/flower-sakura/filter-chain.conf	the tablet's own settings are in its support package
+hardware	e8f61ef9c564122e	default/audio/tunings/flower-sakura/tuning.conf	the tablet's own settings are in its support package
+hardware	9bbdfeae98d8dc6f	default/audio/tunings/lenovo-yoga-slim7x-14q8x9/filter-chain.conf	the tablet's own settings are in its support package
+hardware	2beb3b718b71478a	default/audio/tunings/lenovo-yoga-slim7x-14q8x9/tuning.conf	the tablet's own settings are in its support package
+adapted	56b3a7eb4baaf1a0	default/boot/cmdline-defaults.conf	the command line in surface-x2-install; the rest hides text for its splash screen
+adapted	e3150da81766773e	default/boot/loader.conf	surface-x2-install; the menu shows for 3 seconds
+desktop	b9b3aef73dd1b803	default/boot/omarchy-secure-boot-ca.der	the key only Omarchy can sign with, see docs/SECURE-BOOT.md
+desktop	9ece8c50cee6ab2b	default/boot/omarchy-secure-boot-ca.pem	the key only Omarchy can sign with, see docs/SECURE-BOOT.md
+replaced	14ab9e62e0825563	default/boot/pacman/60-mkinitcpio-remove.hook	packages/surface-x2-support/lib/90-surface-x2-boot.hook
+replaced	d6e3284dae0a4809	default/boot/pacman/90-mkinitcpio-install.hook	packages/surface-x2-support/lib/90-surface-x2-boot.hook
+replaced	7beb544a213a4570	default/boot/pacman/95-omarchy-boot-trial.hook	systemd-boot, which Omarchy's installer uses for new systems too
+replaced	8f3d991e4258bd12	default/boot/snapper/20-omarchy-boot	packages/surface-x2-support/lib/20-surface-x2
+hardware	657e133c94493058	default/camera/tunings/anduril-bluechip/ipa/simple/ov08x40.yaml	the tablet's own settings are in its support package
+hardware	2b2b3811fff71301	default/camera/tunings/anduril-bluechip/tuning.conf	the tablet's own settings are in its support package
+hardware	4758a15b30184d7f	default/camera/tunings/asus-zenbook-a14-ux3407na/ipa/simple/ov02c10.yaml	the tablet's own settings are in its support package
+hardware	0d9d350a044a43bd	default/camera/tunings/asus-zenbook-a14-ux3407na/tuning.conf	the tablet's own settings are in its support package
+hardware	96ad942acc3a579b	default/camera/tunings/lenovo-yoga-slim-7-14q8y11/ipa/simple/ov08x40.yaml	the tablet's own settings are in its support package
+hardware	266131cedc9212aa	default/camera/tunings/lenovo-yoga-slim-7-14q8y11/tuning.conf	the tablet's own settings are in its support package
+hardware	31ae807ced3671cc	default/camera/tunings/microsoft-surface-laptop-8/tuning.conf	the tablet's own settings are in its support package
+hardware	b543bfde11cc817b	default/camera/tunings/samsung-galaxy-book4-edge-16/ipa/simple/ov02c10.yaml	the tablet's own settings are in its support package
+hardware	fecefd7913fa0049	default/camera/tunings/samsung-galaxy-book4-edge-16/tuning.conf	the tablet's own settings are in its support package
+desktop	ead1d3e4d22cfbba	default/chromium/crx/copy-url.crx	settings and looks of its programs
+desktop	115eda9ec5d35b20	default/chromium/crx/updates.xml	settings and looks of its programs
+desktop	7de448854de17a73	default/chromium/crx/whatsapp-slim.crx	settings and looks of its programs
+desktop	693a80e4f76cd5da	default/chromium/crx/yt-dlp.crx	settings and looks of its programs
+desktop	834e59c5dfaac07d	default/chromium/extensions/copy-url/background-4.js	settings and looks of its programs
+desktop	ec1c6961d48a16b5	default/chromium/extensions/copy-url/icon.png	settings and looks of its programs
+desktop	6e30fd63f647c144	default/chromium/extensions/copy-url/manifest.json	settings and looks of its programs
+desktop	7744d9935befee11	default/chromium/extensions/whatsapp-slim/manifest.json	settings and looks of its programs
+desktop	beadffe41f0a4a81	default/chromium/extensions/whatsapp-slim/system-theme.js	settings and looks of its programs
+desktop	64e1fb42921ba8c8	default/chromium/extensions/whatsapp-slim/whatsapp.css	settings and looks of its programs
+desktop	15e6479daa7ea546	default/chromium/extensions/yt-dlp/background.js	settings and looks of its programs
+desktop	19230a8d39b55ec5	default/chromium/extensions/yt-dlp/download-video.svg	settings and looks of its programs
+desktop	47475d6f9af2c48c	default/chromium/extensions/yt-dlp/icon.png	settings and looks of its programs
+desktop	98fc7d5e9afc120b	default/chromium/extensions/yt-dlp/manifest.json	settings and looks of its programs
+desktop	2866d9ce3a72676c	default/chromium/native-messaging-hosts/com.omarchy.copy_url.json	settings and looks of its programs
+desktop	0fe6e693991c599a	default/chromium/native-messaging-hosts/com.omarchy.ytdlp.json	settings and looks of its programs
+desktop	192b61f622b8052f	default/chromium/policies/chrome-extensions.json	settings and looks of its programs
+desktop	cc52f59ecc0a2f0f	default/chromium/policies/omarchy-low-memory.json	settings and looks of its programs
+desktop	8ac11c9b2b8d6107	default/chromium/policies/omarchy-recommended.json	settings and looks of its programs
+desktop	eca79227b63b061a	default/chromium/policies/omarchy.json	settings and looks of its programs
+desktop	8b077b6ea2594dc1	default/environment.d/10-omarchy-fcitx.conf	settings and looks of its programs
+desktop	66a72588889d30e3	default/firefox/policies.json	settings and looks of its programs
+desktop	145ecfe58bcc6a7e	default/fontconfig/conf.avail/50-omarchy.conf	settings and looks of its programs
+same	9086469592ff80cd	default/gpg/dirmngr.conf	packages/surface-x2-support/omarchy/etc/gnupg/dirmngr.conf
+replaced	da2825077fd7c8ee	default/initcpio/hooks/omarchy-restore	surface-x2-snapshot swaps the system in one step
+same	78524f3fd073b9c9	default/initcpio/hooks/omarchy-snapshot-overlay	packages/surface-x2-support/omarchy/usr/lib/initcpio/hooks/omarchy-snapshot-overlay
+replaced	739d45128f641680	default/initcpio/install/omarchy-restore	surface-x2-snapshot swaps the system in one step
+same	1fd3f16821fed828	default/initcpio/install/omarchy-snapshot-overlay	packages/surface-x2-support/omarchy/usr/lib/initcpio/install/omarchy-snapshot-overlay
+desktop	ad47bb315f350aa3	default/libalpm/hooks/00-omarchy-update-guard.hook	
+desktop	4cc4b10f4ba39485	default/libalpm/hooks/05-omarchy-passwordless-revoke.hook	
+desktop	90c8e6cd5ea360da	default/libalpm/hooks/10-omarchy-hyprland-reload-pause.hook	
+desktop	1555ff7225d7cce1	default/libalpm/hooks/90-omarchy-boot-splash.hook	
+desktop	da51ecbab3428da3	default/libalpm/hooks/90-omarchy-hyprland-reload-resume.hook	
+desktop	f0ddd4752a7b7c16	default/libalpm/hooks/91-omarchy-initcpio-rebuild.hook	
+replaced	a70caddc25902cec	default/limine/default.conf	systemd-boot, which Omarchy's installer uses for new systems too
+replaced	cb4113df8b9dd7be	default/limine/limine.conf	systemd-boot, which Omarchy's installer uses for new systems too
+replaced	fdc2886bde74def8	default/pacman/aarch64-apple/mirrorlist-edge	Arch Linux ARM's own repositories
+replaced	f8d9fa5477a325db	default/pacman/aarch64-apple/mirrorlist-rc	Arch Linux ARM's own repositories
+replaced	1cf7161dfcba3793	default/pacman/aarch64-apple/mirrorlist-stable	Arch Linux ARM's own repositories
+replaced	d0522d916ec648ee	default/pacman/aarch64-apple/pacman-edge.conf	Arch Linux ARM's own repositories
+replaced	1dfac500ed10c362	default/pacman/aarch64-apple/pacman-rc.conf	Arch Linux ARM's own repositories
+replaced	2aaf2846dc27d216	default/pacman/aarch64-apple/pacman-stable.conf	Arch Linux ARM's own repositories
+replaced	fdc2886bde74def8	default/pacman/aarch64/mirrorlist-edge	Arch Linux ARM's own repositories
+replaced	f8d9fa5477a325db	default/pacman/aarch64/mirrorlist-rc	Arch Linux ARM's own repositories
+replaced	1cf7161dfcba3793	default/pacman/aarch64/mirrorlist-stable	Arch Linux ARM's own repositories
+replaced	d7f90e69cbe8b020	default/pacman/aarch64/pacman-edge.conf	Arch Linux ARM's own repositories
+replaced	90e798ebff178b64	default/pacman/aarch64/pacman-rc.conf	Arch Linux ARM's own repositories
+replaced	af4d42a2fb696441	default/pacman/aarch64/pacman-stable.conf	Arch Linux ARM's own repositories
+replaced	6ce771e853f04a38	default/pacman/keys/68B3537F39A313B3E574D06777193F152BDBE6A6.asc	Arch Linux ARM's own repositories
+replaced	7592935e8a59f363	default/pacman/mirrorlist-edge	Arch Linux ARM's own repositories
+replaced	dbac1256c7a1a65f	default/pacman/mirrorlist-rc	Arch Linux ARM's own repositories
+replaced	6c4a944bed4bb1c1	default/pacman/mirrorlist-stable	Arch Linux ARM's own repositories
+replaced	e3108312d048bf1c	default/pacman/pacman-edge.conf	Arch Linux ARM's own repositories
+replaced	7eb2956b98e9af8b	default/pacman/pacman-rc.conf	Arch Linux ARM's own repositories
+replaced	f8a4933a4d58b093	default/pacman/pacman-stable.conf	Arch Linux ARM's own repositories
+desktop	958b550f70c3d355	default/polkit/org.omarchy.apply-app-setup.policy	for Omarchy's menus
+desktop	319a3634d80d5d94	default/polkit/org.omarchy.pkg-add-curated.policy	for Omarchy's menus
+desktop	cf24bb250160c6c2	default/polkit/org.omarchy.security-tpm.policy	for Omarchy's menus
+desktop	519b23b5c20469a0	default/polkit/org.omarchy.setup-security-fingerprint-enroll.policy	for Omarchy's menus
+adapted	151d960499442fbb	default/snapper/root	surface-x2-install
+same	dbd88d8f4f55a28d	default/systemd/faster-shutdown.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system.conf.d/10-faster-shutdown.conf
+hardware	cb619d71989c044e	default/systemd/system-sleep/force-igpu	
+hardware	97b33e1ef96c6f17	default/systemd/system-sleep/fprintd-resume	
+hardware	486351a566bd2424	default/systemd/system-sleep/hp-omnibook-x14-kr1-sleep	
+unused	79215eed4da8036e	default/systemd/system-sleep/keyboard-backlight	hibernation, which must be set up in Omarchy's menu
+hardware	9ba464af0200651e	default/systemd/system-sleep/omarchy-intel-lpmd-wake-boost	Intel
+hardware	3751ec72b8278359	default/systemd/system-sleep/omarchy-qualcomm-hibernate-recover	for the Snapdragon X1
+desktop	447c0304568e100a	default/systemd/system-sleep/omarchy-sleep-stats	figures for its battery menu
+same	c6ab69aac98dbef2	default/systemd/system-sleep/unmount-fuse	packages/surface-x2-support/upstream/unmount-fuse
+hardware	982e393170747756	default/systemd/system-sleep/yoga-slim7x-lid-wake	
+hardware	74901efa8c48483d	default/systemd/system/camlink-4k-loopback.service	
+hardware	2d02d9edef863461	default/systemd/system/fprintd.service.d/10-stop-timeout.conf	
+replaced	ae451f63c4b5787e	default/systemd/system/omarchy-boot-confirm.service	surface-x2-snapshot and surface-x2-boot-good.service
+replaced	b42a124d15dd9f89	default/systemd/system/omarchy-boot-sync.service	surface-x2-snapshot and surface-x2-boot-good.service
+hardware	0daff0ca2ec90705	default/systemd/system/omarchy-brcmfmac-hibernate.conf	
+hardware	e14d5a75e44351ea	default/systemd/system/omarchy-facetimehd-hibernate.conf	
+unused	ee7851269f3d8baa	default/systemd/system/omarchy-hibernate-swap.service	hibernation, which must be set up in Omarchy's menu
+same	b4e61ea35fdf0e91	default/systemd/system/omarchy-high-memory.service	packages/surface-x2-support/omarchy/usr/lib/systemd/system/omarchy-high-memory.service
+hardware	8d2acf49a18cc129	default/systemd/system/omarchy-hp-omnibook-x14-kr1-sleep.service	
+hardware	336a13222816b92a	default/systemd/system/omarchy-mt7925-bluetooth-shutdown.service	
+adapted	78c9b978e0a0ed0c	default/systemd/system/omarchy-powerprofiles-floor.service	packages/surface-x2-support/lib/surface-x2-power.service
+hardware	617487a4a6489329	default/systemd/system/omarchy-zenbook-a16-nvme-gen3.service	
+app	40737b14c5ffe4eb	default/systemd/system/plocate-updatedb.service.d/10-omarchy.conf	plocate
+hardware	29e4646cf5dcbeac	default/systemd/system/supergfxd.service.d/delay-start.conf	
+unused	00db50c330170ffa	default/systemd/system/systemd-logind.service.d/10-omarchy-hibernate-swap.conf	hibernation, which must be set up in Omarchy's menu
+same	ad98eb334d9187e8	default/systemd/system/systemd-pcrlogin@.service.d/10-omarchy-nvpcr.conf	packages/surface-x2-support/upstream/10-omarchy-nvpcr.conf
+same	ad98eb334d9187e8	default/systemd/system/systemd-pcrproduct.service.d/10-omarchy-nvpcr.conf	packages/surface-x2-support/upstream/10-omarchy-nvpcr.conf
+same	ad98eb334d9187e8	default/systemd/system/systemd-tpm2-setup-early.service.d/10-omarchy-nvpcr.conf	packages/surface-x2-support/upstream/10-omarchy-nvpcr.conf
+hardware	a5aaf055ea246407	default/systemd/system/v4l2-relayd@camlink.service.d/camlink.conf	
+desktop	6a8307e2ed759dbf	default/systemd/timesyncd.conf.d/10-omarchy.conf	Omarchy's own servers; Arch's are used
+same	227b04d9650ec9a6	default/systemd/user/app.slice.d/10-oomd.conf	packages/surface-x2-support/upstream/10-oomd.conf
+desktop	e217644ce57b9b57	default/systemd/user/bt-agent.service	GNOME asks before pairing
+replaced	36e78c35e9518c93	default/systemd/user/omarchy-boot-notify.service	surface-x2-snapshot and surface-x2-boot-good.service
+desktop	9d25c55452a2a14c	default/systemd/user/omarchy-browser-prewarm.service	
+unused	b67454d791cfdedb	default/systemd/user/omarchy-camera-guard.service	this tablet has settings of its own in its support package
+unused	a3f06634e0c793bd	default/systemd/user/omarchy-camera-relay.service	this tablet has settings of its own in its support package
+desktop	3f3410ba320d8882	default/systemd/user/omarchy-clock-resync.service	
+desktop	047ff6c69aa5ebc1	default/systemd/user/omarchy-clock-resync.timer	
+desktop	7b5ebb00023ade5e	default/systemd/user/omarchy-crash-watch.service	
+desktop	f2bdedfff882a3d6	default/systemd/user/omarchy-fcitx5.service	
+desktop	2630d0c1bc11da1f	default/systemd/user/omarchy-migrate-notify.service	
+desktop	e1483079b9f2aefc	default/systemd/user/omarchy-recover-internal-monitor.service	
+desktop	af40f04fe52c2696	default/systemd/user/omarchy-sleep-lock.service	
+unused	335d6fef19f1d25d	default/systemd/user/omarchy-speaker-tuning.service	this tablet has settings of its own in its support package
+desktop	cc62f832f5632d08	default/systemd/user/omarchy-tailscale-bridge-receive@.service	
+desktop	7f0890b589564e80	default/systemd/user/omarchy-tailscale-bridge@.service	
+desktop	c22f8cd3c4ee1cdc	default/systemd/user/omarchy-tailscale-receive.service	
+adapted	b79b11f33e6b92d6	default/systemd/user/wireplumber.service.d/10-omarchy-camera-access.conf	packages/surface-x2-support/lib/10-surface-x2-wait.conf
+adapted	e44b12454eedabdf	default/systemd/user/wireplumber.service.d/20-omarchy-soundwire.conf	packages/surface-x2-support/lib/10-surface-x2-wait.conf
+same	1dd0343bcd5a30b8	default/systemd/user@.service.d/faster-shutdown.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user@.service.d/10-faster-shutdown.conf
+same	92a75c3b74221c89	default/systemd/zram-generator.conf.d/90-omarchy.conf	packages/surface-x2-support/upstream/90-omarchy-zram.conf
+hardware	896861afc3c9fe70	default/udev/elgato-camlink-4k.rules	
+hardware	e7c3e845e21632c0	default/udev/framework16-qmk-hid.rules	
+same	241b2f496f69438f	default/udev/qualcomm-hexagon-npu.rules	packages/surface-x2-support/upstream/70-qualcomm-hexagon-npu.rules
+hardware	ee2b0703036fa2a6	default/udev/raspberry-pi-4-ddc.rules	
+same	e40ea73345d4eddc	default/udev/shure-mv7plus.rules	packages/surface-x2-support/omarchy/usr/lib/udev/rules.d/62-shure-mv7plus.rules
+hardware	1d9c9b793bea5755	default/udev/thinkpad-t14s-camera.rules	
+hardware	ecd4dfe4b9397915	default/v4l2-relayd/camlink.conf	
+hardware	47722015cd550d1b	default/wireplumber/wireplumber.conf.d/alsa-soft-mixer.conf	
+desktop	0010e9cd39a2cafd	default/xdg-terminal-exec/hyprland-xdg-terminals.list	settings and looks of its programs
+desktop	8119850b3f415c92	etc/NetworkManager/conf.d/omarchy-connectivity.conf	Omarchy's own servers; Arch's are used
+same	04751593fe22649e	etc/NetworkManager/conf.d/omarchy-wifi-powersave.conf	packages/surface-x2-support/upstream/omarchy-wifi-powersave.conf
+same	7b7ca01715f35c4e	etc/NetworkManager/dispatcher.d/90-omarchy-resync-time	packages/surface-x2-support/upstream/90-omarchy-resync-time
+same	9bdf3b2f135d14b1	etc/NetworkManager/dispatcher.d/90-omarchy-wifi-powersave	packages/surface-x2-support/omarchy/usr/lib/NetworkManager/dispatcher.d/90-omarchy-wifi-powersave
+desktop	2c4e4c5ddff657da	etc/NetworkManager/dispatcher.d/95-omarchy-captive-dns	only acts after a DNS choice in Omarchy's menu
+unused	17858b36771733a7	etc/cups/cups-browsed.conf	for cups-browsed, which Omarchy does not install
+unused	e7da032466efcc83	etc/cups/cups-files.conf	for cups-browsed, which Omarchy does not install
+app	9a0b296e13cfe560	etc/docker/daemon.json	docker
+desktop	160a4bb5c7a74d07	etc/fastfetch/config.jsonc	
+same	9086469592ff80cd	etc/gnupg/dirmngr.conf	packages/surface-x2-support/omarchy/etc/gnupg/dirmngr.conf
+desktop	41b6261407dbdd25	etc/initcpio/hooks/omarchy-splash	
+hardware	31fa8cac55307a2d	etc/initcpio/install/omarchy-kms	Nvidia
+same	c261dbb95d80e271	etc/initcpio/install/omarchy-slim-hwdb	packages/surface-x2-support/omarchy/usr/lib/initcpio/install/omarchy-slim-hwdb
+desktop	d133fbcb2ece8dd3	etc/initcpio/install/omarchy-splash	
+hardware	b27c2893f0433b16	etc/intel_lpmd/omarchy-mtl.xml	Intel
+replaced	c1df18fefb618c19	etc/limine-entry-tool.d/omarchy-defaults.conf	systemd-boot, which Omarchy's installer uses for new systems too
+replaced	19b45bf995f5f62a	etc/limine-entry-tool.d/omarchy-uki.conf	systemd-boot, which Omarchy's installer uses for new systems too
+desktop	0a7098d2e71a6329	etc/mise/conf.d/omarchy-tools.toml	
+desktop	d6244e7d28cfbf6f	etc/mise/conf.d/omarchy.toml	
+adapted	1bd008473103eaca	etc/mkinitcpio.conf.d/00-omarchy-hooks.conf	HOOKS in surface-x2-install
+adapted	d81026f6ae9384c3	etc/mkinitcpio.conf.d/i2c_hid_of_module.conf	packages/surface-x2-support/initcpio/surface-x2.conf
+unused	04d95571684ed231	etc/mkinitcpio.conf.d/omarchy_compression.conf	zstd is mkinitcpio's default
+desktop	4a1ab232a5f0c0f1	etc/mkinitcpio.conf.d/omarchy_hooks.conf	for its splash screen, and Nvidia
+unused	83d82b48309d5f97	etc/mkinitcpio.conf.d/omarchy_mount_events.conf	for start-up images with systemd in them
+desktop	69c51811e04cdd25	etc/mkinitcpio.conf.d/omarchy_vconsole.conf	for its splash screen, and Nvidia
+adapted	94bd265ab961102d	etc/mkinitcpio.conf.d/thunderbolt_module.conf	packages/surface-x2-support/initcpio/surface-x2.conf
+unused	52c54cf625841306	etc/modprobe.d/omarchy-usb-autosuspend.conf	no effect: the driver is built into Omarchy's kernel too
+adapted	7c4596dafc51407f	etc/nsswitch.conf	image/build-image.sh
+desktop	450e35f0f1953ed0	etc/pam.d/greetd-greeter	
+desktop	2c4162914f3b9cd0	etc/pam.d/omarchy-login	
+same	07adb60482475533	etc/pipewire/client.conf.d/50-omarchy-rtkit.conf	packages/surface-x2-support/upstream/50-omarchy-rtkit.conf
+adapted	19b0ec4ba2b13a7c	etc/pipewire/jack.conf.d/50-omarchy-rtkit.conf	packages/surface-x2-support/upstream/50-omarchy-rtkit.conf, for both
+desktop	011586d7ab750305	etc/plymouth/plymouthd.conf	
+desktop	5a9357083950a27e	etc/profile.d/omarchy.sh	
+adapted	159e24224a7afbb1	etc/security/faillock.conf	image/build-image.sh
+desktop	931c48c042b22d2b	etc/sudoers.d/omarchy-bluetooth	for Omarchy's menus
+desktop	6aff192d0e7994fc	etc/sudoers.d/omarchy-chromium-claude	for Omarchy's menus
+desktop	2ad0a60d74dc2353	etc/sudoers.d/omarchy-dns	for Omarchy's menus
+desktop	f520b7c931b4ce97	etc/sudoers.d/omarchy-locale-generate	for Omarchy's menus
+desktop	06e7b9bb8bfb9a85	etc/sudoers.d/omarchy-network-speedtest	for Omarchy's menus
+same	fb2225f7f666aa73	etc/sudoers.d/omarchy-passwd-tries	packages/surface-x2-support/omarchy/etc/sudoers.d/omarchy-passwd-tries
+same	b38a84b5cc9e4226	etc/sudoers.d/omarchy-sudo-no-lecture	packages/surface-x2-support/omarchy/etc/sudoers.d/omarchy-sudo-no-lecture
+same	468f55bcfca6ef13	etc/sudoers.d/omarchy-sudo-timeout	packages/surface-x2-support/omarchy/etc/sudoers.d/omarchy-sudo-timeout
+desktop	b2981edf2d796740	etc/sudoers.d/omarchy-theme-browser	for Omarchy's menus
+desktop	38fdafeae0e6b9cf	etc/sudoers.d/omarchy-theme-splash	for Omarchy's menus
+desktop	800dc9172d24cb0d	etc/sudoers.d/omarchy-tzupdate	for Omarchy's menus
+same	732307cc395b1c19	etc/sysctl.d/90-omarchy-arp.conf	packages/surface-x2-support/upstream/90-omarchy-arp.conf
+same	cb80825bb9aebb72	etc/sysctl.d/90-omarchy-file-watchers.conf	packages/surface-x2-support/upstream/90-omarchy-file-watchers.conf
+same	736348e3042663e6	etc/sysctl.d/99-omarchy-desktop.conf	packages/surface-x2-support/upstream/99-omarchy-desktop.conf
+same	70ca3da842e69c78	etc/sysctl.d/99-omarchy-nmi-watchdog.conf	packages/surface-x2-support/upstream/99-omarchy-nmi-watchdog.conf
+same	2351d5318c70ee98	etc/sysctl.d/99-omarchy-sysctl.conf	packages/surface-x2-support/upstream/99-omarchy-sysctl.conf
+same	1c87b54a01789ed0	etc/systemd/journald.conf.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/journald.conf.d/10-omarchy.conf
+desktop	89049b70e47de31a	etc/systemd/logind.conf.d/10-ignore-power-button.conf	Omarchy opens a menu; GNOME handles the button
+same	4eaf623997a989cb	etc/systemd/logind.conf.d/20-inhibit-delay.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/logind.conf.d/20-inhibit-delay.conf
+same	885d212182a8f025	etc/systemd/logind.conf.d/30-lid-external-power.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/logind.conf.d/30-lid-external-power.conf
+same	873243c78f596987	etc/systemd/oomd.conf.d/10-omarchy.conf	packages/surface-x2-support/upstream/10-omarchy-oomd.conf
+same	703f6d5803854f90	etc/systemd/resolved.conf.d/10-disable-multicast.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/resolved.conf.d/10-disable-multicast.conf
+app	0721d9935aa5ff0d	etc/systemd/resolved.conf.d/20-docker-dns.conf	docker
+same	dbd88d8f4f55a28d	etc/systemd/system.conf.d/10-faster-shutdown.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system.conf.d/10-faster-shutdown.conf
+same	803a60ff7f19f947	etc/systemd/system.conf.d/20-mount-events.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system.conf.d/20-mount-events.conf
+same	8818b84990ce08b9	etc/systemd/system.conf.d/20-omarchy-nofile.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system.conf.d/20-omarchy-nofile.conf
+unused	06960a4f269b5f13	etc/systemd/system/cups-browsed.service.d/10-omarchy.conf	for cups-browsed, which Omarchy does not install
+app	4b7c99e5e5d5ccc7	etc/systemd/system/docker.service.d/no-block-boot.conf	docker
+desktop	ef787d92ba595f1d	etc/systemd/system/greetd.service.d/10-omarchy-wait-drm.conf	
+desktop	bf082c38961299bc	etc/systemd/system/greetd.service.d/20-omarchy-shutdown-splash.conf	
+same	0c7fc25cb015cab0	etc/systemd/system/ldconfig.service.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/ldconfig.service.d/10-omarchy.conf
+same	6a3b29f2e01c298f	etc/systemd/system/omarchy-shutdown-ramfs.timer	packages/surface-x2-support/omarchy/usr/lib/systemd/system/omarchy-shutdown-ramfs.timer
+desktop	bedca666fa4ec674	etc/systemd/system/omarchy-shutdown-splash.service	
+desktop	0aebff480cfe911a	etc/systemd/system/omarchy-splash-hold.service	
+app	15a1b7ccb5857f81	etc/systemd/system/plocate-updatedb.service.d/ac-only.conf	plocate
+desktop	1a072fe28883c747	etc/systemd/system/plymouth-halt.service	
+desktop	bf93c1c9b5f3a8e4	etc/systemd/system/plymouth-kexec.service	
+desktop	20569b2bfd4fbc01	etc/systemd/system/plymouth-poweroff.service	
+desktop	751b694a4a442a76	etc/systemd/system/plymouth-reboot.service	
+same	5ad22296ba867332	etc/systemd/system/proc-sys-fs-binfmt_misc.mount.d/10-omarchy-conditions.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/proc-sys-fs-binfmt_misc.mount.d/10-omarchy-conditions.conf
+desktop	c6243a5f0a082082	etc/systemd/system/session-.scope.d/10-omarchy-shutdown-splash.conf	
+same	0324099a6f8a09e2	etc/systemd/system/snapper-cleanup.service.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/snapper-cleanup.service.d/10-omarchy.conf
+same	3eda89520a78851a	etc/systemd/system/systemd-binfmt.service.d/10-eager-mount.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/systemd-binfmt.service.d/10-eager-mount.conf
+desktop	63b62217936cae1b	etc/systemd/system/systemd-hibernate.service.d/10-omarchy-login-recover.conf	
+desktop	63b62217936cae1b	etc/systemd/system/systemd-hybrid-sleep.service.d/10-omarchy-login-recover.conf	
+desktop	63b62217936cae1b	etc/systemd/system/systemd-suspend-then-hibernate.service.d/10-omarchy-login-recover.conf	
+desktop	63b62217936cae1b	etc/systemd/system/systemd-suspend.service.d/10-omarchy-login-recover.conf	
+same	cc63cf4e28da4e31	etc/systemd/system/systemd-user-sessions.service	packages/surface-x2-support/omarchy/etc/systemd/system/systemd-user-sessions.service
+hardware	f8ddfaa0fa693d72	etc/systemd/system/thermald.service.d/10-omarchy.conf	Intel
+same	6974a365fac03f52	etc/systemd/system/ufw.service	packages/surface-x2-support/omarchy/etc/systemd/system/ufw.service
+same	5b729005bab6cc99	etc/systemd/system/user-.slice.d/10-omarchy-memory.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user-.slice.d/10-omarchy-memory.conf
+same	312544736d4b8cd7	etc/systemd/system/user.slice.d/10-omarchy-memory.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user.slice.d/10-omarchy-memory.conf
+same	1dd0343bcd5a30b8	etc/systemd/system/user@.service.d/10-faster-shutdown.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user@.service.d/10-faster-shutdown.conf
+same	02abd958245348ba	etc/systemd/system/user@.service.d/20-omarchy-memory.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user@.service.d/20-omarchy-memory.conf
+same	3e4f5f538ba19345	etc/systemd/system/user@.service.d/28-omarchy-nice.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system/user@.service.d/28-omarchy-nice.conf
+desktop	a3a7369d424336e9	etc/systemd/system/user@.service.d/30-omarchy-shutdown-splash.conf	
+same	7dc6bec860af51c8	etc/systemd/user.conf.d/10-faster-shutdown.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user.conf.d/10-faster-shutdown.conf
+same	8818b84990ce08b9	etc/systemd/user.conf.d/20-omarchy-nofile.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/system.conf.d/20-omarchy-nofile.conf
+same	d9e042152a07cc5a	etc/systemd/user/app-.scope.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user/app-.scope.d/10-omarchy.conf
+same	27c32ae58f0e9f7b	etc/systemd/user/app-@autostart.service.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user/app-@autostart.service.d/10-omarchy.conf
+same	2679a20534297ebc	etc/systemd/user/app-flatpak-.scope.d/10-omarchy-session.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user/app-flatpak-.scope.d/10-omarchy-session.conf
+adapted	468d3c0e70722a0e	etc/systemd/user/app-graphical.slice	packages/surface-x2-support/omarchy, without the end of Omarchy's session
+desktop	863014baf426bb66	etc/systemd/user/app-models.slice	
+desktop	6fe18b91372a9311	etc/systemd/user/omarchy-agent-local-model-.service.d/10-omarchy.conf	
+desktop	9357180e4ef4337b	etc/systemd/user/omarchy-hyprland.service	
+desktop	9a0806af427ed4d2	etc/systemd/user/omarchy-session-shutdown.target	
+desktop	296cbdfb3c299d53	etc/systemd/user/omarchy-session.target	
+desktop	7affeda8f30b6952	etc/systemd/user/omarchy-sleep-lock.service.d/10-omarchy-session.conf	
+same	43fd41cacf11b327	etc/systemd/user/session.slice.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user/session.slice.d/10-omarchy.conf
+same	de94e905868fffcb	etc/systemd/user/xdg-document-portal.service.d/10-omarchy.conf	packages/surface-x2-support/omarchy/usr/lib/systemd/user/xdg-document-portal.service.d/10-omarchy.conf
+unused	9288c77bf9f29aeb	etc/sysusers.d/omarchy-cups-browsed.conf	for cups-browsed, which Omarchy does not install
+same	5b1268a0570c814a	etc/tmpfiles.d/linux-modules-cleanup.conf	packages/surface-x2-support/upstream/linux-modules-cleanup.conf
+same	9ac6fea4e0eb0679	etc/tmpfiles.d/omarchy-chromium.conf	packages/surface-x2-support/upstream/omarchy-chromium.conf
+hardware	910a846ab5a3ec2e	etc/tmpfiles.d/omarchy-intel-hwp-boost.conf	Intel
+desktop	73de23b22cd78c78	etc/tmpfiles.d/omarchy-nopasswd-sudo.conf	for Omarchy's menus
+same	bb5aec088085033f	etc/tmpfiles.d/omarchy-power-profiles.conf	packages/surface-x2-support/upstream/omarchy-power-profiles.conf
+same	088545b5c59fcfe6	etc/tmpfiles.d/omarchy-thp.conf	packages/surface-x2-support/upstream/omarchy-thp.conf
+same	f68add7be20beab2	etc/tmpfiles.d/omarchy-zswap.conf	packages/surface-x2-support/upstream/omarchy-zswap.conf
+same	ca5da7ea4a8d4189	etc/udev/rules.d/60-omarchy-io-scheduler.rules	packages/surface-x2-support/upstream/60-omarchy-io-scheduler.rules
+hardware	8ff1396f9e006552	etc/udev/rules.d/60-omarchy-motorcomm-pm.rules	
+same	77394065463d3221	etc/udev/rules.d/60-omarchy-nvme-tuning.rules	packages/surface-x2-support/upstream/60-omarchy-nvme-tuning.rules
+hardware	59d67e3e71e598de	etc/udev/rules.d/60-omarchy-yoga-be200.rules	
+hardware	65b0be6d17168c2f	etc/udev/rules.d/61-omarchy-galaxy-book4-edge-keyboard.rules	
+same	91cb6a41359a1953	etc/udev/rules.d/71-omarchy-accel-uaccess.rules	packages/surface-x2-support/omarchy/usr/lib/udev/rules.d/71-omarchy-accel-uaccess.rules
+same	f8670a7ec10d52e4	etc/udev/rules.d/71-omarchy-tpm-uaccess.rules	packages/surface-x2-support/upstream/71-omarchy-tpm-uaccess.rules
+same	7f8f6723743ac7ae	etc/udev/rules.d/99-omarchy-wifi-powersave.rules	packages/surface-x2-support/omarchy/usr/lib/udev/rules.d/99-omarchy-wifi-powersave.rules
+hardware	93dbbbb698820138	etc/wireplumber/wireplumber.conf.d/50-cix-sky1-audio.conf	
+desktop	63cbf02ffab56f2a	etc/xdg/kitty/kitty.conf	
+desktop	a63b2fd55b0c4c55	etc/xkb/rules/evdev	
+desktop	f30ecb9ceb5eda2e	etc/xkb/symbols/omarchy	
+desktop	67bcfd17ead7e15c	install/config/all.sh	
+desktop	280a4dddf98a5f73	install/config/browser-policy.sh	
+desktop	382d367cef465f99	install/config/docker.sh	
+adapted	b4db3e8f469651db	install/config/enable-services.sh	image/build-image.sh; without docker
+adapted	396595058477c215	install/config/firewall.sh	image/build-image.sh; without the openings for docker and LocalSend
+adapted	c2ba9d6bbec7f562	install/config/increase-lockout-limit.sh	image/build-image.sh; without docker
+replaced	b4745ee04e7f5f63	install/config/language.sh	surface-x2-install asks for them
+replaced	aca72680357b3fb4	install/config/locale.sh	surface-x2-install asks for them
+desktop	8eee590e58144403	install/config/lockscreen-pam.sh	
+adapted	270a558cf3bcba8d	install/config/ntsync.sh	packages/surface-x2-support/omarchy
+desktop	50d1602c236e5312	install/config/pacman-keyring.sh	
+replaced	5933d11e1459f68b	install/config/region.sh	surface-x2-install asks for them
+adapted	7882cabb63a87482	install/config/snapper.sh	surface-x2-install
+app	9f26fbcaf5fe16ef	install/config/ssh-command-path.sh	for Omarchy's programmer tools
+adapted	eb059f0f60b6681c	install/config/ssh-keepalive.sh	packages/surface-x2-support/omarchy
+desktop	1e34f0163d781905	install/config/theme-system.sh	
+hardware	1ced8f4e42035c32	install/hardware/acer/fix-acer-aspire-16-ai-boot.sh	
+hardware	7ec05f8762cd1ff5	install/hardware/acer/fix-acer-aspire-16-ai-speakers.sh	
+desktop	5a7132684c6f49f7	install/hardware/all.sh	starts the other scripts
+hardware	8fa3dc07698be61c	install/hardware/amd/rocm.sh	
+hardware	6dc5cf297245ffff	install/hardware/anduril/fix-anduril-bluechip-boot.sh	
+hardware	73519665da81aa5f	install/hardware/anduril/fix-anduril-bluechip-camera.sh	
+hardware	f9454c052c75f8e5	install/hardware/apple/fix-brcmfmac-hibernate.sh	
+hardware	99bf7d7faa1fe60b	install/hardware/apple/fix-brcmfmac-supplicant.sh	
+hardware	1ded9e48de6fe653	install/hardware/apple/fix-facetimehd.sh	
+hardware	b70dee3f305ef54c	install/hardware/apple/fix-mbp16-1-gpu-order.sh	
+hardware	6c92e808f23f7810	install/hardware/apple/fix-spi-keyboard.sh	
+hardware	8bf11f7fd35c8a78	install/hardware/apple/fix-suspend-nvme.sh	
+hardware	77f6de7919dd6792	install/hardware/apple/fix-t2.sh	
+hardware	d9354bf3c3b82635	install/hardware/asus-rog.sh	
+hardware	e52fdfa78ba602df	install/hardware/asus/fix-asus-proart-p14-speakers.sh	
+hardware	f9d9f2221daca21a	install/hardware/asus/fix-asus-proart-p16-speakers.sh	
+hardware	292841d8589ebf7b	install/hardware/asus/fix-asus-proart-pz13-speakers.sh	
+hardware	112da17ad18a7c03	install/hardware/asus/fix-asus-ptl-b9406-display.sh	
+hardware	241dc5d96c5c1090	install/hardware/asus/fix-asus-ptl-b9406-touchpad.sh	
+hardware	2aeaaecc919986d5	install/hardware/asus/fix-asus-ptl-display-backlight.sh	
+hardware	ec02e6a27da72aac	install/hardware/asus/fix-asus-vivobook-s15-boot.sh	
+hardware	da4a8922246044b9	install/hardware/asus/fix-asus-vivobook-s16-boot.sh	
+hardware	b6bcaf248de4f41b	install/hardware/asus/fix-asus-zenbook-14-ux3480qa-audio.sh	
+hardware	398c562d519e540a	install/hardware/asus/fix-asus-zenbook-14-ux3480qa-boot.sh	
+hardware	ca0188fdab184857	install/hardware/asus/fix-asus-zenbook-14-ux3480qa-power.sh	
+hardware	a10e641ee572ea39	install/hardware/asus/fix-asus-zenbook-a14-boot.sh	
+hardware	3e3389ce5b10cbd1	install/hardware/asus/fix-asus-zenbook-a14-ux3407na-boot.sh	
+hardware	a9dc3e68e723bf3b	install/hardware/asus/fix-asus-zenbook-a14-ux3407na-camera.sh	
+hardware	b68a4dfe7d33b99f	install/hardware/asus/fix-asus-zenbook-a16-boot.sh	
+hardware	a0856b4c9d8a27d2	install/hardware/asus/fix-asus-zenbook-a16-camera.sh	
+hardware	a25ccd907ee68703	install/hardware/asus/fix-asus-zenbook-a16-firmware.sh	
+hardware	3950ec8849a18f7c	install/hardware/asus/fix-asus-zenbook-a16-nvme.sh	
+hardware	73e932376b320b3c	install/hardware/asus/fix-asus-zenbook-a16-speakers.sh	
+hardware	c47168b5b22772b9	install/hardware/asus/fix-z13-touchpad.sh	
+hardware	b4c3d36e4d18ba2b	install/hardware/asus/vivobook-s14.sh	
+adapted	6b92543c6bdae667	install/hardware/bluetooth-privacy.sh	image/build-image.sh and surface-x2-install
+adapted	9eaf62a12619b656	install/hardware/bluetooth.sh	image/build-image.sh and surface-x2-install
+hardware	36b041b9ca8e054a	install/hardware/dell-xps-touchpad-haptics.sh	
+replaced	a45762d386aadad6	install/hardware/fix-ath12k-board-data.sh	the board data is in surface-x2-support
+hardware	5faadf8b3df10376	install/hardware/fix-bcm43xx.sh	
+hardware	575ab690d09c3fb8	install/hardware/fix-elgato-camlink-4k.sh	sets nothing for this tablet and its cover
+hardware	dfa72a63ccc6e830	install/hardware/fix-fkeys.sh	sets nothing for this tablet and its cover
+hardware	92ee0f1980dfd9f1	install/hardware/fix-mt7925-bluetooth.sh	
+hardware	5576c86b2b7c6d38	install/hardware/fix-n1x-gpu-memory.sh	
+hardware	a6e6c090cc8c0521	install/hardware/fix-surface-keyboard.sh	
+hardware	32999cd0687ab6e5	install/hardware/fix-synaptic-touchpad.sh	
+hardware	785172e229682045	install/hardware/fix-yt6801-ethernet-adapter.sh	
+hardware	1527b63cf5e2208e	install/hardware/framework/qmk-hid.sh	
+hardware	c72fc205fec06991	install/hardware/framework16.sh	
+hardware	3d986ab2e854aa6f	install/hardware/gb10/cpuidle.sh	
+hardware	e74b5bfe91bda032	install/hardware/gb10/memory-watermark.sh	
+hardware	ca85d38cb91a62c3	install/hardware/gb10/nvidia-memory-pools.sh	
+hardware	c2dce54d6b228b21	install/hardware/gb10/sleep.sh	
+hardware	756558ee3a9708dd	install/hardware/gpu-memory.sh	sets nothing for this tablet and its cover
+hardware	2d9bce25bdecb9e1	install/hardware/hp/fix-hp-omnibook-3-16-ct0-boot.sh	
+hardware	7f14e5efc6c7f2a5	install/hardware/hp/fix-hp-omnibook-3-16-ct0-speakers.sh	
+hardware	9d68d59697fe2660	install/hardware/hp/fix-hp-omnibook-3-speakers.sh	
+hardware	2695215728cad658	install/hardware/hp/fix-hp-omnibook-5-sleep.sh	
+hardware	41a296631d67e415	install/hardware/hp/fix-hp-omnibook-ultra-14-sleep.sh	
+hardware	b436ea3bab7bfee7	install/hardware/hp/fix-hp-omnibook-ultra-14-speakers.sh	
+hardware	4d59f6ab3ce6e8f1	install/hardware/hp/fix-hp-omnibook-x14-boot.sh	
+hardware	32f43e2f3dea5043	install/hardware/hp/fix-hp-omnibook-x14-kr1-sleep.sh	
+hardware	59cc65c3a285e245	install/hardware/hp/fix-hp-zbook-ultra-g3a-display.sh	
+hardware	332b4d2711cfc558	install/hardware/hp/fix-hp-zbook-ultra-g3a-sleep.sh	
+hardware	ba2447d8b438fe47	install/hardware/intel/fix-wifi7-eht.sh	
+hardware	588664794938c71e	install/hardware/intel/fred.sh	
+hardware	c8f42207a3da3ad9	install/hardware/intel/ipu7-camera.sh	
+hardware	c39a4c16c1cf2cfc	install/hardware/intel/lpmd.sh	
+hardware	7b7ae9630455e7ca	install/hardware/intel/sof-firmware.sh	
+hardware	add6348bae01fb37	install/hardware/intel/thermald.sh	
+hardware	33d8bbd822d07ba9	install/hardware/intel/video-acceleration.sh	
+hardware	116e7b2d02a53145	install/hardware/lenovo/fix-lenovo-ideacentre-mini-boot.sh	
+hardware	f73071e03c078ba4	install/hardware/lenovo/fix-lenovo-yoga-slim-7-14q8y11-boot.sh	
+hardware	423ccefdda5d89a8	install/hardware/lenovo/fix-lenovo-yoga-slim-7-14q8y11-camera.sh	
+hardware	9311faface69696d	install/hardware/lenovo/fix-lenovo-yoga-slim-7-14q8y11-sleep.sh	
+hardware	b2ff0ebdb936a005	install/hardware/lenovo/fix-lenovo-yoga-slim-7-14q8y11-speakers.sh	
+hardware	b63be174590a40ab	install/hardware/lenovo/fix-yoga-pro7-bass-speakers.sh	
+hardware	6490ddf4f01bbebf	install/hardware/lenovo/ideapad-slim-5x.sh	
+hardware	6a87e45abce759bf	install/hardware/lenovo/start-yoga-slim7x-remoteprocs.sh	
+hardware	c7eccadc7a2830f1	install/hardware/lenovo/thinkpad-t14s-camera.sh	
+hardware	c4d86123ee55155e	install/hardware/lenovo/yoga-slim7x.sh	
+adapted	d1f279f0c4273ec7	install/hardware/low-memory.sh	surface-x2-install; its part for 8 GB is for other computers
+hardware	7dd4559510b07c27	install/hardware/microsoft/fix-surface-pro-11-boot.sh	
+hardware	28938dd2af7d6bd9	install/hardware/microsoft/surface-laptop-7.sh	
+hardware	8245a8c2fd5737f7	install/hardware/microsoft/surface-laptop8.sh	
+hardware	7bf2d648b8da4643	install/hardware/microsoft/surface-pro-11.sh	
+hardware	35a02de6df7144e7	install/hardware/microsoft/surface-pro-12.sh	
+adapted	a91ae91106779443	install/hardware/microsoft/surface-pro-12th-edition.sh	packages/surface-x2-support/initcpio/surface-x2.conf; the panel is found by surface-x2-detect
+hardware	09a114848fc8c5d6	install/hardware/n1x.sh	
+adapted	32780d5b2a932253	install/hardware/network.sh	image/build-image.sh
+hardware	5898c3b969caf957	install/hardware/nvidia.sh	
+hardware	7fc842f683da4ea2	install/hardware/nvidia/dgx-spark-boot.sh	
+desktop	6dda489bf6f1b44b	install/hardware/platform-setup.sh	starts the other scripts
+adapted	aa00c70514537abc	install/hardware/qualcomm/camera.sh	image/packages.list: pipewire-libcamera
+replaced	f62f2a65f1b3c651	install/hardware/qualcomm/dtb-uki.sh	surface-x2-mkuki puts the one right device tree in the boot image
+replaced	3faf00180e1efaca	install/hardware/qualcomm/firmware.sh	all firmware is in the image: surface-x2-firmware, linux-firmware-qcom
+adapted	3ebdb0ac2aeb7342	install/hardware/qualcomm/glymur-display.sh	packages/surface-x2-support/initcpio/surface-x2.conf
+hardware	1930afdba99274bd	install/hardware/qualcomm/hamoa-display.sh	for the Snapdragon X1
+hardware	5896a602edc8b8ab	install/hardware/qualcomm/hibernation-drivers.sh	for the Snapdragon X1
+hardware	a100a585a5952758	install/hardware/qualcomm/hibernation.sh	for the Snapdragon X1
+adapted	d444c965cc6b0584	install/hardware/qualcomm/initramfs.sh	packages/surface-x2-support/initcpio/surface-x2.conf
+adapted	6d517bfd628a5333	install/hardware/qualcomm/kernel-params.sh	the command line in surface-x2-install
+adapted	f9e6845363169ef6	install/hardware/qualcomm/npu.sh	packages/surface-x2-support/PKGBUILD installs the rule
+replaced	d1e8ea5c4d7ad795	install/hardware/qualcomm/oem-firmware.sh	all firmware is in the image: surface-x2-firmware, linux-firmware-qcom
+adapted	7fbed24182a5ef40	install/hardware/qualcomm/powerprofiles-floor.sh	packages/surface-x2-support/lib/surface-x2-power.service
+adapted	d9f4d3f02bb0724a	install/hardware/qualcomm/reboot-watchdog.sh	packages/surface-x2-support/PKGBUILD: 60-surface-x2.conf
+adapted	475cf48bac241b25	install/hardware/qualcomm/sleep-wakeups.sh	packages/surface-x2-support/upstream/90-qualcomm-glymur-power.rules and lib/90-surface-x2-battery-wakeup.rules
+hardware	69f25c47bfe4b439	install/hardware/radxa/orion.sh	
+hardware	40aebdd5aa9558c3	install/hardware/raspberrypi/raspberry-pi-4.sh	
+hardware	5ff2597ba08039ad	install/hardware/razer.sh	
+hardware	57d5e2100f616a70	install/hardware/samsung/galaxy-book4-edge-14.sh	
+hardware	7e7a870a863e1b9a	install/hardware/samsung/galaxy-book4-edge-16.sh	
+adapted	58c11ea5ea9e0f70	install/hardware/set-wireless-regdom.sh	surface-x2-install
+adapted	d8a30d62826ccfaf	install/hardware/speaker-tuning.sh	the tuning in packages/surface-x2-support/upstream is on for every user
+hardware	bc74552341644f03	install/hardware/surface.sh	sets nothing for this tablet and its cover
+adapted	a3a0ca6caccd69d3	install/hardware/vulkan.sh	mesa-surface-x2 holds the driver
+adapted	699dc0c58c56822d	install/hardware/xbox-controllers.sh	the driver is in linux-surface-x2
+desktop	cc3bc57b29eff1e8	install/login/all.sh	
+desktop	1389ae2c089f4600	install/login/greetd.sh	
+desktop	835f9994c0972e89	install/post-install/all.sh	
+replaced	f521bf91a3676cb9	install/post-install/pacman.sh	Arch Linux ARM's own repositories
+adapted	bec68af79b55db29	install/post-install/udev.sh	packages/surface-x2-support/omarchy
+desktop	86d9340788c1aefd	install/user/all.sh	
+adapted	c5049029776b4a7c	install/user/chromium.sh	packages/surface-x2-support/lib/chromium-flags.conf, for all users
+desktop	7cb4cd7eeb37919c	install/user/default-keyring.sh	a key ring without a password; GNOME opens its own at login
+desktop	bfa98742ef640523	install/user/first-run/audio-tuning.sh	
+desktop	988a4a8dc055c020	install/user/first-run/camera-tuning.sh	
+desktop	a446622a53dd0035	install/user/first-run/disk-recovery-key.sh	
+desktop	2221402fac1d9639	install/user/first-run/enable-user-units.sh	
+desktop	1bc180b0702d76ac	install/user/first-run/gnome-theme.sh	
+desktop	d6abf152859525e9	install/user/first-run/gtk-primary-paste.sh	
+desktop	1362e7175b8238e5	install/user/first-run/gtk-window-buttons.sh	
+desktop	292041add0363dee	install/user/first-run/setup-agent.hook	
+desktop	d48eeebe64dc4522	install/user/first-run/setup-fingerprint.hook	
+desktop	a12dfe1b960271a3	install/user/first-run/ssh-agent.sh	
+desktop	e35c30a1cff4d5be	install/user/first-run/superwhisper.sh	
+desktop	e8b029968e1edc82	install/user/first-run/welcome.sh	
+desktop	4c66d0751bfdcce6	install/user/first-run/wifi.sh	
+hardware	41c02104ecc86464	install/user/hardware/asus/fix-audio-mixer.sh	
+hardware	37a05c9a028d0ecc	install/user/hardware/asus/fix-mic.sh	
+hardware	9ba0f4c7e9e08d3a	install/user/hardware/dell/xps13-text-scaling.sh	
+hardware	7963d6f3191f695d	install/user/hardware/fix-nouveau-cursor.sh	
+hardware	b76c3e31b0fc0121	install/user/hardware/framework/fix-f13-amd-audio-input.sh	
+adapted	ed57d8c084a7ca7d	install/user/hardware/qualcomm/camera.sh	packages/surface-x2-support/lib/chromium-flags.conf, for all users
+adapted	fce56d2c1e07cbc5	install/user/hardware/qualcomm/video-decode.sh	packages/surface-x2-support/lib/chromium-flags.conf, for all users
+desktop	4e7a3085e298992a	install/user/hardware/vm-no-animations.sh	
+desktop	5d0da0304ab89faa	install/user/input-method.sh	
+desktop	07927ab32085cb22	install/user/language.sh	
+desktop	de688338d8f78f5c	install/user/mise-work.sh	
+desktop	c2065be7990b324f	install/user/platform-setup.sh	
+desktop	1a85045edd17b85a	install/user/region.sh	
+desktop	020ad5640973da1b	install/user/theme.sh	
+desktop	5e628718de95b856	install/user/xcompose.sh	
+same	-	adwaita-cursors	in the image, through another package or Arch's base system
+desktop	-	aether	
+same	-	alsa-utils	image/packages.list
+same	-	archlinuxarm-keyring	image/packages.list
+hardware	-	asdcontrol	Apple displays
+same	-	avahi	image/packages.list
+same	-	base	in the image, through another package or Arch's base system
+same	-	base-devel	image/packages.list
+same	-	bash-completion	image/packages.list
+app	-	bat	
+same	-	bluez	image/packages.list
+app	-	bluez-tools	
+same	-	bluez-utils	image/packages.list
+same	-	bolt	image/packages.list
+same	-	brightnessctl	image/packages.list
+app	-	btop	
+same	-	btrfs-progs	image/packages.list
+desktop	-	cliamp	
+app	-	cmake	
+app	-	crun	
+same	-	cups	image/packages.list
+same	-	cups-filters	image/packages.list
+same	-	cups-pk-helper	image/packages.list
+same	-	ddcutil	image/packages.list
+app	-	disktree-bin	
+app	-	docker	
+app	-	docker-buildx	
+app	-	docker-compose	
+same	-	dosfstools	image/packages.list
+same	-	efibootmgr	image/packages.list
+same	-	exfatprogs	image/packages.list
+app	-	expac	
+app	-	eza	
+adapted	-	fakeroot	part of base-devel
+app	-	fantasi	
+app	-	fastfetch	
+app	-	fcitx5	GNOME uses ibus
+app	-	fcitx5-chewing	GNOME uses ibus
+app	-	fcitx5-chinese-addons	GNOME uses ibus
+app	-	fcitx5-gtk	GNOME uses ibus
+app	-	fcitx5-hangul	GNOME uses ibus
+app	-	fcitx5-mozc	GNOME uses ibus
+app	-	fcitx5-qt	GNOME uses ibus
+app	-	fcitx5-table-extra	GNOME uses ibus
+app	-	fd	
+same	-	ffmpeg	in the image, through another package or Arch's base system
+same	-	ffmpegthumbnailer	image/packages.list
+app	-	flowtunes	
+app	-	folio	
+same	-	fontconfig	in the image, through another package or Arch's base system
+desktop	-	foot	
+app	-	fzf	
+same	-	ghostscript	image/packages.list
+same	-	git	image/packages.list
+desktop	-	gliff	
+same	-	gnome-disk-utility	image/packages.list
+same	-	gnome-keyring	image/packages.list
+desktop	-	gnome-themes-extra	
+app	-	google-chrome	
+desktop	-	gpu-screen-recorder	
+desktop	-	greetd	
+desktop	-	grim	
+same	-	gst-plugin-pipewire	image/packages.list
+desktop	-	gum	
+same	-	gvfs-mtp	image/packages.list
+same	-	gvfs-nfs	image/packages.list
+same	-	gvfs-smb	image/packages.list
+app	-	herdr	
+desktop	-	hype	
+desktop	-	hyprland	
+desktop	-	hyprland-guiutils	
+desktop	-	hyprland-preview-share-picker	
+desktop	-	hyprpicker	
+desktop	-	hyprsunset	
+app	-	imagemagick	
+same	-	inetutils	image/packages.list
+app	-	inotify-tools	
+app	-	inxi	
+same	-	iptsd	in the image, through another package or Arch's base system
+app	-	jq	
+same	-	kernel-modules-hook	image/packages.list
+desktop	-	kmscon	
+app	-	lazygit	
+same	-	less	image/packages.list
+same	-	libpulse	in the image, through another package or Arch's base system
+app	-	libreoffice-fresh	
+same	-	libsecret	in the image, through another package or Arch's base system
+app	-	libvips	
+same	-	libyaml	in the image, through another package or Arch's base system
+replaced	-	limine	systemd-boot
+replaced	-	limine-mkinitcpio-hook	surface-x2-mkuki
+replaced	-	limine-snapper-sync	surface-x2-snapshot
+same	-	linux-firmware	image/packages.list
+same	-	linux-firmware-qcom	image/packages.list
+adapted	-	linux-omarchy	linux-surface-x2
+adapted	-	linux-omarchy-xpadneo	linux-surface-x2
+app	-	localsend	
+same	-	lsp-plugins-lv2	in the image, through another package or Arch's base system
+app	-	lua51	
+app	-	luarocks	
+same	-	man-db	image/packages.list
+desktop	-	maplemono-nf-cn-basic	
+app	-	mariadb-libs	
+adapted	-	mesa	mesa-surface-x2
+adapted	-	microsoft-surface-pro-12th-edition-firmware	surface-x2-firmware
+adapted	-	microsoft-surface-pro-12th-edition-support	surface-x2-support
+adapted	-	microsoft-surface-snapdragon-addresses	surface-x2-support
+app	-	mise-bin	
+same	-	mkinitcpio	in the image, through another package or Arch's base system
+app	-	monologue	
+same	-	networkmanager	image/packages.list
+app	-	nodejs	
+same	-	noto-fonts	image/packages.list
+adapted	-	noto-fonts-cjk-vf	noto-fonts-cjk, the same letters
+same	-	noto-fonts-emoji	image/packages.list
+same	-	nss-mdns	image/packages.list
+app	-	nvim	
+app	-	obsidian	
+app	-	omacalc	
+app	-	omacut	
+desktop	-	omarchy-boot-secure	signs with Omarchy's key, see docs/SECURE-BOOT.md
+desktop	-	omarchy-hyprland-titlebars	
+desktop	-	omarchy-keyring	
+desktop	-	omarchy-local-ai	
+desktop	-	omarchy-nvim	
+same	-	omarchy-power-profiles-daemon	in the image, through another package or Arch's base system
+desktop	-	omarchy-screensaver	
+desktop	-	omarchy-splashd	
+desktop	-	omarchy-themes-intros	
+desktop	-	omarchy-themes-loops	
+desktop	-	omarchy-tiny-background	
+desktop	-	omarchy-tiny-launcher	
+desktop	-	omarchy-tiny-status	
+app	-	omasnap	
+app	-	omaview	
+app	-	omawrite	
+desktop	-	owe	
+same	-	pacman-contrib	image/packages.list
+app	-	pamixer	
+app	-	papers	
+app	-	pi-coding-agent	
+same	-	pipewire	image/packages.list
+same	-	pipewire-alsa	image/packages.list
+same	-	pipewire-jack	image/packages.list
+same	-	pipewire-libcamera	image/packages.list
+same	-	pipewire-pulse	image/packages.list
+desktop	-	plain	
+app	-	playwright-cli	
+app	-	plocate	
+desktop	-	plymouth	
+app	-	podman	
+app	-	postgresql-libs	
+app	-	python-cairo	
+same	-	python-gobject	in the image, through another package or Arch's base system
+app	-	python-poetry-core	
+replaced	-	qcom-firmware-extract	surface-x2-firmware
+app	-	qemu-user-static-binfmt	
+app	-	qrencode	
+same	-	qt6-base	in the image, through another package or Arch's base system
+desktop	-	qt6-declarative	
+desktop	-	qt6-imageformats	
+desktop	-	qt6-multimedia	
+desktop	-	qt6-shadertools	
+desktop	-	qt6-svg	
+desktop	-	qt6-wayland	
+desktop	-	qtengine	
+adapted	-	qualcomm-glymur-power	surface-x2-support
+desktop	-	quickshell	
+app	-	ripgrep	
+same	-	rtkit	image/packages.list
+app	-	ruby	
+desktop	-	seatd	
+app	-	signed	
+desktop	-	slurp	
+same	-	snapper	image/packages.list
+app	-	socat	
+app	-	ssh-tpm-agent	
+desktop	-	starship	
+same	-	sudo	image/packages.list
+app	-	superwhisper-bin	
+desktop	-	sway	
+same	-	system-config-printer	image/packages.list
+replaced	-	systemd-stub-omarchy	systemd's own: the larger one is for more than 100 device trees
+same	-	systemd-ukify	image/packages.list
+desktop	-	terminus-font	
+app	-	tesseract	
+app	-	tesseract-data-eng	
+app	-	tldr	
+same	-	tmux	image/packages.list
+app	-	tobi-try	
+app	-	tree-sitter-cli	
+desktop	-	ttf-jetbrains-mono-nerd-basic	
+app	-	ttfx	
+replaced	-	tzupdate	GNOME's automatic time zone
+same	-	udisks2	in the image, through another package or Arch's base system
+same	-	ufw	image/packages.list
+app	-	ufw-docker	
+same	-	unzip	in the image, through another package or Arch's base system
+desktop	-	usage	
+app	-	uv	
+app	-	vi	
+adapted	-	vulkan-freedreno	mesa-surface-x2
+app	-	whois	
+same	-	wireless-regdb	image/packages.list
+same	-	wireplumber	image/packages.list
+desktop	-	wl-clipboard	
+desktop	-	wlroots0.20	
+desktop	-	woff2-font-awesome	
+desktop	-	wtype	
+same	-	xdg-desktop-portal-gtk	in the image, through another package or Arch's base system
+desktop	-	xdg-desktop-portal-hyprland	
+desktop	-	xdg-terminal-exec	
+same	-	xdg-user-dirs	image/packages.list
+desktop	-	xorg-xrandr	
+adapted	-	xpadneo	linux-surface-x2
+app	-	yay	
+app	-	yt-dlp	
+app	-	zbar	
+app	-	zoxide	
+same	-	zram-generator	image/packages.list

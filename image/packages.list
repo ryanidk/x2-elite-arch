@@ -1,13 +1,9 @@
 # Arch Linux ARM packages added to the base system of the live image.
 # boot and board
 iw
-linux-firmware-atheros
+# all firmware but that for servers, as in Omarchy
+linux-firmware
 linux-firmware-qcom
-# USB network adapters, for when the built-in Wi-Fi does not work
-linux-firmware-broadcom
-linux-firmware-mediatek
-linux-firmware-other
-linux-firmware-realtek
 wireless-regdb
 grub
 python
@@ -21,23 +17,53 @@ gnome-disk-utility
 systemd-ukify
 zram-generator
 kernel-modules-hook
+snapper
+# the base system of Omarchy's images
+archlinuxarm-keyring
+base-devel
+bash-completion
+git
+inetutils
+less
+man-db
+pacman-contrib
 # network and Bluetooth
 bluez
 bluez-utils
 networkmanager
 ufw
 wpa_supplicant
+# printers, network folders, phones, external disks, screens and docks
+avahi
+bolt
+cups
+cups-filters
+cups-pk-helper
+ddcutil
+exfatprogs
+ghostscript
+gvfs-mtp
+gvfs-nfs
+gvfs-smb
+nss-mdns
+system-config-printer
 # graphics (the driver is packages/mesa-surface-x2)
 brightnessctl
 chromium
 gdm
+ffmpegthumbnailer
 gnome-console
 gnome-control-center
+gnome-keyring
 gnome-shell
 mesa-utils
 nautilus
+noto-fonts
+noto-fonts-cjk
+noto-fonts-emoji
 ttf-dejavu
 vulkan-tools
+xdg-user-dirs
 xdg-desktop-portal-gnome
 # sound and cameras
 alsa-ucm-conf

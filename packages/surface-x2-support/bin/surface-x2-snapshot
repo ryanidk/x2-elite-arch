@@ -1,0 +1,162 @@
+#!/bin/bash
+# Snapshots of the system, as in Omarchy: one before every update, the last five
+# are kept, each can be started from the start menu, and one can be made the
+# system again. Your files in /home and the logs are not part of them.
+#
+# usage: sudo surface-x2-snapshot create [TEXT]
+#        sudo surface-x2-snapshot list
+#        sudo surface-x2-snapshot restore [NUMBER]   without NUMBER: the one that is running
+#        sudo surface-x2-snapshot sync               bring the start menu up to date
+#
+# A snapshot that was started from the menu runs in memory: changes to the
+# system are gone after the restart. "restore" keeps the system it replaces as
+# the subvolume @before-restore, until the next restore.
+set -euo pipefail
+boot=${SURFACE_X2_BOOT:-/boot} store=${SURFACE_X2_SNAPSHOTS:-/.snapshots} run=${SURFACE_X2_RUN:-/run/surface-x2}
+cmdline=${SURFACE_X2_CMDLINE:-/etc/kernel/cmdline} running=${SURFACE_X2_PROC:-/proc}/cmdline
+config=${SURFACE_X2_SNAPPER:-/etc/snapper/configs/root}
+image=$boot/EFI/Linux/arch-surface-x2.efi images=$boot/EFI/surface-x2 entries=$boot/loader/entries
+
+say() { echo "surface-x2-snapshot: $*"; }
+fail() { say "$*" >&2; exit 1; }
+snapper() { command snapper --no-dbus -c root "$@"; }
+image_of() { sed -n 's#^efi /EFI/surface-x2/##p' "$entries/snapshot-$1.conf" 2>/dev/null; }
+
+# Write standard input to a file so that it is always the old or the whole new one.
+place() {
+  local temp
+  temp=$(mktemp "$1.XXXXXX")
+  if ! { cat >"$temp" && sync -- "$temp" && chmod 644 "$temp" && mv -fT -- "$temp" "$1"; }; then
+    rm -f -- "$temp"
+    return 1
+  fi
+}
+
+# The same lock as surface-x2-mkuki, so the boot image does not change meanwhile.
+lock_boot() {
+  [[ -d $boot/EFI/Linux ]] || fail "$boot is not mounted"
+  exec {lock}<"$boot/EFI/Linux"
+  flock "$lock"
+}
+
+# A menu entry for one snapshot, with a copy of the boot image it was made with.
+add_entry() {
+  local n=$1 kernel name size free options text
+  kernel=$(ukify inspect "$image" --section=.uname:text | sed -n 's/^ *\([0-9][^ ]*-surface-x2\)$/\1/p')
+  [[ -n $kernel && -d $store/$n/snapshot/usr/lib/modules/$kernel ]] || { say "snapshot $n has another kernel than the boot image, so it is not in the start menu" >&2; return 1; }
+  options=$(grep -v '^#' "$cmdline" | tr '\n' ' ' | sed "s# *\$##; s#rootflags=subvol=/@\([ ,]\|\$\)#rootflags=subvol=/.snapshots/$n/snapshot\1#")
+  [[ $options == *"rootflags=subvol=/.snapshots/$n/snapshot"* ]] || { say "no rootflags=subvol=/@ in $cmdline" >&2; return 1; }
+  name=$(sha256sum <"$image"); name=${name:0:16}.efi
+  if [[ ! -s $images/$name ]]; then
+    mkdir -p "$images"
+    # An update needs room for one more boot image, too.
+    size=$(stat -c %s "$image") free=$(($(stat -f -c '%a * %S' "$boot")))
+    ((free > size * 5 / 2)) || { say "$boot is nearly full, so snapshot $n is not in the start menu" >&2; return 1; }
+    place "$images/$name" <"$image" || return 1
+  fi
+  text=$(sed -n 's#.*<description>\(.*\)</description>.*#\1#p' "$store/$n/info.xml" 2>/dev/null | tr -cd '[:alnum:] .,:()_-' | cut -c1-60)
+  place "$entries/snapshot-$n.conf" <<CONF
+title Arch Linux ARM, snapshot $n of $(date -r "$store/$n/info.xml" '+%Y-%m-%d %H:%M')${text:+, $text}
+sort-key x2-snapshot
+version $n
+efi /EFI/surface-x2/$name
+options $options
+CONF
+}
+
+update_menu() {
+  local path n used bad=0
+  for path in "$entries"/snapshot-*.conf; do
+    n=${path##*/snapshot-} n=${n%.conf}
+    [[ ! $n =~ ^[0-9]+$ || -d $store/$n/snapshot ]] || rm -f -- "$path"
+  done
+  # Copies that no entry needs any more, and what a power failure left.
+  for path in "$images"/*; do
+    [[ -f $path ]] || continue
+    used=$(grep -lxF -- "efi /EFI/surface-x2/${path##*/}" "$entries"/snapshot-*.conf 2>/dev/null || :)
+    [[ -n $used ]] || rm -f -- "$path"
+  done
+  rm -f -- "$entries"/snapshot-*.conf.??????
+  for path in "$store"/*/snapshot; do
+    n=${path%/snapshot} n=${n##*/}
+    [[ ! -d $path || ! $n =~ ^[0-9]+$ || -s $entries/snapshot-$n.conf ]] || add_entry "$n" || bad=1
+  done
+  sync -f "$boot"
+  return "$bad"
+}
+
+restore() {
+  local n=$1 name device top answer child list
+  [[ -d $store/$n/snapshot ]] || fail "there is no snapshot $n"
+  name=$(image_of "$n")
+  [[ -n $name && -s $images/$name ]] || fail "snapshot $n has no boot image, so it could not start"
+  [[ $(findmnt -no FSROOT /) != /@before-restore ]] || fail 'a snapshot was restored already; restart first'
+  echo "The system becomes what it was in snapshot $n. Programs and settings from after it go."
+  echo 'Your files in /home stay as they are.'
+  read -rp 'Type "restore" to go on: ' answer
+  [[ $answer == restore ]] || fail 'nothing was changed'
+  # Not from /, which lies in memory when a snapshot runs.
+  device=$(findmnt -no SOURCE "$store")
+  top=$(mktemp -d)
+  # shellcheck disable=SC2064 # now, not later
+  trap "umount '$top' && rmdir '$top'" EXIT
+  mount -o subvolid=5 "${device%%[*}" "$top"
+  for child in new-root before-restore; do
+    [[ ! -d $top/@$child ]] || btrfs subvolume delete --recursive "$top/@$child" >/dev/null
+  done
+  btrfs subvolume snapshot "$top/.snapshots/$n/snapshot" "$top/@new-root" >/dev/null
+  btrfs filesystem sync "$top"
+  # The image that is there now has not started with the restored system.
+  mkdir -p "$run"; : >"$run/boot-changed"
+  lock_boot
+  if ! cmp -s "$images/$name" "$image"; then
+    place "$image.old" <"$image"
+    place "$image" <"$images/$name"
+  fi
+  # Both names change in one step. Before it the old system starts, after it the
+  # new one; if the power fails in between, the start menu has both boot images.
+  mv --exchange -T "$top/@new-root" "$top/@"
+  mv -T "$top/@new-root" "$top/@before-restore"
+  # Containers and the like, which are subvolumes of their own, are not in a snapshot.
+  list=$(btrfs subvolume list -o "$top/@before-restore" | sed -n 's#^.* path @before-restore/##p')
+  while read -r child; do
+    [[ -n $child ]] || continue
+    if [[ -d $top/@/$child ]] && ! rmdir "$top/@/$child" 2>/dev/null; then continue; fi
+    mkdir -p "$(dirname "$top/@/$child")"
+    mv -T "$top/@before-restore/$child" "$top/@/$child" || say "$child stayed in @before-restore" >&2
+  done <<<"$list"
+  btrfs filesystem sync "$top"
+  sync -f "$boot"
+  say "snapshot $n is the system from the next start on. Restart now."
+}
+
+command=${1:-}; shift || :
+case $command in create | list | restore | sync) ;; *) sed -n 's/^# \{0,1\}//; 2,14p' "$0"; exit 1 ;; esac
+[[ $EUID == 0 || -n ${SURFACE_X2_TEST:-} ]] || fail 'run this with sudo'
+hook=''; if [[ ${1:-} == --hook ]]; then hook=1; shift; fi
+if [[ ! -r $config || $(<"$running") == *subvol=/.snapshots/* && $command == @(create|sync) ]]; then
+  [[ -z $hook ]] || exit 0
+  fail 'this system has no snapshots, or it is one itself'
+fi
+
+case $command in
+  create)
+    text=${*:-by hand}
+    if n=$(snapper create -c number -p -d "$text"); then
+      # The plugin has made the menu entry meanwhile.
+      snapper cleanup number || :
+      [[ -s $entries/snapshot-$n.conf ]] && { say "snapshot $n is in the start menu"; exit 0; }
+      problem="snapshot $n was made, but it is not in the start menu"
+    else
+      problem='no snapshot was made'
+    fi
+    # An update goes on without one.
+    [[ -n $hook ]] || fail "$problem"
+    say "WARNING: $problem" >&2 ;;
+  list) snapper list --columns number,date,description ;;
+  sync) lock_boot; update_menu ;;
+  restore)
+    n=${1:-$(sed -n 's#.*rootflags=subvol=/\.snapshots/\([0-9]*\)/snapshot.*#\1#p' "$running")}
+    [[ $n =~ ^[0-9]+$ ]] || { snapper list --columns number,date,description; fail 'name the number of one of these'; }
+    restore "$n" ;;
+esac

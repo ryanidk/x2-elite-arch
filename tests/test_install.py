@@ -257,10 +257,12 @@ class UpdateBoot(Case):
     def update(self, *args):
         return self.run_tool("bash", f"{SUPPORT}/bin/surface-x2-update-boot", *args, env={
             "SURFACE_X2_CONF": self.tmp + "/boot.conf", "SURFACE_X2_BOOT": self.tmp + "/boot", "SURFACE_X2_CMDLINE": self.tmp + "/cmdline", "SURFACE_X2_RUN": self.tmp + "/run",
+            "SURFACE_X2_PROC": self.tmp + "/proc",
             "PATH": f"{self.tmp}/bin:{os.environ['PATH']}"})
 
     def test_arguments(self):
         os.chmod(self.write("bin/surface-x2-mkuki", "#!/bin/sh\nprintf '<%s>' \"$@\"\n"), 0o755)
+        self.write("proc/cmdline", "root=UUID=1 rootflags=subvol=/@ rw\n")
         self.assertEqual(self.update("--hook").returncode, 0, "the live system has no boot image to update")
         self.assertEqual(self.update().returncode, 1)
         self.write("boot.conf", "# x\nPANEL=lcd\n")
@@ -270,6 +272,17 @@ class UpdateBoot(Case):
         r = self.update("--hook")
         self.assertEqual(r.stdout, f"<--panel><lcd><--output><{self.tmp}/boot/EFI/Linux/arch-surface-x2.efi><--cmdline><root=UUID=1 rw quiet>")
         self.assertTrue(os.path.exists(self.tmp + "/run/boot-changed"), "an image that has not started is not kept as a good one")
+        self.write("proc/cmdline", "root=UUID=1 rootflags=subvol=/.snapshots/3/snapshot rw\n")
+        r = self.update("--hook")
+        self.assertEqual((r.returncode, r.stdout), (0, ""), "a running snapshot never changes the real boot image")
+        self.assertEqual(self.update().returncode, 1)
+
+
+class Configure(Case):
+    def test_layout_is_omarchys(self):
+        self.assertEqual(install.ESP_SIZE, 2 << 30)
+        self.assertEqual(install.SUBVOLUMES, {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", ".snapshots": "/.snapshots"})
+        self.assertRegex(install.HOOKS, r"^base udev omarchy-slim-hwdb .* fsck omarchy-snapshot-overlay$")
 
 
 if __name__ == "__main__":

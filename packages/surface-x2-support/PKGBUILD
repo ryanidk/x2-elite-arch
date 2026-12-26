@@ -4,13 +4,13 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=6
+pkgrel=7
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
 license=(MIT BSD-3-Clause CC0-1.0 'LicenseRef-linux-firmware')
 depends=(alsa-ucm-conf bash bluez-utils btrfs-progs cryptsetup dbus dosfstools efibootmgr findutils gawk grep iproute2 lsp-plugins-lv2 mkinitcpio pipewire
-  pipewire-audio power-profiles-daemon procps-ng python python-gobject sed systemd systemd-ukify util-linux wireplumber zram-generator)
+  pipewire-audio power-profiles-daemon procps-ng python python-gobject sed snapper systemd systemd-ukify util-linux wireplumber zram-generator)
 optdepends=('arch-install-scripts: surface-x2-install, in the live system'
             'surface-x2-firmware: audio, compute, video and USB4 firmware'
             'linux-firmware-atheros: Wi-Fi and Bluetooth firmware'
@@ -22,7 +22,8 @@ optdepends=('arch-install-scripts: surface-x2-install, in the live system'
             'kernel-modules-hook: keeps drivers loadable after a kernel update, until the restart'
             'rtkit: sound without gaps under load')
 makedepends=(alsa-utils git m4 python)
-backup=(etc/chromium-flags.conf etc/tmpfiles.d/linux-modules-cleanup.conf)
+backup=(etc/chromium-flags.conf etc/tmpfiles.d/linux-modules-cleanup.conf etc/gnupg/dirmngr.conf etc/ssh/ssh_config.d/20-omarchy-keepalive.conf
+  etc/sudoers.d/omarchy-{passwd-tries,sudo-no-lecture,sudo-timeout})
 options=(!strip !debug)
 install=surface-x2-support.install
 _topology=b4c1510fe6686ab8053715a02c34bec875ca5c6c
@@ -49,7 +50,7 @@ build() {
 package() {
   cd "$startdir"
   local lib="$pkgdir/usr/lib" share="$pkgdir/usr/share" up=upstream f
-  install -Dt "$pkgdir/usr/bin" bin/*
+  install -Dt "$pkgdir/usr/bin" bin/surface-x2-*
   install -Dm755 -t "$lib/surface-x2" lib/start-dsp lib/boot-good $up/omarchy-powerprofiles-floor $up/omarchy-hw-wait-soundwire
   install -Dm644 -t "$lib/systemd/system" lib/surface-x2-{dsp,power,boot-good}.service "$up/surface-bluetooth-address@.service"
   install -Dm644 initcpio/live.hook "$lib/initcpio/hooks/surface-x2-live"
@@ -81,10 +82,21 @@ package() {
     GLYMUR-Microsoft-Surface-Laptop-8; do
     ln -s ../../Qualcomm/surface-pro-12th-edition/GLYMUR-Microsoft-Surface-Pro-12.conf "$ucm/conf.d/glymur/$f.conf"
   done
-  # The installed system's boot image, kept up to date by pacman.
-  install -Dm644 -t "$share/libalpm/hooks" lib/90-surface-x2-boot.hook
+  # The installed system's boot image, kept up to date by pacman, and snapshots.
+  install -Dm644 -t "$share/libalpm/hooks" lib/90-surface-x2-boot.hook lib/05-surface-x2-snapshot.hook
+  install -Dm755 -t "$lib/snapper/plugins" lib/20-surface-x2
   install -Dm644 -t "$share/applications" lib/surface-x2-windows.desktop
-  # Omarchy's general settings: compressed swap in memory, disks, network, TPM access.
+  # Omarchy's settings that apply to any desktop, at their places. See omarchy/README.md.
+  cp -r --no-preserve=ownership omarchy/{etc,usr} "$pkgdir"
+  # The working copy's modes depend on the user's umask.
+  chmod -R u=rwX,go=rX "$pkgdir/etc" "$pkgdir/usr"
+  install -Dm644 -t "$lib/systemd/user" lib/surface-x2-power-source.service
+  install -d "$lib/systemd/user/gnome-session@gnome.target.wants"
+  ln -s ../surface-x2-power-source.service "$lib/systemd/user/gnome-session@gnome.target.wants/"
+  # The end of Omarchy's own session is not the end of GNOME's.
+  sed -i /omarchy-session-shutdown/d "$lib/systemd/user/app-graphical.slice"
+  chmod 750 "$pkgdir/etc/sudoers.d"; chmod 440 "$pkgdir"/etc/sudoers.d/*
+  # More of them: compressed swap in memory, disks, network, TPM access.
   install -Dm644 $up/90-omarchy-zram.conf "$lib/systemd/zram-generator.conf.d/90-omarchy.conf"
   install -Dm644 -t "$lib/sysctl.d" $up/99-omarchy-{sysctl,desktop,nmi-watchdog}.conf $up/90-omarchy-{arp,file-watchers}.conf
   install -Dm644 -t "$lib/udev/rules.d" $up/60-omarchy-{nvme-tuning,io-scheduler}.rules $up/71-omarchy-tpm-uaccess.rules

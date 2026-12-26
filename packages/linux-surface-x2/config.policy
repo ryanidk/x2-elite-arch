@@ -59,7 +59,6 @@ CONFIG_ARCH_QCOM=y
 CONFIG_DRM_SIMPLEDRM=y
 CONFIG_SYSFB_SIMPLEFB=y
 CONFIG_FRAMEBUFFER_CONSOLE=y
-CONFIG_EFI_ZBOOT=n
 CONFIG_EROFS_FS=y
 CONFIG_EROFS_FS_ZIP=y
 CONFIG_EROFS_FS_ZIP_ZSTD=y
@@ -80,26 +79,23 @@ CONFIG_PCI_HOST_GENERIC=y
 CONFIG_SERIAL_AMBA_PL011=y
 CONFIG_SERIAL_AMBA_PL011_CONSOLE=y
 
-# A signing key made for each build would make every build differ. Omarchy's
-# module key is not trusted either.
-CONFIG_MODULE_SIG_ALL=n
-CONFIG_MODULE_SIG_FORCE=n
-CONFIG_MODULE_SIG_KEY=""
+# As in Omarchy, every build makes a key of its own and signs its drivers with
+# it: a kernel started by Secure Boot loads no others. Omarchy's second key, for
+# drivers it builds separately, is not trusted.
+CONFIG_MODULE_SIG=y
+CONFIG_MODULE_SIG_ALL=y
+CONFIG_MODULE_SIG_KEY="certs/signing_key.pem"
 CONFIG_SYSTEM_TRUSTED_KEYS=""
 
-# Debug info multiplies build time and disk use and is not needed to run.
-CONFIG_DEBUG_INFO_NONE=y
-CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=n
-CONFIG_DEBUG_INFO_DWARF4=n
-CONFIG_DEBUG_INFO_DWARF5=n
+# Only makes the build folder smaller. The packages hold no debug information,
+# as in Omarchy.
+CONFIG_DEBUG_INFO_COMPRESSED_NONE=n
+CONFIG_DEBUG_INFO_COMPRESSED_ZSTD=y
 CONFIG_LOCALVERSION_AUTO=n
 
 # What may be missing compared with Omarchy.
-# Needs the debug info left out above: BPF type data and what is built on it.
-may-go DEBUG_INFO DEBUG_INFO_COMPRESSED_NONE DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES GDB_SCRIPTS
-may-go SCHED_CLASS_EXT EXT_GROUP_SCHED EXT_SUB_SCHED NET_SCH_BPF FUNCTION_TRACE_ARGS PROBE_EVENTS_BTF_ARGS IO_URING_BPF_OPS
-# Belongs to the compressed EFI image and to the other hard lockup detector.
-may-go EFI_SBAT_FILE HAVE_KERNEL_GZIP HAVE_KERNEL_ZSTD KERNEL_ZSTD HARDLOCKUP_DETECTOR_PERF
+# Belongs to the other hard lockup detector.
+may-go HARDLOCKUP_DETECTOR_PERF
 # Only with newer build tools than a cross-compiler here has. A native build gets them.
 may-go RELR ARM64_LSUI GCC_PLUGINS
 # In Omarchy's file, but its kernel does not have these two drivers either.

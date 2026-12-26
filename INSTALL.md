@@ -98,10 +98,21 @@ It asks everything first and writes nothing before the last question:
 - `beside` uses the free space and leaves every other partition as it is. Then type `install`.
 - `erase` deletes **everything**: Windows, its recovery and all files. Then type `erase` and the disk's name.
 
-It makes a boot partition of 1 GB and a Btrfs partition, encrypted if you say so, copies the system, and adds itself to
+It makes a boot partition of 2 GB and a Btrfs partition, encrypted if you say so, copies the system, and adds itself to
 the tablet's boot menu in first place. Your Wi-Fi networks from the live system are kept. Afterwards unplug the stick and restart.
 
 To start Windows, open "Restart into Windows". Secure Boot must stay off for the installed system.
+
+## After a bad update
+
+The start menu has the last boot image that worked and a snapshot of the system from before each of the last five updates. Start
+one. If it is good, make it the system again and restart:
+
+```bash
+sudo surface-x2-snapshot restore
+```
+
+Your files in `/home` stay as they are. `sudo surface-x2-snapshot create "before I try this"` makes one by hand.
 
 ## Back to Windows
 

@@ -14,6 +14,12 @@ if [[ ! -r $conf ]]; then
   echo 'surface-x2-update-boot: this system was not set up by surface-x2-install' >&2
   exit 1
 fi
+# A snapshot runs in memory, but /boot is the real one.
+if [[ $(<"${SURFACE_X2_PROC:-/proc}/cmdline") == *subvol=/.snapshots/* ]]; then
+  echo 'surface-x2-update-boot: this is a snapshot, so the boot image stays as it is; see surface-x2-snapshot restore' >&2
+  [[ ${1:-} == --hook ]] && exit 0
+  exit 1
+fi
 [[ -d $boot/EFI/Linux ]] || { echo "surface-x2-update-boot: $boot is not mounted; the boot image is NOT up to date" >&2; exit 1; }
 # The new image has not started yet.
 mkdir -p "$run"; : >"$run/boot-changed"

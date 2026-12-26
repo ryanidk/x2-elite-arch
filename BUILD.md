@@ -2,11 +2,11 @@
 
 Build on Linux, x86_64 or aarch64, in a container or virtual machine. No step needs a real disk or UEFI variables.
 The kernel has all of Omarchy's drivers. On four cores the kernel took two and a half hours,
-and the image with all checks one and a half. Have 40 GB of disk free.
+and the image with all checks one and a half. Have 60 GB of disk free.
 
 ## All in one go
 
-For an Ubuntu 24.04 virtual machine with at least 40 GB of free disk and 8 GB of memory (16 GB is better). An ARM one
+For an Ubuntu 24.04 virtual machine with at least 60 GB of free disk and 8 GB of memory (16 GB is better). An ARM one
 suits best, because only the virtual tablet of the checks is emulated there. **No whole build has been finished on an
 ARM computer yet.** Install the [tools](#tools) first, without `proot`, which the script builds itself. Then:
 

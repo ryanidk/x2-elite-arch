@@ -2,7 +2,6 @@
 # Another kernel, a server that accepts the well-known alarm password, and
 # another network manager.
 linux-aarch64
-linux-firmware
 net-tools
 openssh
 dhcpcd

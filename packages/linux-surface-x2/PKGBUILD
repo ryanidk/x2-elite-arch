@@ -1,23 +1,30 @@
 # Arch Linux ARM kernel for the Surface Pro 13-inch, 12th Edition (Snapdragon X2).
 # Builds natively on aarch64, or cross-compiles with CROSS_COMPILE set.
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
-pkgname=linux-surface-x2
+pkgbase=linux-surface-x2
+pkgname=($pkgbase)
+# The tools in the headers package run on the tablet, so only an ARM computer
+# can make it.
+[[ $(uname -m) != aarch64 && -z ${X2_HEADERS:-} ]] || pkgname+=($pkgbase-headers)
 pkgver=7.3.8
-pkgrel=6
+pkgrel=7
+_xpadneo=0.10.5
 pkgdesc='Linux for the Surface Pro 12th Edition (Snapdragon X2)'
 url='https://github.com/ryanidk/x2-elite-arch'
 arch=(aarch64)
 license=(GPL-2.0-only)
-makedepends=(bc bison cpio flex gettext libelf openssl perl python tar xz zstd)
+makedepends=(bc bison cpio flex gettext libelf openssl pahole perl python tar xz zstd)
 options=(!debug !strip)
 source=("https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$pkgver.tar.xz"
-        "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$pkgver.tar.sign")
+        "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-$pkgver.tar.sign"
+        "xpadneo-$_xpadneo.tar.gz::https://github.com/atar-axis/xpadneo/archive/v$_xpadneo.tar.gz")
 sha256sums=('92e118f37ec9971bb20f91144cc5907fac4af7899f60109681ce2462e0e22eec'
-            'SKIP')
+            'SKIP'
+            '084c1ef57b4567c54cb4e4c01c9ae47b180c59a001457ad1e0ed574fdd09b59b')
 validpgpkeys=(647F28654894E3BD457199BE38DBBDC86092693E) # Greg Kroah-Hartman
 
 export ARCH=arm64
-export KBUILD_BUILD_HOST=surface-arch KBUILD_BUILD_USER=$pkgname
+export KBUILD_BUILD_HOST=surface-arch KBUILD_BUILD_USER=$pkgbase
 export KBUILD_BUILD_TIMESTAMP="@${X2_EPOCH:-1796515200}"
 [[ $(uname -m) == aarch64 ]] || export CROSS_COMPILE=${CROSS_COMPILE:-aarch64-linux-gnu-}
 
@@ -34,7 +41,7 @@ prepare() {
   (cd "$startdir" && sha256sum -c --quiet SHA256SUMS)
   cd "linux-$pkgver"
   echo "-$pkgrel" >localversion.10-pkgrel
-  echo "${pkgname#linux}" >localversion.20-pkgname
+  echo "${pkgbase#linux}" >localversion.20-pkgname
 
   local set patch
   for set in omarchy omarchy-dts surface; do
@@ -57,18 +64,25 @@ build() {
   local trees=("$startdir"/dts/*.dts)
   trees=("${trees[@]##*/}")
   trees=("${trees[@]/#/qcom/}")
-  _make -s -j"${JOBS:-$(nproc)}" Image modules "${trees[@]/%.dts/.dtb}"
+  _make -s -j"${JOBS:-$(nproc)}" Image vmlinuz.efi modules "${trees[@]/%.dts/.dtb}"
+  # Wireless Xbox controllers. Omarchy installs this driver too.
+  _make -s M="$srcdir/xpadneo-$_xpadneo/hid-xpadneo/src" VERSION="v$_xpadneo" modules
 }
 
-package() {
+package_linux-surface-x2() {
   depends=(coreutils kmod)
-  optdepends=('surface-x2-support: board support, boot images and safety checks')
+  optdepends=('surface-x2-support: board support, boot images and safety checks'
+              'scx-scheds: other process schedulers'
+              "$pkgbase-headers: for building more drivers")
+  provides=(XPADNEO-MODULE NTSYNC-MODULE WIREGUARD-MODULE)
   cd "linux-$pkgver"
-  local dir="$pkgdir/usr/lib/modules/$(<version)" tree
+  local dir="$pkgdir/usr/lib/modules/$(<version)" tree driver
   install -Dm644 arch/arm64/boot/Image "$dir/vmlinuz"
+  # The same, compressed.
+  install -Dm644 arch/arm64/boot/vmlinuz.efi "$dir/vmlinuz.efi"
   # Not "pkgbase": that would make mkinitcpio's hook write a kernel to /boot,
   # which can be the partition Windows starts from. surface-x2-mkuki uses this.
-  echo "$pkgname $pkgver-$pkgrel" | install -Dm644 /dev/stdin "$dir/surface-x2"
+  echo "$pkgbase $pkgver-$pkgrel" | install -Dm644 /dev/stdin "$dir/surface-x2"
   install -Dm644 .config "$dir/config"
   # The trees live next to the modules, so they can never come from another build.
   for tree in "$startdir"/dts/*.dts; do
@@ -77,4 +91,50 @@ package() {
   done
   ZSTD_CLEVEL=19 _make INSTALL_MOD_PATH="$pkgdir/usr" INSTALL_MOD_STRIP=1 DEPMOD=/doesnt/exist modules_install
   rm -f "$dir/build"
+
+  driver=$dir/extramodules/hid-xpadneo.ko
+  install -Dm644 "$srcdir/xpadneo-$_xpadneo/hid-xpadneo/src/hid-xpadneo.ko" "$driver"
+  "${CROSS_COMPILE:-}strip" --strip-debug "$driver"
+  scripts/sign-file sha512 certs/signing_key.pem certs/signing_key.x509 "$driver"
+  zstd -19 --rm -q "$driver"
+  cd "$srcdir/xpadneo-$_xpadneo"
+  install -Dm644 -t "$pkgdir/usr/lib/modprobe.d" hid-xpadneo/etc-modprobe.d/xpadneo.conf
+  install -Dm644 -t "$pkgdir/usr/lib/udev/rules.d" hid-xpadneo/etc-udev-rules.d/*.rules
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgbase" LICENSE.md LICENSES/*.txt
+}
+
+# Taken from Omarchy's linux-omarchy-aarch64, which has it from Arch.
+package_linux-surface-x2-headers() {
+  pkgdesc='Headers and scripts for building drivers for linux-surface-x2'
+  depends=(binutils gcc glibc libelf make openssl pahole zlib zstd)
+  provides=(LINUX-HEADERS)
+  cd "linux-$pkgver"
+  local out="$pkgdir/usr/lib/modules/$(<version)/build" other file
+  install -Dm644 -t "$out" .config Makefile Module.symvers System.map localversion.* version vmlinux
+  install -Dm644 -t "$out/kernel" kernel/Makefile
+  install -Dm644 -t "$out/arch/arm64" arch/arm64/Makefile
+  cp -t "$out" -a scripts include
+  cp -t "$out/arch/arm64" -a arch/arm64/include
+  install -Dm644 -t "$out/arch/arm64/kernel" arch/arm64/kernel/asm-offsets.s
+  install -D -t "$out/tools/bpf/resolve_btfids" tools/bpf/resolve_btfids/resolve_btfids
+  install -Dm644 -t "$out/drivers/md" drivers/md/*.h
+  install -Dm644 -t "$out/net/mac80211" net/mac80211/*.h
+  install -Dm644 -t "$out/drivers/media/i2c" drivers/media/i2c/msp3400-driver.h
+  install -Dm644 -t "$out/drivers/media/usb/dvb-usb" drivers/media/usb/dvb-usb/*.h
+  install -Dm644 -t "$out/drivers/media/dvb-frontends" drivers/media/dvb-frontends/*.h
+  install -Dm644 -t "$out/drivers/media/tuners" drivers/media/tuners/*.h
+  install -Dm644 -t "$out/drivers/iio/common/hid-sensors" drivers/iio/common/hid-sensors/*.h
+  find . -name 'Kconfig*' -exec install -Dm644 {} "$out/{}" \;
+  for other in "$out"/arch/*/; do
+    [[ $other == */arm64/ ]] || rm -r "$other"
+  done
+  rm -rf "$out/Documentation"
+  find -L "$out" -type l -delete
+  find "$out" -type f -name '*.o' -delete
+  "${CROSS_COMPILE:-}strip" --strip-debug "$out/vmlinux"
+  while read -rd '' file; do
+    [[ $(file -b "$file") != ELF* ]] || strip "$file"
+  done < <(find "$out/scripts" "$out/tools" -type f -perm -u+x -print0)
+  mkdir -p "$pkgdir/usr/src"
+  ln -sr "$out" "$pkgdir/usr/src/$pkgbase"
 }

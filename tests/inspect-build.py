@@ -6,6 +6,7 @@ usage: inspect-build.py kernel PACKAGE_DIR     an unpacked linux-surface-x2 pack
 
 Needs dtc (fdtget, fdtdump), modinfo, fsck.erofs, ukify and lsinitcpio's tools.
 """
+import concurrent.futures
 import glob
 import hashlib
 import os
@@ -220,7 +221,19 @@ def kernel(package):
         data = subprocess.run(["zstd", "-dcq", *found], capture_output=True).stdout if found else b""
         check(f"kernel: speaker limit is in {module}", text in data)
     check("kernel: no Omarchy module key", b"Omarchy" not in image)
-    modules = [m for m in glob.glob(base + "/kernel/**/*.ko*", recursive=True)]
+    modules = [m for m in glob.glob(base + "/**/*.ko*", recursive=True)]
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        ends = pool.map(lambda m: subprocess.run(["zstd", "-dcq", m], capture_output=True).stdout[-28:], modules)
+        unsigned = [m for m, end in zip(modules, ends) if end != b"~Module signature appended~\n"]
+    check("kernel: every driver is signed", modules and not unsigned, f"{len(unsigned)}, {unsigned[:3]}")
+    keys = [os.path.join(d, n) for d, _, ns in os.walk(package) for n in ns if n.endswith((".pem", ".key"))]
+    check("kernel: the signing key is not in the package", not keys, str(keys))
+    with open(base + "/vmlinuz.efi", "rb") as f:
+        packed = f.read(64)
+    check("kernel: compressed copy, as in Omarchy", packed[:2] == b"MZ" and packed[4:8] == b"zimg", str(packed[:16]))
+    off = [o for o in ("DEBUG_INFO_BTF", "DEBUG_INFO_BTF_MODULES", "SCHED_CLASS_EXT", "MODULE_SIG", "SECURITY_LOCKDOWN_LSM") if f"CONFIG_{o}=y\n" not in config]
+    check("kernel: type information, other schedulers, signatures", not off, str(off))
+    check("kernel: Xbox controllers", any("/hid-xpadneo.ko" in m for m in modules) and bool(glob.glob(package + "/usr/lib/udev/rules.d/*xpadneo*")))
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
     aliases, soundwire = set(), set()
@@ -323,6 +336,16 @@ def image(out, panel):
         units = {os.path.basename(p) for p in glob.glob(root + "/etc/systemd/system/*.wants/*")}
         check("image: processor, network and Bluetooth services on", {
             "surface-x2-dsp.service", "surface-x2-power.service", "power-profiles-daemon.service", "NetworkManager.service", "bluetooth.service"} <= units, str(units))
+        check("image: printing, name lookup, firewall", {"cups.socket", "cups.path", "avahi-daemon.service", "systemd-resolved.service", "ufw.service",
+                                                         "omarchy-shutdown-ramfs.timer"} <= units, str(units))
+        lost = [f for d, _, ns in os.walk(f"{REPO}/packages/surface-x2-support/omarchy") for n in ns
+                if not os.path.lexists(f"{root}/{(f := os.path.relpath(os.path.join(d, n), REPO + '/packages/surface-x2-support/omarchy'))}")
+                and n != "README.md"]
+        check("image: Omarchy's general settings", not lost, str(lost))
+        check("image: only root can read the sudo rules", all(os.stat(p).st_mode & 0o7777 == 0o440 for p in glob.glob(root + "/etc/sudoers.d/*")))
+        wanted = {l.strip() for l in open(REPO + "/image/packages.list") if l.strip() and not l.startswith("#")}
+        got = {l.split()[0] for l in open(files + "/packages.txt")}
+        check("image: every package of the list", wanted <= got, str(wanted - got))
         check("image: no SSH server is started", not units & {"sshd.service", "sshd.socket"})
         check("image: the desktop starts", os.path.basename(os.readlink(f"{root}/etc/systemd/system/display-manager.service")) == "gdm.service")
         for lib in ("libvulkan_freedreno.so", "libgallium-*.so"):
@@ -349,6 +372,7 @@ def image(out, panel):
         for f in ("ath12k/WCN7850/hw2.0/board.bin", "ath12k/WCN7850/hw2.0/amss.bin", "ath12k/WCN7850/hw2.0/m3.bin",
                   "qcom/gen80100_sqe.fw", "qcom/gen80100_gmu.bin", "qcom/glymur/GLYMUR-Microsoft-Surface-Laptop-8-tplg.bin"):
             check(f"image: {f}", bool(glob.glob(fw + f + "*")))
+        check("image: firmware for graphics cards, as in Omarchy", all(os.path.isdir(fw + d) for d in ("amdgpu", "nvidia", "i915")))
         check("image: Bluetooth firmware", bool(glob.glob(fw + "qca/hmt*")))
         for f in ("rtw88/rtw8822c_fw.bin", "rtw89/rtw8922a_fw*.bin", "rtl_nic/rtl8156b-2.fw", "mediatek/mt7925/WIFI_RAM_CODE*", "mediatek/mt7601u.bin", "rt2870.bin",
                   "brcm/brcmfmac43569.bin"):
