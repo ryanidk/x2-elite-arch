@@ -148,6 +148,8 @@ class Machine:
         raise AssertionError("the shell does not answer")
 
     def sh(self, command, seconds=60):
+        # Limits inside the machine follow its speed too.
+        command = re.sub(r"\btimeout (\d+) ", lambda t: f"timeout {int(int(t[1]) * SPEED)} ", command)
         self.type(f"{command}; echo END-$?-END\n")
         start = self.seen
         m = self.wait(r"END-(\d+)-END", seconds)
@@ -167,6 +169,11 @@ class Machine:
                 while not {"return", "error"} & (reply := json.loads(f.readline())).keys():
                     pass
                 assert "return" in reply, reply
+
+    def picture(self, name):
+        """Keep what the screen shows."""
+        self.qmp("screendump", filename=f"{self.tmp}/screen.png", device="gpu", format="png")
+        shutil.copyfile(f"{self.tmp}/screen.png", os.path.join(tempfile.gettempdir(), f"vm-{name}.png"))
 
     def stop(self):
         with open(f"{self.tmp}/screen.txt", "w") as f:
@@ -262,7 +269,9 @@ def live(tmp, out):
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",
         }
         checks |= {
-            "GNOME runs for the live user": "timeout 600 sh -c 'until pgrep -u live -x gnome-shell; do sleep 5; done' && sleep 60 && pgrep -u live -x gnome-shell",
+            "GNOME runs for the live user": "timeout 600 sh -c 'until pgrep -u live -x gnome-shell; do sleep 5; done' && sleep 60 && pgrep -u live -x gnome-shell || "
+                "{ sudo journalctl -b --no-pager -p warning | tail -60; sudo journalctl -b --no-pager -u gdm | tail -30; sudo coredumpctl list --no-pager; ps -eo etimes,time,user,comm | grep -E 'gdm|gnome|Xwayland'; "
+                "loginctl list-sessions --no-pager; free -m; echo \"up $(cut -d. -f1 /proc/uptime) s, load $(cat /proc/loadavg), gdm $(systemctl is-active gdm), crashes $(sudo coredumpctl list --no-legend 2>/dev/null | wc -l)\"; false; }",
             "GNOME does not suspend, lock or mount by itself":
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type | grep nothing && "
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "
@@ -278,12 +287,11 @@ def live(tmp, out):
         checks["no failed services"] = checks.pop("no failed services")
         bad = []
         for name, command in checks.items():
-            status, output = m.sh(command, 720)
-            print(f"  {'ok  ' if status == 0 else 'FAIL'} {name}" + ("" if status == 0 else f": {output.strip()[-300:]}"))
+            status, output = m.sh(command, 900)
+            print(f"  {'ok  ' if status == 0 else 'FAIL'} {name}" + ("" if status == 0 else f": {output.strip()[-300:]}"), flush=True)
             if status:
                 bad.append(name)
-        m.qmp("screendump", filename=f"{tmp}/desktop.ppm", device="gpu")
-        shutil.copyfile(f"{tmp}/desktop.ppm", "/tmp/vm-desktop.ppm")
+        m.picture("live")
         assert not bad, ", ".join(bad)
         m.type("sudo poweroff\n")
         m.wait_for_end(300)
@@ -396,8 +404,7 @@ def installed(tmp, out, way, passphrase):
             status, output = m.sh(command, 1200)
             print(f"  {'ok  ' if status == 0 else 'FAIL'} {way}: {name}" + ("" if status == 0 else f": {output.strip()[-400:]}"), flush=True)
             bad += [name] * (status != 0)
-        m.qmp("screendump", filename=f"{tmp}/desktop.ppm", device="gpu")
-        shutil.copyfile(f"{tmp}/desktop.ppm", f"/tmp/vm-{way}.ppm")
+        m.picture(way)
         assert not bad, ", ".join(bad)
         if way == "erase":
             # A broken update: the copy that worked starts instead, and can repair it.
