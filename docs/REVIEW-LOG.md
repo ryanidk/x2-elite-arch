@@ -165,4 +165,6 @@ the unused USB controller. No P0 or P1.
 | P2 | The hardware clock was never corrected, so after an installation on the whole disk it would slowly drift | Same cause, fixed with it, and required by the policy |
 | P2 | Drivers for USB Wi-Fi sticks were there, but not their firmware. They are the way out if the built-in Wi-Fi fails | Added |
 | P3 | An installed system started the audio processor later than Omarchy does | Started in the start-up image, as in Omarchy. Unit test, VM check |
+| P2 | On an ARM computer, Ubuntu's `makepkg` settings gave packages of a format that the image step does not take | One settings file on every computer |
+| P3 | The base system's address over HTTPS has a certificate for another name, so the download failed | Plain address. The signature is checked, as before |
 | P3 | The safety audit said that direct access to I2C, SPI and memory was compiled out. It is there for the administrator, as in Omarchy | Corrected |
