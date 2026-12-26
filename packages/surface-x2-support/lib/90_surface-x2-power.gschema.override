@@ -1,0 +1,6 @@
+# As in Omarchy, the tablet sleeps only when asked to, and the power button
+# opens a menu. GNOME would sleep after 15 minutes, at the login screen too.
+[org.gnome.settings-daemon.plugins.power]
+sleep-inactive-ac-type='nothing'
+sleep-inactive-battery-type='nothing'
+power-button-action='interactive'

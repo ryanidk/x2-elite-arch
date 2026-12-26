@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=7
+pkgrel=8
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -93,6 +93,7 @@ package() {
   install -Dm644 -t "$lib/systemd/user" lib/surface-x2-power-source.service
   install -d "$lib/systemd/user/gnome-session@gnome.target.wants"
   ln -s ../surface-x2-power-source.service "$lib/systemd/user/gnome-session@gnome.target.wants/"
+  install -Dm644 -t "$share/glib-2.0/schemas" lib/90_surface-x2-power.gschema.override
   # The end of Omarchy's own session is not the end of GNOME's.
   sed -i /omarchy-session-shutdown/d "$lib/systemd/user/app-graphical.slice"
   chmod 750 "$pkgdir/etc/sudoers.d"; chmod 440 "$pkgdir"/etc/sudoers.d/*

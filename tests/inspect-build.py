@@ -342,6 +342,8 @@ def image(out, panel):
                 if not os.path.lexists(f"{root}/{(f := os.path.relpath(os.path.join(d, n), REPO + '/packages/surface-x2-support/omarchy'))}")
                 and n != "README.md"]
         check("image: Omarchy's general settings", not lost, str(lost))
+        check("image: sleeps only when asked to", os.path.getsize(root + "/usr/share/glib-2.0/schemas/90_surface-x2-power.gschema.override") > 0 and
+              os.path.exists(root + "/usr/share/glib-2.0/schemas/gschemas.compiled"))
         check("image: only root can read the sudo rules", all(os.stat(p).st_mode & 0o7777 == 0o440 for p in glob.glob(root + "/etc/sudoers.d/*")))
         wanted = {l.strip() for l in open(REPO + "/image/packages.list") if l.strip() and not l.startswith("#")}
         got = {l.split()[0] for l in open(files + "/packages.txt")}

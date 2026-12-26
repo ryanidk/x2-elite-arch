@@ -387,6 +387,8 @@ def installed(tmp, out, way, passphrase):
             "memory is compressed once, large pages on request": "grep N /sys/module/zswap/parameters/enabled && "
                 "grep '\\[madvise\\]' /sys/kernel/mm/transparent_hugepage/enabled",
             "encryption is set up for an SSD": "sudo cryptsetup status root | tee /tmp/crypt; ! grep -q LUKS /tmp/crypt || { grep -E 'sector size: +4096' /tmp/crypt && grep no_read_workqueue /tmp/crypt && grep no_write_workqueue /tmp/crypt; }",
+            "it sleeps only when asked to": "awake() { for s in sleep-inactive-ac-type sleep-inactive-battery-type; do gsettings get org.gnome.settings-daemon.plugins.power $s | grep nothing || return; done; } && awake && "
+                "gsettings get org.gnome.settings-daemon.plugins.power power-button-action | grep interactive",
             "memory settings follow the size of the memory": "sysctl -n vm.swappiness | grep -x 100 && grep '\\[zstd\\]' /sys/block/zram0/comp_algorithm",
             "the file system is healthy": "sudo btrfs device stats --check /",
             "no failed services": "systemctl is-system-running --wait; systemctl list-units --failed --plain --no-legend >/tmp/failed && cat /tmp/failed && ! grep . /tmp/failed",

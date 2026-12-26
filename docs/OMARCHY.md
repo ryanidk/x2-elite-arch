@@ -59,6 +59,7 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | Snapshots: one before every update, five kept, each in the start menu with its own boot image, running in memory, and a command that puts one back | Our own program, `surface-x2-snapshot`, with Omarchy's settings and start-up hook. Omarchy's is part of its update command; here `pacman` starts it |
 | Memory compression and its settings by memory size, large memory pages, limits for programs that fill the memory, SSD and network tuning, TPM access, Bluetooth privacy, Wi-Fi country, Wi-Fi power saving off | Not changed |
 | Short shutdown, log size, open files, lid and sleep delays, ten login attempts, `sudo` settings, SSH keep-alive, signing key servers, Windows programs' synchronisation (`ntsync`) | Not changed |
+| Never sleeps by itself, power button opens a menu | GNOME's settings are set to do the same. GNOME would sleep after 15 minutes, on the charger too. Closing the cover or choosing sleep still works |
 | Printing, finding printers and computers nearby, network folders, phones, docks, external screens' brightness (`ddcutil`) | Omarchy's packages and services |
 | Fonts for all scripts and emoji | `noto-fonts-cjk` in place of Omarchy's own package of the same letters |
 | Firewall that lets nothing in, real-time sound (`rtkit`), old drivers kept until the restart after a kernel update | Not changed. The firewall has no exceptions for Omarchy's apps |
@@ -71,7 +72,7 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | Preinstalled programs and programmer tools, among them Docker, LibreOffice, `fcitx5` and `yay` | Not wanted. `pacman -S` adds most |
 | Omarchy's package servers, update command, clock and connection check servers | They keep a system Omarchy. Arch Linux ARM's are used |
 | Signing with Omarchy's key for Secure Boot | Only Omarchy has the key. You can sign with your own, see [SECURE-BOOT.md](SECURE-BOOT.md) |
-| Power button opens a menu, Bluetooth pairing without a question, key ring without a password | GNOME has its own way for each |
+| Bluetooth pairing without a question, key ring without a password | GNOME has its own way for each |
 | Settings and scripts for other computers | Not in this tablet. Among them are hibernation, camera relay and sensors, which Omarchy has on other Snapdragons only |
 | Omarchy's choice of fonts | Part of its look |
 | Tools that read firmware from the Windows partition | Not needed, all firmware is downloaded |

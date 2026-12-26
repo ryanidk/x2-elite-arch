@@ -6,6 +6,7 @@
   printing and finding devices nearby, `ddcutil`, network folders and phones, fonts for all scripts, all firmware, the performance
   profile while plugged in, short shutdown, log and memory limits, login attempts, `sudo` and SSH settings, `ntsync`, signed
   drivers, `sched_ext` and type information in the kernel, the kernel headers package, `xpadneo`, and all of Mesa's drivers.
+- The installed system no longer sleeps by itself after 15 minutes, which is GNOME's own setting, and the power button opens a menu.
 - `manifests/omarchy.tsv` lists every system file and package of Omarchy with what became of it, and `tools/compare-omarchy.py` checks it.
 - The installed system's boot partition has 2 GB, and logs and package files have their own Btrfs subvolumes, as in Omarchy.
 - Boot images are signed when you have made keys with `sbctl`. Nothing puts a key into UEFI.

@@ -1,9 +1,3 @@
-# Suspend is experimental on this tablet, so it happens only when asked for.
-[org.gnome.settings-daemon.plugins.power]
-sleep-inactive-ac-type='nothing'
-sleep-inactive-battery-type='nothing'
-power-button-action='interactive'
-
 # The internal SSD's partitions, Windows' among them, open only on a click.
 [org.gnome.desktop.media-handling]
 automount=false
