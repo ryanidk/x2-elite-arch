@@ -41,14 +41,17 @@ swap=$(awk '/^SwapTotal/ {print int($2 / 1048576 + 0.5)}' /proc/meminfo)
 
 # sudo leaves root's home folder in the environment.
 as_user=(runuser -u "$user" -- env HOME="$(getent passwd "$user" | cut -d: -f6)")
-# Ubuntu's proot is too old. The commit is the one of the tag v5.5.0.
+# Ubuntu's proot is too old. The commit is the one of the tag v5.5.0. Built again when the patch is new.
 export PROOT=$W/proot/src/proot
-if [[ ! -x $PROOT ]]; then
+if [[ ! -x $PROOT ]] || ! cmp -s tools/proot-arm64.patch "$W/proot/patched"; then
   # shellcheck disable=SC2016
   "${as_user[@]}" bash -c 'set -e
     [[ -d $1 ]] || git clone -q --depth 1 --branch v5.5.0 https://github.com/proot-me/proot.git "$1"
     [[ $(git -C "$1" rev-parse HEAD) == 25dc6a3134891f98a79f57ce1c2c1b23ff15cad1 ]] || { echo "unexpected proot"; exit 1; }
-    make -C "$1/src" proot' - "$W/proot" >"$W/logs/proot.log" 2>&1 || { tail -20 "$W/logs/proot.log"; stop 'proot did not build'; }
+    git -C "$1" checkout -q -- src
+    git -C "$1" apply "$2"
+    make -C "$1/src" clean proot
+    cp "$2" "$1/patched"' - "$W/proot" "$PWD/tools/proot-arm64.patch" >"$W/logs/proot.log" 2>&1 || { tail -20 "$W/logs/proot.log"; stop 'proot did not build'; }
 fi
 
 failed=()

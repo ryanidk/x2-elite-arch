@@ -77,6 +77,8 @@ make_root() {
   cp -L /etc/resolv.conf "$work/resolv.conf"
   cp "$root/etc/pacman.conf" "$work/pacman.conf"
   sed -i 's/^CheckSpace/#CheckSpace/; s/^\[options\]/[options]\nDisableSandbox/' "$root/etc/pacman.conf"
+  # A proot that misses a system call looks for such files on this computer.
+  inside bash -c '[[ -r /etc/arch-release ]]' || fail "$proot looks up files outside the Arch system; build it with tools/proot-arm64.patch"
   inside bash -c 'pacman-key --init && pacman-key --populate archlinuxarm' >"$work/keys.log" 2>&1 ||
     { cat "$work/keys.log" >&2; fail 'could not set up the package signing keys'; }
 }

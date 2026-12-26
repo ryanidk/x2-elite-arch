@@ -1,0 +1,13 @@
+proot 5.5.0 does not know the number of this system call on ARM64. A program that
+tests whether a file can be read, such as pacman-key, then looks for it on the
+computer that builds instead of in the Arch system. x86_64 has it.
+
+--- a/src/syscall/sysnums-arm64.h
++++ b/src/syscall/sysnums-arm64.h
+@@ -265,5 +265,6 @@
+     [276] = PR_renameat2,
+     [291] = PR_statx,
+     [435] = PR_clone3,
++    [439] = PR_faccessat2,
+     [452] = PR_fchmodat2,
+ };

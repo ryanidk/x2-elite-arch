@@ -19,7 +19,7 @@ Retrieved 2026-12-24 (UTC), Omarchy 2026-12-25. Machine-readable pins are in `ma
 | linux-firmware | tag 20261124 | see its WHENCE | Wi-Fi board data |
 | Microsoft SurfacePro12withSnapdragon_Win11_28000_26.091.14453.0.msi | a35da2faa0af7c05b701ac9b451b70c335d8795b025427da082739b665d2a51a | proprietary | Audio, compute, USB4 firmware |
 | Qualcomm_Adreno_Driver-v2026.10.1.zip | da37fef398373ffd797a3c15235324896fdd93224d4252e330cf302fa6399910 | proprietary | Video firmware |
-| proot | v5.5.0, 25dc6a3134891f98a79f57ce1c2c1b23ff15cad1 | GPL-2.0-or-later | Build tool only |
+| proot | v5.5.0, 25dc6a3134891f98a79f57ce1c2c1b23ff15cad1, with `tools/proot-arm64.patch` | GPL-2.0-or-later | Build tool only |
 | Hardware reports PR 69, 87, 89, 95 | see manifest | see repository | Identification |
 
 ## Pull requests

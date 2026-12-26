@@ -29,7 +29,8 @@ sudo apt install -y bc bison gawk flex build-essential gcc-aarch64-linux-gnu lib
 
 `proot` must be version 5.5.0. Debian and Ubuntu ship 5.1, which misses a system call and makes programs look
 up files on the wrong computer; 5.4.0 crashed here at random. Build tag `v5.5.0` of
-<https://github.com/proot-me/proot> and pass its path, for example `make image PANEL=oled PROOT=/path/to/proot`.
+<https://github.com/proot-me/proot> with [`tools/proot-arm64.patch`](tools/proot-arm64.patch), which an ARM computer needs,
+and pass its path, for example `make image PANEL=oled PROOT=/path/to/proot`.
 
 `makepkg` refuses to run as root, and the steps after `make audit` need root. So run everything up to `make audit` as a normal user,
 and `make arm-packages`, `make image`, `verify-image`, `vm-test` and `sbom` as root in the same container.
