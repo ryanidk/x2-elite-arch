@@ -10,17 +10,19 @@
 
 ## Results
 
-Run on 2026-12-26, on the OLED build of the current sources: kernel package 7.3.8-6, support package 1-6.
+Run on 2026-12-26, on the OLED build of the current sources: kernel package 7.3.8-7, Mesa 26.3.3-2,
+support package 1-9, commit `d75c7d9`.
 
 | Check | Result |
 |---|---|
-| Unit tests | 122 run, 121 passed, 1 skipped (it needs a normal user; CI runs it) |
+| Unit tests | 131 run, 130 passed, 1 skipped (it needs a normal user; CI runs it) |
 | ShellCheck | Clean |
-| `make audit`, kernel package | 51 checks, 0 failed |
-| `make verify-image`, OLED image | 77 checks, 0 failed |
-| `make vm-test`, OLED image | 13 of 13 cases passed: 22 checks in the live system, 19 after installing beside Windows, 20 after erasing the disk. The build computer restarted in between: 5 cases ran before that and 8 after it, on the same image |
-| `make sbom` | 654 entries |
+| `make audit`, kernel package | 56 checks, 0 failed |
+| `make verify-image`, OLED image | 83 checks, 0 failed |
+| `make vm-test`, OLED image | 13 of 13 cases passed: 22 checks in the live system, 24 after installing beside Windows, 25 after erasing the disk, 10 for snapshots. Not in one go: with two machines at once the build computer ran out of memory, which stopped three cases. They were run again on the same image; the last two, one at a time, passed on the third try |
+| `make sbom` | 724 entries |
 | Drivers compared with Omarchy's kernel package 7.3.8-36 | All 8,515 modules are there. Four of them (EROFS, FAT, VFAT, overlay) are built in |
+| Kernel headers package | A small module was compiled against it on x86_64 and has the right version. It holds no signing key. On ARM: NOT RUN |
 | Build on an ARM computer | NOT RUN as a whole. In an emulated ARM Ubuntu 24.04 the tools, the support package, ShellCheck and the kernel's patches and configuration passed |
 | Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |

@@ -7,7 +7,7 @@
 #
 # makepkg refuses to run as root, so its steps run as the user who called sudo.
 # Settings, after sudo: PANEL (oled or lcd), JOBS (compiler processes), VM_JOBS
-# (test machines at once, 6 GB of memory each), VM_SPEED (raise it if they time out).
+# (test machines at once, 7 GB of memory each), VM_SPEED (raise it if they time out).
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
 W=$PWD/build P=${PANEL:-oled} user=${SUDO_USER:-}
@@ -29,13 +29,14 @@ memory=$(awk '/^MemTotal/ {print int($2 / 1048576)}' /proc/meminfo)
 # About 1 GB of memory for each compiler process.
 jobs=$(nproc); ((jobs <= memory)) || jobs=$memory
 export JOBS=${JOBS:-$jobs} VM_SPEED=${VM_SPEED:-3} TMPDIR=$W/tmp PACKAGER='surface-x2 local build'
-# A test machine takes up to 6.5 GB. With too little left, Linux stops one, and its test fails.
-export VM_JOBS=${VM_JOBS:-$((memory >= 15 ? 2 : 1))}
+# A test machine takes up to 7 GB. With too little left, it freezes or Linux stops it, and its test fails.
+export VM_JOBS=${VM_JOBS:-$((memory >= 16 ? 2 : 1))}
 mkdir -p "$W"/{logs,done,tmp} && chmod 1777 "$W/tmp" || exit 1
 chown "$user:" "$W"
 free=$(df -BG --output=avail "$W" | tail -1 | tr -dc 0-9)
 echo "computer: $(uname -m), $(nproc) cores, $memory GB of memory, $free GB of disk free"
-((memory >= 7)) || stop 'at least 8 GB of memory are needed'
+swap=$(awk '/^SwapTotal/ {print int($2 / 1048576 + 0.5)}' /proc/meminfo)
+((memory >= 7 && memory + swap >= 9)) || stop 'at least 10 GB of memory are needed, or 8 GB and a swap file of 2 GB'
 ((free >= 60)) || [[ -e $W/done/kernel ]] || stop 'at least 60 GB of free disk are needed'
 
 # sudo leaves root's home folder in the environment.

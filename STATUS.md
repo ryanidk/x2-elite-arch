@@ -6,8 +6,8 @@ The next step is a start from the USB stick, without installing. Install only af
 
 | | |
 |---|---|
-| Phase | Everything of Omarchy that is no desktop, brand or preinstalled program was put back, see [docs/OMARCHY.md](docs/OMARCHY.md). **This version is not built and checked yet: wait for that before building it yourself.** The results below are the last version's (kernel 7.3.8-6) |
-| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD, repair after a broken update |
+| Phase | Everything of Omarchy that is no desktop, brand or preinstalled program was put back, see [docs/OMARCHY.md](docs/OMARCHY.md). Built and checked as kernel 7.3.8-7, support package 1-9 |
+| Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD, repair after a broken update, snapshots that can be started and put back |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
 | Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
