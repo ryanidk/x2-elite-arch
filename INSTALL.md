@@ -32,8 +32,10 @@ Use a different stick from the Windows recovery stick.
 2. Format the stick as FAT32. **Formatting erases what you pick.** In Windows, open This PC, find the stick by its size and
    name, right-click it and choose Format. Look again before you press Start: picking another drive erases that one.
    Windows may not offer FAT32 above 32 GB. Use a smaller stick then, not a disk tool.
+   On a Mac, use Disk Utility: show all devices, pick the stick itself, format "MS-DOS (FAT)", scheme "Master Boot Record".
 3. Copy the *contents* of `usb-files` to it, so that the stick has the folders `EFI` and `surface-x2`.
-4. Eject the stick and plug it in again. Then check the copy. **Do not skip this.** On the Linux computer:
+4. Eject the stick and plug it in again. Then check the copy. **Do not skip this.** On Linux or a Mac
+   (there the stick is `/Volumes/` and its name):
 
 ```bash
 python3 tools/usb-files.py verify /path/to/stick

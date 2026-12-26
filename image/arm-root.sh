@@ -57,7 +57,8 @@ make_root() {
     rootfs=$cache/ArchLinuxARM-aarch64-latest.tar.gz
     for f in "$rootfs" "$rootfs.sig"; do
       [[ -s $f ]] && continue
-      curl -fsSL -o "$f.part" "https://os.archlinuxarm.org/os/${f##*/}"
+      # Its certificate does not cover this name. The signature is what counts.
+      curl -fsSL --retry 3 -o "$f.part" "http://os.archlinuxarm.org/os/${f##*/}"
       mv "$f.part" "$f"
     done
   fi

@@ -114,7 +114,7 @@
       "checked": "hash, at every build"
     },
     {
-      "url": "https://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz",
+      "url": "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz",
       "sha256": "42a4eeaa038994ffd31fa173256ef2f0ef511358eeb41b9ea1f8626391b9b319",
       "checked": "signature 68B3537F39A313B3E574D06777193F152BDBE6A6, at every build. The file changes monthly, so the hash only records what was used here"
     }

@@ -8,7 +8,7 @@ B := $(CURDIR)/build
 PKGDEST ?= $(B)/packages
 PROOT ?= proot
 MAKEPKG = env SRCDEST=$(B)/sources PKGDEST=$(PKGDEST) BUILDDIR=$(B)/makepkg GNUPGHOME=$(B)/gnupg \
-  makepkg $(if $(filter aarch64,$(shell uname -m)),,--config $(CURDIR)/packages/makepkg-cross.conf) -d -f -C --noconfirm
+  makepkg --config $(CURDIR)/packages/makepkg-cross.conf -d -f -C --noconfirm
 TOOLS := 7z alsatplg bc bison bsdtar curl dtc flex fsck.erofs gawk git gpg grub-script-check m4 makepkg mcopy mformat mkfs.erofs \
   modinfo msiextract python3 qemu-system-aarch64 sgdisk shellcheck xz zstd
 
@@ -18,6 +18,10 @@ doctor:
 	  command -v $$t >/dev/null || { echo "missing: $$t"; bad=1; }; done; fi; \
 	$(PROOT) --help 2>/dev/null | grep -q -- --kill-on-exit || { echo "proot 5.5 or newer is missing; set PROOT"; bad=1; }; \
 	[[ $$bad == 0 ]] && echo "all tools found"
+
+# Greg Kroah-Hartman's key, as kernel.org publishes it. Only the one with the
+# fingerprint below is accepted.
+KERNEL_KEY := https://kernel.org/.well-known/openpgpkey/hu/e3n9xnm94c5apezqnj1pmrfuaoyfm8cf?l=gregkh
 
 # Built inside an emulated Arch Linux ARM system.
 ARM_PACKAGES := qcom-va-driver iptsd omarchy-power-profiles-daemon mesa-surface-x2
@@ -29,7 +33,7 @@ fetch: fetch-key fetch-arm
 fetch-key:
 	mkdir -p $(B)/sources $(B)/packages $(B)/makepkg
 	install -d -m700 $(B)/gnupg
-	GNUPGHOME=$(B)/gnupg gpg --batch --auto-key-locate clear,wkd --locate-external-keys gregkh@kernel.org
+	curl -fsSL --retry 3 '$(KERNEL_KEY)' | GNUPGHOME=$(B)/gnupg gpg --batch --import
 	GNUPGHOME=$(B)/gnupg gpg --batch --list-keys 647F28654894E3BD457199BE38DBBDC86092693E
 	GNUPGHOME=$(B)/gnupg gpg --batch --import packages/mesa-surface-x2/keys/pgp/*.asc
 
@@ -62,7 +66,7 @@ test:
 	python3 -B -m unittest discover -b -s tests
 
 lint:
-	shellcheck -x image/build-image.sh image/arm-root.sh tools/build-arm.sh packages/linux-surface-x2/sums.sh \
+	shellcheck -x image/build-image.sh image/arm-root.sh tools/build-arm.sh tools/build-all.sh packages/linux-surface-x2/sums.sh \
 	  packages/surface-x2-support/bin/surface-x2-mkuki packages/surface-x2-support/bin/surface-x2-{update-boot,windows} packages/surface-x2-support/lib/{start-dsp,boot-good}
 	shellcheck -s dash -e SC2034,SC3043,SC1008,SC2015 packages/surface-x2-support/initcpio/live.hook
 	for f in packages/*/PKGBUILD packages/surface-x2-support/initcpio/live.install; do bash -n $$f; done

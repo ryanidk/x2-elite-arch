@@ -12,6 +12,8 @@
   hardware video, and Wi-Fi no longer stalls on some Wi-Fi 7 routers.
 - The kernel uses Omarchy's whole configuration. Earlier builds left out 5,900 drivers for other hardware, and with them by
   mistake about 70 for USB devices and the setting that corrects the hardware clock.
+- `tools/build-all.sh` runs every build step and check in an Ubuntu virtual machine. Building on an ARM computer made packages of
+  the wrong format before, and the base system's download address had a certificate that does not fit it.
 - Firmware for USB network adapters (Realtek, MediaTek, Ralink, Broadcom).
 - An installed system starts the audio processor as early as Omarchy does.
 - Taken from Omarchy as well: sound and cameras are ready before the login looks for them, Wi-Fi power saving is really off,
