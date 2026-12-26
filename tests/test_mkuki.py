@@ -185,6 +185,17 @@ class Mkuki(Case):
             self.assertEqual(lines[0], f"source {first}")
             self.assertEqual(lines[-1], "source /usr/share/surface-x2/mkinitcpio.conf")
 
+    def test_firmware_for_the_start(self):
+        """An installed system starts the audio processor early, as in Omarchy. The live one must not: it resets USB."""
+        board = "qcom/glymur/microsoft/surface-pro-12th-edition/"
+        names = ("qcom/gen80100_sqe.fw.zst", board + "qcadsp8480.mbn.xz", board + "adsp_dtbs.elf.xz", "ath12k/WCN7850/hw2.0/board.bin.xz")
+        for name in names:
+            self.write("fw/" + name)
+        for live, want in (("", names), ("20260101 1 " + 64 * "a", names[:1])):
+            r = self.run_tool("bash", "-c", f'FILES=(); source {SUPPORT}/initcpio/surface-x2.conf; printf "%s\\n" "${{FILES[@]}}"',
+                              env={"SURFACE_X2_FIRMWARE": self.tmp + "/fw", "SURFACE_X2_LIVE": live})
+            self.assertEqual(sorted(r.stdout.split()), sorted(f"{self.tmp}/fw/{n}" for n in want), r.stderr)
+
     def test_devices_links_and_folders_are_refused(self):
         self.refuses("refusing to write", "--panel", "oled", "--output", "/dev/null")
         self.assertTrue(stat.S_ISCHR(os.stat("/dev/null").st_mode))

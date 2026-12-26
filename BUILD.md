@@ -1,7 +1,7 @@
 # Building
 
 Build on Linux, x86_64 or aarch64, in a container or virtual machine. No step needs a real disk, a mount or
-UEFI variables. The kernel takes about an hour on four cores and 25 GB of disk.
+UEFI variables. The kernel has all of Omarchy's drivers. It takes several hours on four cores and 35 GB of disk.
 
 ## Tools
 

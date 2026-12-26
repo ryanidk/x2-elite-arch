@@ -206,7 +206,8 @@ def kernel(package):
     check("kernel: starts from UEFI", image[:2] == b"MZ")
     with open(base + "/config") as f:
         config = f.read()
-    r = subprocess.run([sys.executable, "-I", f"{REPO}/packages/linux-surface-x2/make-config.py", "--check", base + "/config"],
+    r = subprocess.run([sys.executable, "-I", f"{REPO}/packages/linux-surface-x2/make-config.py", "--check",
+                        f"{REPO}/packages/linux-surface-x2/config.omarchy", base + "/config"],
                        capture_output=True, text=True)
     check("kernel: configuration policy", r.returncode == 0, r.stdout + r.stderr)
     on = [o for o in SETTINGS_OFF if re.search(rf"^CONFIG_{o}=", config, re.M)]
@@ -223,14 +224,13 @@ def kernel(package):
     names = {os.path.basename(m).split(".ko")[0].replace("-", "_") for m in modules}
     print(f"     {len(modules)} modules")
     aliases, soundwire = set(), set()
-    for m in modules:
-        for line in run("modinfo", "-F", "alias", m).splitlines():
-            m = re.match(r"sdw:(m[0-9A-F]{4}p[0-9A-F]{4})", line)
-            if m:
-                soundwire.add(m[1])
-            m = re.fullmatch(r"of:N\*T\*C([^*]+?)(C\*)?", line)
-            if m:
-                aliases.add("C" + m[1])
+    for line in run("modinfo", "-F", "alias", *modules).splitlines():
+        m = re.match(r"sdw:(m[0-9A-F]{4}p[0-9A-F]{4})", line)
+        if m:
+            soundwire.add(m[1])
+        m = re.fullmatch(r"of:N\*T\*C([^*]+?)(C\*)?", line)
+        if m:
+            aliases.add("C" + m[1])
     builtin = set()
     with open(base + "/modules.builtin.modinfo", "rb") as f:
         for item in f.read().split(b"\0"):
@@ -350,6 +350,9 @@ def image(out, panel):
                   "qcom/gen80100_sqe.fw", "qcom/gen80100_gmu.bin", "qcom/glymur/GLYMUR-Microsoft-Surface-Laptop-8-tplg.bin"):
             check(f"image: {f}", bool(glob.glob(fw + f + "*")))
         check("image: Bluetooth firmware", bool(glob.glob(fw + "qca/hmt*")))
+        for f in ("rtw88/rtw8822c_fw.bin", "rtw89/rtw8922a_fw*.bin", "rtl_nic/rtl8156b-2.fw", "mediatek/mt7925/WIFI_RAM_CODE*", "mediatek/mt7601u.bin", "rt2870.bin",
+                  "brcm/brcmfmac43569.bin"):
+            check(f"image: USB network adapters: {f}", bool(glob.glob(fw + f + "*")))
         with open(tmp + "/initrd", "wb") as f:
             f.write(uki[".initrd"])
         # Compressed modules come first, in an archive of their own; then the rest.
@@ -360,6 +363,7 @@ def image(out, panel):
         for want in ("etc/surface-x2-live", "hooks/surface-x2-live", "usb-storage.ko", "dwc3-qcom.ko", "surface_hid.ko",
                      "qcom_tsens.ko", "msm.ko", "gen80100_sqe.fw", "usb4-router-legacy.bin"):
             check(f"image: initramfs has {want}", want in listing)
+        check("image: initramfs leaves the audio processor alone", "qcadsp8480" not in listing)
         module_of = {}
         with open(f"{root}/usr/lib/modules/{release[0]}/modules.alias") as f:
             for line in f:

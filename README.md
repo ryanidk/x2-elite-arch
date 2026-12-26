@@ -15,7 +15,7 @@ read [docs/SAFETY-AUDIT.md](docs/SAFETY-AUDIT.md) first.
 
 | Path | What |
 |---|---|
-| `packages/linux-surface-x2` | Linux 7.3.8 with Omarchy's patches, a smaller configuration, and this project's safety changes |
+| `packages/linux-surface-x2` | Linux 7.3.8 with Omarchy's patches and configuration, and this project's safety changes |
 | `packages/surface-x2-support` | Hardware detection, health check, installer, boot images, audio, cameras, sleep, network addresses |
 | `packages/mesa-surface-x2` | Graphics driver that knows this tablet's chip, which Arch's does not yet |
 | `packages/omarchy-power-profiles-daemon`, `qcom-va-driver`, `iptsd` | Omarchy's recipes, unchanged: power slider, hardware video, touch and pen |

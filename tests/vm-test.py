@@ -374,6 +374,7 @@ def installed(tmp, out, way, passphrase):
             "the image that started was kept": "timeout 900 sh -c 'until sudo test -e /boot/EFI/Linux/arch-surface-x2.efi.good; do sleep 5; done' && sudo cmp /boot/EFI/Linux/arch-surface-x2.efi /boot/EFI/Linux/arch-surface-x2.efi.good",
             "the clock follows Windows only beside it": f"timedatectl show -p LocalRTC | grep {'yes' if way == 'beside' else 'no'}",
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
+            "the boot image has the audio processor's firmware": "sudo lsinitcpio -l /boot/EFI/Linux/arch-surface-x2.efi | grep surface-pro-12th-edition/qcadsp8480.mbn",
             "the image that worked is in the start menu": "sudo bootctl list 2>/dev/null | tee /dev/stderr | grep 'last boot image that worked'",
             "no service failed to keep it": "systemctl show -p Result surface-x2-boot-good | grep success",
             "the firewall is on": "sudo ufw status verbose | tee /dev/stderr | grep 'deny (incoming)'",

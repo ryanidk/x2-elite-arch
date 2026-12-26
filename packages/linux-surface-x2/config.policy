@@ -1,5 +1,6 @@
-# Settings that must hold in the final config. make-config.py --check fails
-# the build if Kconfig overrules any of them. Reasons are in docs/SAFETY-AUDIT.md.
+# The only differences from config.omarchy. make-config.py --check fails the build
+# if one of these does not hold, or if anything else of Omarchy's is lost.
+# Reasons are in docs/SAFETY-AUDIT.md.
 
 # As in Omarchy: the TPM and its storage, UEFI variables that can be written
 # (boot entries), and the drivers an installed system starts from.
@@ -9,6 +10,7 @@ CONFIG_TCG_QCOM_SPSS=y
 CONFIG_QCOM_QSEECOM_UEFISECAPP=y
 CONFIG_EFIVAR_FS=y
 CONFIG_RTC_DRV_EFI=y
+CONFIG_RTC_SYSTOHC=y
 CONFIG_NVME_CORE=m
 CONFIG_BLK_DEV_NVME=m
 CONFIG_BTRFS_FS=y
@@ -91,3 +93,14 @@ CONFIG_DEBUG_INFO_DWARF_TOOLCHAIN_DEFAULT=n
 CONFIG_DEBUG_INFO_DWARF4=n
 CONFIG_DEBUG_INFO_DWARF5=n
 CONFIG_LOCALVERSION_AUTO=n
+
+# What may be missing compared with Omarchy.
+# Needs the debug info left out above: BPF type data and what is built on it.
+may-go DEBUG_INFO DEBUG_INFO_COMPRESSED_NONE DEBUG_INFO_BTF DEBUG_INFO_BTF_MODULES GDB_SCRIPTS
+may-go SCHED_CLASS_EXT EXT_GROUP_SCHED EXT_SUB_SCHED NET_SCH_BPF FUNCTION_TRACE_ARGS PROBE_EVENTS_BTF_ARGS IO_URING_BPF_OPS
+# Belongs to the compressed EFI image and to the other hard lockup detector.
+may-go EFI_SBAT_FILE HAVE_KERNEL_GZIP HAVE_KERNEL_ZSTD KERNEL_ZSTD HARDLOCKUP_DETECTOR_PERF
+# Only with newer build tools than a cross-compiler here has. A native build gets them.
+may-go RELR ARM64_LSUI GCC_PLUGINS
+# In Omarchy's file, but its kernel does not have these two drivers either.
+may-go PHY_GOOGLE_USB SATA_INIC162X

@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=5
+pkgrel=6
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'

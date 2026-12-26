@@ -10,6 +10,7 @@
 | `usb4-router-*.bin` | USB4 | Cut out of `QcUsb4Filter8480.sys` in Microsoft's package |
 | `gen80100_*` | Graphics | `linux-firmware-qcom` |
 | WCN7850 files | Wi-Fi, Bluetooth | `linux-firmware-atheros` |
+| Realtek, MediaTek, Ralink, Broadcom files | USB network adapters | `linux-firmware-realtek`, `-mediatek`, `-other`, `-broadcom` |
 | `board.bin` | Wi-Fi calibration by name | Qualcomm's record in linux-firmware |
 
 `packages/surface-x2-firmware/firmware.list` has the SHA-256 of every vendor file. One that differs stops the build.

@@ -10,8 +10,10 @@
 - Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` 7.3.8-37 patches. New in those: the TPM no longer stops working on some
   starts or keeps the tablet from sleeping, sound stops cleanly for sleep, fixes for
   hardware video, and Wi-Fi no longer stalls on some Wi-Fi 7 routers.
-- Drivers for all kinds of USB devices are in the kernel again: Wi-Fi sticks, card readers, displays, TV and capture sticks,
-  controllers, CAN adapters.
+- The kernel uses Omarchy's whole configuration. Earlier builds left out 5,900 drivers for other hardware, and with them by
+  mistake about 70 for USB devices and the setting that corrects the hardware clock.
+- Firmware for USB network adapters (Realtek, MediaTek, Ralink, Broadcom).
+- An installed system starts the audio processor as early as Omarchy does.
 - Taken from Omarchy as well: sound and cameras are ready before the login looks for them, Wi-Fi power saving is really off,
   a firewall, memory settings by memory size, and drivers stay loadable after a kernel update until the restart. Network folders are
   closed before sleep, the clock is set when a network comes up, and encryption is set up for an SSD.

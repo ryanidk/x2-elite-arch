@@ -1,44 +1,37 @@
 #!/usr/bin/env python3
 """Derive our kernel config from Omarchy's config.aarch64.
 
-usage: make-config.py KERNEL_TREE INPUT_CONFIG OUTPUT_CONFIG
+usage: make-config.py INPUT_CONFIG OUTPUT_CONFIG
+       make-config.py --check INPUT_CONFIG FINAL_CONFIG
 
-Drops drivers for hardware this tablet cannot have (by the Kconfig file that
-defines them), then applies the explicit settings in config.policy. The caller
-must run `make olddefconfig` and then `make-config.py --check CONFIG`.
+Omarchy's file is used whole, with only the settings in config.policy changed.
+The caller must run `make olddefconfig` and then --check, which fails if a policy
+setting did not take or if anything else that Omarchy has on was lost.
 """
 import os
 import re
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-POLICY = os.path.join(HERE, "config.policy")
-TRIM = os.path.join(HERE, "config.trim")
+POLICY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.policy")
+# These say what the compiler and the other build tools can do, not what the kernel does.
+TOOLS = re.compile(r"CONFIG_(GCC_VERSION|(CC|RUSTC|AS|LD|TOOLS|OPENSSL)_|RUST_IS_|PAHOLE_)")
 
 
 def read_policy():
-    want = {}
+    """({setting: value}, {settings that may be lost})"""
+    want, may_go = {}, set()
     for n, line in enumerate(open(POLICY), 1):
         line = line.split("#", 1)[0].strip()
         if not line:
+            continue
+        if line.startswith("may-go "):
+            may_go.update("CONFIG_" + s for s in line.split()[1:])
             continue
         m = re.fullmatch(r"(CONFIG_\w+)=(.+)", line)
         if not m or m[1] in want:
             sys.exit(f"config.policy:{n}: bad or duplicate entry")
         want[m[1]] = m[2]
-    return want
-
-
-def read_trim():
-    drop, keep = [], set()
-    for line in open(TRIM):
-        line = line.split("#", 1)[0].strip()
-        if line.startswith("keep "):
-            for s in line.split()[1:]:
-                keep.add(s if s.endswith("/") else "CONFIG_" + s)
-        elif line:
-            drop.append(line)
-    return drop, keep
+    return want, may_go
 
 
 def read_config(path):
@@ -53,54 +46,25 @@ def read_config(path):
     return values
 
 
-def defining_dirs(tree):
-    where = {}
-    for root, dirs, files in os.walk(tree):
-        if root == tree:
-            dirs[:] = [d for d in dirs if d not in ("Documentation", "tools", "scripts")]
-        if os.path.basename(root) == "arch":
-            dirs[:] = ["arm64"]
-        for f in files:
-            if not f.startswith("Kconfig") or f.endswith((".orig", ".rej")):
-                continue
-            path = os.path.join(root, f)
-            rel = os.path.relpath(path, tree)
-            for line in open(path, errors="replace"):
-                m = re.match(r"\s*(?:menu)?config\s+(\w+)\s*$", line)
-                if m:
-                    where.setdefault("CONFIG_" + m[1], set()).add(rel)
-    return where
-
-
 def main():
-    policy = read_policy()
+    policy, may_go = read_policy()
     if sys.argv[1] == "--check":
-        got = read_config(sys.argv[2])
+        theirs, got = read_config(sys.argv[2]), read_config(sys.argv[3])
         bad = [f"{k}: want {v}, got {got.get(k, 'n')}" for k, v in policy.items() if got.get(k, "n") != v]
+        bad += [f"{k}: Omarchy has {v}, got {got.get(k, 'n')}" for k, v in theirs.items()
+                if got.get(k, "n") != v and v != "n" and (v, got.get(k)) != ("m", "y")
+                and k not in policy and k not in may_go and not TOOLS.match(k)]
         if bad:
             sys.exit("config policy violated:\n  " + "\n  ".join(bad))
-        print(f"config policy holds ({len(policy)} settings)")
+        print(f"config policy holds ({len(policy)} settings), nothing else of Omarchy's is missing")
         return
-    tree, src, dst = sys.argv[1:4]
-    drop, keep = read_trim()
-    keep_dirs = tuple(k for k in keep if k.endswith("/"))
-    where = defining_dirs(tree)
+    src, dst = sys.argv[1:]
     values = read_config(src)
-    dropped = 0
-    for sym, val in list(values.items()):
-        if val not in ("y", "m") or sym in keep or sym in policy:
-            continue
-        files = where.get(sym, ())
-        if any(f.startswith(keep_dirs) for f in files):
-            continue
-        if files and all(any(f.startswith(d) for d in drop) for f in files):
-            values[sym] = "n"
-            dropped += 1
     values.update(policy)
     with open(dst, "w") as out:
         for sym, val in values.items():
             out.write(f"# {sym} is not set\n" if val == "n" else f"{sym}={val}\n")
-    print(f"dropped {dropped} symbols, set {len(policy)}")
+    print(f"changed {len(policy)} settings")
 
 
 main()

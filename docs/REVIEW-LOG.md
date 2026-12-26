@@ -151,3 +151,18 @@ Omarchy's configuration. Nothing had been ported wrongly. No P0 or P1.
 
 The installation tests had faults of their own, found when they first ran: they typed before the shell or the passphrase
 prompt was listening, used a command Arch does not install, and two machines at once needed more memory than there was.
+
+## Cycle 7: comparison with what Omarchy ships
+
+On 2026-12-26 the built files were compared with Omarchy's published packages, stable and edge, instead of comparing sources
+by reading. All 782 patches are the same bytes in the same order. A tree patched separately differs from ours in 10 of 96,201 files,
+all of them changed on purpose. The firmware files are the same bytes. The device tree differs only in the CPU slow-down at 95 °C and
+the unused USB controller. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | Leaving drivers out had also dropped about 70 for USB devices, although the text said that these stay, and general settings such as readable crash screens | Omarchy's whole configuration is used. The build fails if anything of it is lost |
+| P2 | The hardware clock was never corrected, so after an installation on the whole disk it would slowly drift | Same cause, fixed with it, and required by the policy |
+| P2 | Drivers for USB Wi-Fi sticks were there, but not their firmware. They are the way out if the built-in Wi-Fi fails | Added |
+| P3 | An installed system started the audio processor later than Omarchy does | Started in the start-up image, as in Omarchy. Unit test, VM check |
+| P3 | The safety audit said that direct access to I2C, SPI and memory was compiled out. It is there for the administrator, as in Omarchy | Corrected |

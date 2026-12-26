@@ -1,7 +1,7 @@
 #!/bin/bash
 # Start the audio and compute processors that found no firmware in the
-# initramfs. Runs once the system no longer depends on the USB stick, because
-# starting them can reset the USB-C ports.
+# initramfs, which is so in the live system. Runs once that no longer depends on
+# the USB stick, because starting them can reset the USB-C ports.
 set -uo pipefail
 sys=${SURFACE_X2_SYSFS:-/sys}
 proc=${SURFACE_X2_PROC:-/proc}

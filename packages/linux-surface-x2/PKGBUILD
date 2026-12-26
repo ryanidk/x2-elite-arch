@@ -3,7 +3,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=linux-surface-x2
 pkgver=7.3.8
-pkgrel=5
+pkgrel=6
 pkgdesc='Linux for the Surface Pro 12th Edition (Snapdragon X2)'
 url='https://github.com/ryanidk/x2-elite-arch'
 arch=(aarch64)
@@ -46,9 +46,9 @@ prepare() {
   done
   cp "$startdir"/dts/*.dts "$startdir"/dts/*.dtsi arch/arm64/boot/dts/qcom/
 
-  python3 -I "$startdir/make-config.py" . "$startdir/config.omarchy" .config
+  python3 -I "$startdir/make-config.py" "$startdir/config.omarchy" .config
   _make -s olddefconfig
-  python3 -I "$startdir/make-config.py" --check .config
+  python3 -I "$startdir/make-config.py" --check "$startdir/config.omarchy" .config
   _make -s kernelrelease >version
 }
 

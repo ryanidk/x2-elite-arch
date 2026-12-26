@@ -1,19 +1,24 @@
 # Compared with Omarchy
 
 The hardware support is Omarchy's. The system around it is plain Arch Linux ARM with GNOME. Compared at omarchy-pkgs
-`d0ed8017` and omarchy `fc75a661`.
+`d0ed8017` and omarchy `fc75a661`, and with the packages Omarchy ships.
+
+The owner's evidence is that Omarchy works on this tablet. What is the same here inherits that. What differs does not, so
+this page lists all of it. The stable channel of Omarchy has an older kernel (7.3.8-26) than the one ported here (7.3.8-37).
+If the owner's was that one, 16 newer patches are not covered by it either.
 
 ## Taken
 
 | Part | Changes here |
 |---|---|
 | Kernel patches (all 782), device tree patches (17) | Not changed. Our own come after them |
-| Kernel configuration | Fewer modules: left out are drivers for other computers' built-in parts, plug-in cards and external graphics cards. What plugs into USB stays. TPM, UEFI variables, SSD, Btrfs, encryption and memory compression as in Omarchy |
+| Kernel configuration | Omarchy's whole file, every driver. About 60 settings are fixed on top, most to the value they have anyway. The build fails if anything else is lost. What changes: no debug information, no compression of the kernel file, longer wait before a forced power-off, restart after a freeze, no made-up temperatures, start-up file systems built in |
 | Mesa support for the Adreno X2-45 | On Arch's current Mesa, plus a patch that compiles large WebGPU shaders faster |
 | Speaker and microphone profiles, limiters | Not changed. The kernel adds a volume limit, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | `power-profiles-daemon`, speed floor, `qcom-va-driver`, `iptsd` | Not changed |
 | Wi-Fi, Bluetooth, camera, NPU and sleep rules | Not changed |
 | Chromium switches for video and cameras | For all users, with WebGPU added |
+| Start-up image: drivers and firmware, with the audio processor started there | Not changed for an installed system. The live system starts that processor later, because it resets USB |
 | Firmware from Microsoft | USB4 firmware comes from Microsoft's download, not from the Windows partition |
 | Installation: free space or whole disk, Btrfs, encryption, systemd-boot, one boot image | Our own program, `surface-x2-install`. Omarchy's is tied to its desktop |
 | Memory compression and its settings by memory size, large memory pages, SSD and network tuning, TPM access, Bluetooth privacy, Wi-Fi country, Wi-Fi power saving off | Not changed |
@@ -32,7 +37,9 @@ The hardware support is Omarchy's. The system around it is plain Arch Linux ARM 
 | Hibernation, camera relay, sensors | Made for other models |
 | Drivers for external graphics cards over USB4 | They also need another graphics library. Omarchy has them, but nobody has reported one working on this tablet |
 | Loading other process schedulers while running (`sched_ext`) | Optional in Omarchy, for a program (`scx-scheds`) that it does not install. Needs large debugging data in the kernel |
-| Drivers and settings that belong to other processors | Not in this tablet |
+| Settings and start-up scripts for other processors | Not in this tablet |
+| Firmware for graphics cards, for built-in parts of other computers and for Marvell adapters | Not in the image. `pacman -S linux-firmware-marvell` and the like add it |
+| Kernel headers for building extra drivers | Not packaged |
 | Wireless Xbox controllers' extra driver (`xpadneo`) | Omarchy does not have it on ARM either. The kernel's own driver is there |
 | What the power button and the lid do, short shutdown time, log size, own time and connection check servers | GNOME handles the first, and the rest is Arch's default |
 

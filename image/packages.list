@@ -3,6 +3,11 @@
 iw
 linux-firmware-atheros
 linux-firmware-qcom
+# USB network adapters, for when the built-in Wi-Fi does not work
+linux-firmware-broadcom
+linux-firmware-mediatek
+linux-firmware-other
+linux-firmware-realtek
 wireless-regdb
 grub
 python
