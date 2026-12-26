@@ -3,9 +3,15 @@
 The hardware support is Omarchy's. The system around it is plain Arch Linux ARM with GNOME. Compared at omarchy-pkgs
 `d0ed8017` and omarchy `fc75a661`, and with the packages Omarchy ships.
 
-The owner's evidence is that Omarchy works on this tablet. What is the same here inherits that. What differs does not, so
-this page lists all of it. The stable channel of Omarchy has an older kernel (7.3.8-26) than the one ported here (7.3.8-37).
-If the owner's was that one, 16 newer patches are not covered by it either.
+The owner's evidence is that Omarchy 4.6.3 works on this tablet. What is the same here inherits that. What differs does
+not, so this page lists all of it. 4.6.3 is in Omarchy's stable channel, the default, and in edge. Its stable channel differs from what is ported here:
+
+| Part | 4.6.3, stable | Here | What that means |
+|---|---|---|---|
+| Kernel | 7.3.8-26 | 7.3.8-37 | 17 more patches. 11 concern this tablet: TPM, screen, hardware video, sound during sleep, Wi-Fi 7. The others are for other models |
+| Graphics driver | Arch Linux ARM's Mesa 26.3.1, which does not know the Adreno X2-45: the CPU draws | Mesa 26.3.3 with Omarchy's patch from edge | Graphics by the GPU is covered by [Omarchy's own test](https://github.com/omacom/omarchy-pkgs/pull/5113) on this model, not by stable |
+| `iptsd`, power profiles | 3.1.1, 0.30-10 | 3.1.2, 0.30-12 | Small updates |
+| Firmware, sound, camera and Wi-Fi files | Same | Same | |
 
 ## Taken
 
