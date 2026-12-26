@@ -4,10 +4,11 @@
 # special recipe: Omarchy's build unchanged.
 #
 # usage: build-arm.sh --sources DIR --out DIR --work DIR [--cache DIR]
-#                     [--rootfs TARBALL] [--slow-tests NAME]... PACKAGE_FOLDER...
+#                     [--rootfs TARBALL] [--skip-tests NAME]... PACKAGE_FOLDER...
 #
-# --slow-tests: skip this package's tests when everything is emulated, because
-# they do not work there.
+# --skip-tests: do not run this package's own tests, for those that use D-Bus.
+# proot only pretends that they run as a normal user. D-Bus asks the kernel, sees
+# root, and closes the connection, so each test waits until its time is up.
 #
 # Download the sources first (make fetch): makepkg checks their signatures
 # there, and here their SHA-256. Needs root; use a container or a virtual
@@ -18,13 +19,13 @@ top=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 # shellcheck source=image/arm-root.sh
 . "$top/image/arm-root.sh"
 
-sources='' out='' work='' rootfs='' cache='' recipes=() slow=()
+sources='' out='' work='' rootfs='' cache='' recipes=() skip=()
 while (($#)); do
   case $1 in
     --sources | --out | --work | --rootfs | --cache)
       (($# >= 2)) || fail "$1 needs a value"
       printf -v "${1#--}" '%s' "$2"; shift 2 ;;
-    --slow-tests) (($# >= 2)) || fail "$1 needs a value"; slow+=("$2"); shift 2 ;;
+    --skip-tests) (($# >= 2)) || fail "$1 needs a value"; skip+=("$2"); shift 2 ;;
     -*) fail "unknown option $1" ;;
     *) recipes+=("$1"); shift ;;
   esac
@@ -85,7 +86,7 @@ for recipe in "${recipes[@]}"; do
   binds=(-b "$work/build:/build" -b "$sources:/build/sources" -i "$user:$user")
   extra=(HOME=/build USER=builder)
   check=()
-  if ((${#emulate[@]})) && [[ " ${slow[*]} " == *" $name "* ]]; then check=(--nocheck); echo "tests of $name: NOT RUN (emulated)"; fi
+  if [[ " ${skip[*]} " == *" $name "* ]]; then check=(--nocheck); echo "tests of $name: NOT RUN (they need D-Bus)"; fi
   # --holdver: use the git sources as they were downloaded.
   # shellcheck disable=SC2016
   inside bash -c 'cd "/build/$1" && exec makepkg --noconfirm --skippgpcheck --holdver -d -f "${@:2}"' - "$name" "${check[@]}" ||

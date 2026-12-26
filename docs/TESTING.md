@@ -28,7 +28,7 @@ support package 1-9, commit `d75c7d9`.
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message. In the virtual machine no service failed |
-| `power-profiles-daemon`'s own tests | 207 passed on x86_64. In emulation NOT RUN: they get stuck there. One, for AMD graphics, needed a second try |
+| `power-profiles-daemon`'s own tests | 207 passed on x86_64; one, for AMD graphics, needed a second try. NOT RUN while the package is built: they need D-Bus, which does not accept the user that `proot` pretends |
 | `iptsd`'s and the video driver's own tests | Passed while they were built, in emulation |
 | Graphics driver, WebGPU, video, touch, pen, speakers in use | NOT RUN: they need the tablet. The files are checked, not what they do |
 | LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
