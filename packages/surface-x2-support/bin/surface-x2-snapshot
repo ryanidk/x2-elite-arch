@@ -105,6 +105,8 @@ restore() {
     [[ ! -d $top/@$child ]] || btrfs subvolume delete --recursive "$top/@$child" >/dev/null
   done
   btrfs subvolume snapshot "$top/.snapshots/$n/snapshot" "$top/@new-root" >/dev/null
+  # pacman was at work when it had this snapshot made.
+  rm -f -- "$top/@new-root/var/lib/pacman/db.lck"
   btrfs filesystem sync "$top"
   # The image that is there now has not started with the restored system.
   mkdir -p "$run"; : >"$run/boot-changed"
@@ -121,9 +123,10 @@ restore() {
   list=$(btrfs subvolume list -o "$top/@before-restore" | sed -n 's#^.* path @before-restore/##p')
   while read -r child; do
     [[ -n $child ]] || continue
-    if [[ -d $top/@/$child ]] && ! rmdir "$top/@/$child" 2>/dev/null; then continue; fi
-    mkdir -p "$(dirname "$top/@/$child")"
-    mv -T "$top/@before-restore/$child" "$top/@/$child" || say "$child stayed in @before-restore" >&2
+    rmdir "$top/@/$child" 2>/dev/null || :
+    if [[ -e $top/@/$child ]] || ! mkdir -p "$(dirname "$top/@/$child")" || ! mv -T "$top/@before-restore/$child" "$top/@/$child"; then
+      say "/$child stayed in @before-restore" >&2
+    fi
   done <<<"$list"
   btrfs filesystem sync "$top"
   sync -f "$boot"

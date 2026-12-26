@@ -448,7 +448,7 @@ def snapshots(tmp, m, ssd):
         log_in(new)
         return new
     step("one is made and is in the start menu",
-         "echo before | sudo tee /etc/x2-test >~/mine && sudo surface-x2-snapshot create a test && ls /boot >/dev/null 2>&1; "
+         "echo before | sudo tee /etc/x2-test >~/mine && sudo touch /var/lib/pacman/db.lck && sudo surface-x2-snapshot create a test; sudo rm /var/lib/pacman/db.lck; "
          "sudo surface-x2-snapshot list && sudo grep -r . /boot/loader/entries/ && "
          "n=$(sudo ls /boot/loader/entries | sed -n 's/^snapshot-\\(.*\\).conf/\\1/p' | sort -n | tail -1) && test -n \"$n\" && echo $n >~/n && "
          "sudo bootctl list 2>/dev/null | grep \"snapshot $n of\"")
@@ -463,7 +463,7 @@ def snapshots(tmp, m, ssd):
     step("it leaves the boot image alone", "! sudo surface-x2-update-boot && ! sudo surface-x2-snapshot create")
     step("it becomes the system", "printf 'restore\\n' | sudo surface-x2-snapshot restore")
     m = restart()
-    step("the restored system starts", "grep before /etc/x2-test && grep mine ~/mine && findmnt -no FSROOT / | grep -x /@ && ! ls /etc/x2-gone 2>/dev/null && "
+    step("the restored system starts", "grep before /etc/x2-test && grep mine ~/mine && findmnt -no FSROOT / | grep -x /@ && ! ls /etc/x2-gone /var/lib/pacman/db.lck 2>/dev/null && "
          "sudo touch /usr/x2-writable && sudo journalctl --list-boots | tail -n +2 | grep -c .")
     step("it has no failed services", healthy)
     step("it can make the next one", "sudo surface-x2-snapshot create again && for i in 1 2 3 4; do sudo surface-x2-snapshot create more >/dev/null || exit 1; done; "
