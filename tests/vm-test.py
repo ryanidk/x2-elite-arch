@@ -11,6 +11,7 @@ Each case gets copies of the disks, among them an "internal SSD" with a pretend
 Windows on it. Every disk is hashed before and after, except where the case
 installs to it: then Windows' partitions are.
 """
+import base64
 import concurrent.futures
 import glob
 import hashlib
@@ -28,6 +29,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SKU = "Surface_Pro_13in_12th_Ed_Snapdragon_2076"
 FIRMWARE = "/usr/share/AAVMF/AAVMF_CODE.no-secboot.fd"
 SPEED = float(os.environ.get("VM_SPEED", "1"))  # raise on a slow computer
+# systemd ends the desktop's session for good if GNOME Shell needs more than 90 seconds to start. A tablet is far faster,
+# an emulated computer may not be. The machine's firmware hands systemd this setting, which it keeps in memory.
+PATIENCE = "io.systemd.credential.binary:tmpfiles.extra=" + base64.b64encode(
+    b"d /run/systemd/user.conf.d 0755 root root -\n"
+    b"f+ /run/systemd/user.conf.d/90-test.conf 0644 root root - [Manager]\\nDefaultTimeoutStartSec=15min\n").decode()
 
 
 def sha(path):
@@ -94,7 +100,7 @@ class Machine:
             *(["-drive", f"if=none,id=stick,format=raw,file={stick}", "-device", "usb-storage,drive=stick,id=usbstick,bootindex=1"] if stick else []),
             "-smbios", f"type=1,manufacturer={vendor},product=Test,sku={sku}",
             "-serial", f"unix:{tmp}/serial,server=on,wait=on", "-qmp", f"unix:{tmp}/qmp,server=on,wait=off",
-            *(["-device", "virtio-gpu-pci,id=gpu,xres=1440,yres=960"] if screen else []),
+            *(["-device", "virtio-gpu-pci,id=gpu,xres=1440,yres=960", "-smbios", f"type=11,value={PATIENCE}"] if screen else []),
         ], stderr=open(f"{tmp}/qemu.err", "w"))
         for _ in range(100):
             if os.path.exists(f"{tmp}/serial"):
