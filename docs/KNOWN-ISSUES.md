@@ -48,9 +48,9 @@
   can lift that to Omarchy's level by adding `snd_soc_x1e80100.surface_full_volume=1` to the kernel command line: press
   `e` on the menu entry, add it to the end of the line that starts with `linux`, and press Ctrl+X. After that, nothing protects the speakers from programs that
   go around the limiters, or from the "Pro Audio" profile, just as in Omarchy.
-- A charge limit is kept by the tablet and shared with Windows. One set in Windows held here at first, and later the tablet charged past
-  it. Being looked into. At the limit the battery
-  can read "Discharging" with the charger connected. Limits below 50 % are refused.
+- A charge limit is kept by the tablet and shared with Windows. In adaptive mode the tablet also stops at 80 %, but charges to full when
+  it sees fit; this happened on the owner's tablet. A fixed limit is "Limit to 80%" in the Surface app, or
+  `echo 80 | sudo tee /sys/class/power_supply/BAT1/charge_control_end_threshold`, not tried yet. At the limit the battery can read "Discharging" with the charger connected. Limits below 50 % are refused.
 - GNOME's power slider changes the tablet's own power mode, as the one in Windows does. As in Omarchy it is set to
   "Performance" when the charger is plugged in and to "Balanced" when it is pulled out. `systemctl --user mask --now surface-x2-power-source`
   leaves it to you.
