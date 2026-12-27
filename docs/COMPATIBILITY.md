@@ -37,7 +37,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | External display | Reported working upstream | |
 | Fan | Reported working upstream | The embedded controller runs it. Linux reads its speed and passes on the fan profile that belongs to the power mode, with Omarchy's driver. It did not start in a minute of full load at 65 °C on the owner's tablet, so nobody has seen it turn under this system yet |
 | Power profiles | Reported working upstream | Omarchy's driver and `power-profiles-daemon` |
-| Charge limit | Works | A limit of 80 % set in Windows holds, on the owner's tablet, 2026-12-27. Setting one from Linux: Omarchy's driver, but not below 50 % |
+| Charge limit | Experimental | A limit of 80 % set in Windows held at first on the owner's tablet, 2026-12-27, and later the tablet charged past it. The cause is not known yet. Setting one from Linux: Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
 | Microphones | Reported working upstream | |
