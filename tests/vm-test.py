@@ -487,12 +487,12 @@ def snapshots(tmp, m, ssd):
 
 
 def safe_mode(tmp, out):
-    """The second entry blocks more drivers and still hides the SSD."""
+    """The second entry ends in a text login and hides the SSD."""
     m = Machine(tmp, make_stick(tmp, out))
     try:
         boot(m, "\x1b[B\r")
-        status, output = m.sh("cat /proc/cmdline; grep -q 'module_blacklist=nvme,msm' /proc/cmdline && ! ls /dev/nvme* && "
-                              "! sudo modprobe nvme && ! sudo modprobe msm")
+        status, output = m.sh("cat /proc/cmdline; grep -qw 'module_blacklist=nvme' /proc/cmdline && ! ls /dev/nvme* && "
+                              "! sudo modprobe nvme && ! systemctl is-active gdm")
         assert status == 0, output
         status, output = m.sh("printf 'yes\\n' | sudo surface-x2-install")
         assert status == 1 and "no internal disk is free" in output, output

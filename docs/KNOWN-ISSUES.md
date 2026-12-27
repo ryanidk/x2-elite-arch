@@ -14,8 +14,9 @@
 
 ## Open faults
 
-- The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
-  The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
+- The screen goes black in "show every boot message" and in safe mode of sticks made before 2026-12-28, which leave out the drivers
+  for graphics, USB4 and the audio processor. With only graphics put back the tablet froze: that driver waits for the others. Both
+  entries now have the same drivers as the normal one, except the SSD's. Not tried on the tablet yet.
 - No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
   given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried as a whole yet, but starting the camera
   drivers again by hand on the tablet made all three cameras appear, which confirms the cause.
@@ -39,7 +40,6 @@
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
   example `sudo ufw allow ssh`.
-- One USB-C plug direction may run at USB 2 speed in safe mode.
 - A start copies the whole system from the stick, which can take a minute.
 - `pacman` works after the signing keys are made, about a minute after the start. The package list must be fetched first
   with `pacman -Sy`. Everything installed is gone after a restart.

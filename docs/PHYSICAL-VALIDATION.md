@@ -1,10 +1,11 @@
 # Validation on the tablet
 
-**Step 1 was tried on 2026-12-27 and failed:** the screen went black, but the system ran: Caps Lock worked, and logging in and
-`sudo poweroff`, typed blind, turned the tablet off. Safe mode goes black too. If that is what you see, go on with step 5, and then do steps 2 and 3
-there. **Steps 5, 2, 3, 4, 6, 7, 8, 11, 12 and 13 passed** in the normal entry (of step 9, GNOME and the brightness keys), without a `FAIL`: 40 °C at the start and 40 °C eleven minutes later. Windows starts as
-before. The load test went from 37 to 40 °C on one core and levelled off near 65 °C on all. With graphics load
-added it stayed at 77 to 82 °C, with the fan at about 5700 rpm. Slowing down at 95 °C was not reached. The rest has not been done. Do it only when STATUS.md says "external boot candidate" and after
+**Done on the owner's tablet on 2026-12-27, in the normal entry: steps 2 to 8 and 11 to 13**, and of step 9 GNOME and the brightness keys.
+No `FAIL`. Idle it stayed at 40 °C. The load test levelled off near 65 °C, and at 77 to 82 °C with graphics load added, with the fan at
+about 5700 rpm; slowing down at 95 °C was not reached. Windows starts as before. **Step 1 failed** with a black screen, see
+[KNOWN-ISSUES.md](KNOWN-ISSUES.md), and has to be repeated with the next image, as has the camera in step 10. The rest has not been done.
+
+Do it only when STATUS.md says "external boot candidate" and after
 [INSTALL.md](../INSTALL.md)'s preparations. Stop at the first line marked "stop".
 
 | # | Step | Expect | Otherwise |

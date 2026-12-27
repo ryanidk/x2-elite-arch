@@ -53,7 +53,7 @@ def check_identity():
     try:
         fitted = detect["detect"](at("/sys"))
     except detect["Refuse"] as e:
-        # Safe mode has no graphics driver, so nothing can read the panel's EDID.
+        # Sticks made before 2026-12-27 have no graphics driver in safe mode, so nothing can read the panel's EDID.
         safe = not files("/sys/class/drm/card*-eDP-*") and "msm" in blacklist()
         say("warn" if safe else "FAIL", "tablet",
             f"{booted} device tree; the panel cannot be checked in safe mode" if safe else str(e))

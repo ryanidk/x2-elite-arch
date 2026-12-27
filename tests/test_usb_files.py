@@ -111,7 +111,7 @@ class UsbFiles(Case):
             self.assertNotIn("nvme,", first)
             self.assertEqual(len(safe), 2)
             for line in safe:
-                self.assertRegex(line, r"module_blacklist=nvme,")
+                self.assertRegex(line, r" module_blacklist=nvme systemd.unit=multi-user.target\b")
                 self.assertEqual(line.count("module_blacklist="), 1)
 
     def test_menu_starts_nothing_on_another_computer(self):

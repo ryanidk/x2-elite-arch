@@ -5,7 +5,7 @@
 | Entry | Difference | Use |
 |---|---|---|
 | Normal | - | First choice |
-| Safe mode | No graphics, USB4, processor or SSD drivers. The screen keeps the picture mode UEFI set | Dark or broken screen |
+| Safe mode | Text login instead of GNOME, and no SSD driver. Otherwise the same drivers | GNOME does not start |
 | Show every boot message | Safe mode, all messages, restarts 2 minutes after a crash instead of 30 seconds | Photographs for a report |
 
 Older versions on the stick have the first two entries.

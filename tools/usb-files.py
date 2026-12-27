@@ -64,7 +64,9 @@ fi
 menuentry "Restart" { reboot }
 menuentry "Turn off" { halt }
 """
-SAFE = "nvme,msm,qcom_q6v5_pas,thunderbolt_qcom"
+# Nothing else: the screen's driver waits for the USB4 and USB-C ones, and the
+# picture UEFI leaves behind goes black on the tablet.
+SAFE = "nvme"
 
 
 class Error(Exception):
@@ -147,14 +149,14 @@ def entries(base, version, newest):
         cmdline = f.read().strip()
     if not re.fullmatch(r"[A-Za-z0-9 ._=,/-]+", cmdline):
         raise Error(f"{version}: unexpected characters in its command line")
-    # Safe mode has no graphics, and the internal SSD stays hidden.
+    # Safe mode is the normal start without GNOME, and the internal SSD stays hidden.
     safe = " ".join([w for w in cmdline.split() if not w.startswith("module_blacklist=")] +
                     ["module_blacklist=" + SAFE, "systemd.unit=multi-user.target"])
     out = ENTRY.format(title=f"Arch Linux ARM {version}", version=version, cmdline=cmdline)
-    out += ENTRY.format(title=f"Arch Linux ARM {version}, safe mode (basic display, SSD hidden)", version=version, cmdline=safe)
+    out += ENTRY.format(title=f"Arch Linux ARM {version}, safe mode (text login, SSD hidden)", version=version, cmdline=safe)
     if newest:
         words = [w for w in safe.split() if not w.startswith(("loglevel=", "panic="))]
-        words += ["ignore_loglevel", "earlycon=efifb", "keep_bootcon"]
+        words += ["ignore_loglevel", "earlycon=efifb"]
         out += ENTRY.format(title=f"Arch Linux ARM {version}, show every boot message", version=version,
                             cmdline=" ".join(words))
     return out

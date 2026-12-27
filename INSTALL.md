@@ -65,7 +65,7 @@ The image is not signed, so the tablet starts it only with Secure Boot off. This
 2. Hold Volume Down and press the power button. Release Volume Down when the menu appears.
    If Windows starts instead, look in the UEFI settings under Boot configuration whether USB Storage is switched on.
 3. **Press an arrow key at once.** The menu starts its first entry after 10 seconds, and any key stops the countdown.
-   The first time, choose "show every boot message": it is the most cautious entry, and a problem can be read.
+   The first time, choose the normal entry. "Show every boot message" is for photographs if it does not start.
    If the keyboard does not work in the menu, turn the tablet off and use a wired USB keyboard in the other port.
 4. When it says the system is in memory, you may unplug the stick.
 5. Safe mode ends in a text login, the normal entry in GNOME. Run this first, in GNOME with the Console app:
@@ -75,8 +75,7 @@ sudo surface-x2-check
 ```
 
 Turn the tablet off if a line says `FAIL` for temperature, CPU sensors, throttling or the USB-C processor, or if it gets unusually hot. Follow [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md) for the rest.
-It says when to use the normal entry. On the one tablet tried so far, the screen goes black in
-"show every boot message" and in safe mode, although the system runs. Turn it off then and choose the normal entry.
+On sticks made before 2026-12-28 the screen goes black in "show every boot message" and in safe mode.
 
 ## Install
 
