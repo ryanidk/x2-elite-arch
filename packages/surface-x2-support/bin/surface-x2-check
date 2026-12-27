@@ -166,11 +166,13 @@ def check_devices():
         "battery": "/sys/class/power_supply/*[bB][aA][tT]*",
         "USB-C ports": "/sys/class/typec/port[0-9]",
         "cameras": "/dev/media*",
-        "USB4 routers": "/sys/bus/thunderbolt/devices/[0-9]-0",
     }
     for name, pattern in wanted.items():
         found = len(files(pattern))
         say("ok" if found else "warn", name, f"{found} found" if found else "not found")
+    routers = len(files("/sys/bus/thunderbolt/devices/[0-9]-0"))
+    # The driver starts one only while something for USB4 or Thunderbolt is connected.
+    say("info", "USB4 routers", f"{routers} running" if routers else "none running, as nothing for USB4 is connected")
     for supply in files("/sys/class/power_supply/*[bB][aA][tT]*/capacity"):
         level = read(os.path.relpath(supply, ROOT))
         kind = {word: read(os.path.relpath(os.path.join(os.path.dirname(supply), word), ROOT)) for word in ("scope", "status")}

@@ -18,7 +18,6 @@
   The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
 - No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
   given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried on the tablet yet.
-- No USB4 routers were found on that tablet, with nothing for USB4 plugged in. Being looked into.
 
 ## Expected
 
@@ -28,8 +27,10 @@
 - BitLocker can ask for the recovery key after the boot order changed. "Restart into Windows" lets the firmware start
   Windows itself, which avoids most of that.
 - GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
-- The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings.
+- The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings. The long
+  warning from `panel-edp.c` with a call trace is the same message.
 - The battery of the pen can show 0 % although the pen works.
+- USB4 routers appear only while something for USB4 or Thunderbolt is connected.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
   example `sudo ufw allow ssh`.
