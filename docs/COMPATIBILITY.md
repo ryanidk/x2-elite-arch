@@ -1,7 +1,7 @@
 # Hardware status
 
 For the 13-inch Surface Pro 12th Edition, X2 Elite, OLED SDC423A, SKU 2076, UEFI 8.5140.155.
-No line is "verified on this exact hardware", because this project has not run on it.
+"Works" means seen on the owner's tablet with this project, started from USB on 2026-12-27. The other lines are from before that.
 
 **Its owner installed Omarchy on this very tablet, with this UEFI version, and reports that everything works.** This project
 uses the same kernel patches, drivers and board device tree, so that is the best evidence there is. It is a general report:
@@ -37,7 +37,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | External display | Reported working upstream | |
 | Fan | Unknown | Run by the embedded controller. Linux only reads its speed |
 | Power profiles | Reported working upstream | Omarchy's driver and `power-profiles-daemon` |
-| Charge limit | Reported working upstream | Omarchy's driver, but not below 50 % |
+| Charge limit | Works | A limit of 80 % set in Windows holds, on the owner's tablet, 2026-12-27. Setting one from Linux: Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
 | Microphones | Reported working upstream | |
