@@ -1,9 +1,9 @@
 # Validation on the tablet
 
-**Done on the owner's tablet on 2026-12-27, in the normal entry: steps 2 to 8, 11 to 13 and 15**, and of step 9 GNOME and the brightness keys.
-No `FAIL`. Idle it stayed at 40 °C. The load test levelled off near 65 °C, and at 77 to 82 °C with graphics load added, with the fan at
-about 5700 rpm; slowing down at 95 °C was not reached. Windows starts as before. **Step 1 failed** with a black screen, see
-[KNOWN-ISSUES.md](KNOWN-ISSUES.md), and has to be repeated with the next image, as has the camera in step 10. The rest has not been done.
+**Done on the owner's tablet on 2026-12-27: steps 1 to 8, 11 to 13 and 15**, of step 9 GNOME and the brightness keys, and of step 10 the
+camera. No `FAIL`. Idle it stayed at 40 °C. The load test levelled off near 65 °C, and at 77 to 82 °C with graphics load added, with the
+fan at about 5700 rpm; slowing down at 95 °C was not reached. Windows starts as before. Asleep it used about 0.8 % an hour. Step 1 had
+a black screen with the first image and worked with the second. The rest has not been done.
 
 Do it only when STATUS.md says "external boot candidate" and after
 [INSTALL.md](../INSTALL.md)'s preparations. Stop at the first line marked "stop".

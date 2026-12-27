@@ -14,13 +14,8 @@
 
 ## Open faults
 
-- The screen goes black in "show every boot message" and in safe mode of sticks made before 2026-12-28, which leave out the drivers
-  for graphics, USB4 and the audio processor. With only graphics put back the tablet froze: that driver waits for the others. Both
-  entries now have the same drivers as the normal one, except the SSD's. Safe mode edited that way by hand gave a text login on the
-  tablet; "show every boot message" has not been tried again.
-- No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
-  given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried as a whole yet, but starting the camera
-  drivers again by hand on the tablet made all three cameras appear, which confirms the cause.
+- Sticks made before 2026-12-28 with support package 1-9 have a black screen in "show every boot message" and safe mode, and no
+  cameras. Fixed in 1-10, and seen working on the first tablet: use a new image.
 - The camera picture is blurry and grainy, with odd colours and light. The colours of these cameras have not been measured, for us or
   in Omarchy, and the device tree describes no focus motor. The settings for the front camera are Omarchy's.
 
@@ -36,6 +31,7 @@
   warning from `panel-edp.c` with a call trace is the same message.
 - Scrolling with the touchpad is faster than in Omarchy, which slows it to 0.4. GNOME 51.2 lists a setting for this (`scroll-speed`),
   but its window manager does not read it.
+- In the live system Chromium asks for a keyring password, as its user has none. Leave it empty and continue, or cancel.
 - The battery entry "hid-over-i2c 04F3:4504 Stylus" comes from the touchscreen and stays at 0 %. For the real level, pair the pen: hold
   its top button until the light flashes white, then Settings, Bluetooth. Windows may then need pairing again.
 - USB4 routers appear only while something for USB4 or Thunderbolt is connected.

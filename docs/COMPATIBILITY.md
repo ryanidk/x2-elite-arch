@@ -16,7 +16,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 
 | Component | Status | Note |
 |---|---|---|
-| Start-up from USB | Works | On the owner's tablet, 2026-12-27: the normal entry, also after the stick is unplugged. Safe mode and "show every boot message" have a black screen, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Start-up from USB | Works | On the owner's tablet, 2026-12-27: all three entries, also after the stick is unplugged |
 | Processor, 12 cores | Reported working upstream | |
 | CPU throttling at 95 °C | Build validated | Ours |
 | OLED screen | Works | On the owner's tablet, 2026-12-27. Slower timings for this panel ID |
@@ -43,7 +43,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Microphones | Reported working upstream | |
 | Speakers | Works | On the owner's tablet, 2026-12-27. Fine at 80 %, hardly heard at 20 %, less good than in Windows. The kernel's limit makes them quieter, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
-| Cameras | Picture is poor | Front, back and infrared found on the owner's tablet, 2026-12-27, after starting their drivers by hand. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Cameras | Picture is poor | Front, back and infrared are found on the owner's tablet, 2026-12-27. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
 | Processor idle states | Unknown | |
 | Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A whole night not tried yet |
