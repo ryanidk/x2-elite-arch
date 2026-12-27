@@ -22,7 +22,14 @@ UEFI settings (hold Volume Up while pressing the power button, then Security), a
 
 Installing your key in UEFI is yours to do, and it is the risky part. Keep Microsoft's keys (`-m`), or Windows will not
 start and parts of the tablet's own firmware may not either. The 12th Edition's settings may offer only Microsoft's keys; then this way is
-closed. In the installed system, with Secure Boot off:
+closed.
+
+**Beside Windows, leave Secure Boot off for now.** The closest report is from another project, on a Surface Laptop 7 (Snapdragon X):
+Linux started with its own key and Secure Boot on, but once Windows had been started, the firmware only started Windows until Secure
+Boot was set to "None" again. The cause is not confirmed. See its
+[README](https://github.com/slaren/Archlinux-ARM64-Surface#secure-boot). Nobody has reported trying it on the 12th Edition.
+
+In the installed system, with Secure Boot off:
 
 ```bash
 sudo pacman -S sbctl
