@@ -22,12 +22,12 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | OLED screen | Works | On the owner's tablet, 2026-12-27. Slower timings for this panel ID |
 | Graphics (Adreno X2) | Reported working upstream | |
 | OpenGL, Vulkan | Reported working upstream | Needs our `mesa-surface-x2`, with the same patch as Omarchy's |
-| WebGPU in Chromium | Experimental | Omarchy measured it working on another laptop with this chip, with other switches. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| WebGPU in Chromium | Works | On the owner's tablet, 2026-12-27 |
 | 120 Hz | Unknown | The panel offers it. Upstream names it for the LCD model |
 | Brightness | Works | On the owner's tablet, 2026-12-27, with the keys. Through the panel on OLED. Keys use `brightnessctl` |
 | Keyboard cover, touchpad | Works | On the owner's tablet, 2026-12-27 |
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
-| Power button, lid | Unknown | |
+| Power button, lid | Unknown | Closing the cover should send the tablet to sleep on battery, but not on the charger, as in Omarchy |
 | Touch | Works | On the owner's tablet, 2026-12-27. The pen too |
 | Pen | Works | On the owner's tablet, 2026-12-27. `iptsd` included, as in Omarchy |
 | Wi-Fi, Bluetooth | Works | On the owner's tablet, 2026-12-27. About 500 Mbit/s down |
@@ -41,7 +41,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
 | Microphones | Reported working upstream | |
-| Speakers | Reported working upstream | By the owner, on this tablet. Quieter here, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Speakers | Works | On the owner's tablet, 2026-12-27. Fine at 80 %, hardly heard at 20 %, less good than in Windows. The kernel's limit makes them quieter, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
 | Cameras | Picture is poor | Front, back and infrared found on the owner's tablet, 2026-12-27, after starting their drivers by hand. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |

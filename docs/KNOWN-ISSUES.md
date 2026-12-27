@@ -32,6 +32,8 @@
 - GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings. The long
   warning from `panel-edp.c` with a call trace is the same message.
+- Scrolling with the touchpad is faster than in Omarchy, which slows it to 0.4. GNOME 51.2 lists a setting for this (`scroll-speed`),
+  but its window manager does not read it.
 - The battery of the pen can show 0 % although the pen works.
 - USB4 routers appear only while something for USB4 or Thunderbolt is connected.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
