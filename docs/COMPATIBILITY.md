@@ -16,26 +16,26 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 
 | Component | Status | Note |
 |---|---|---|
-| Start-up from USB | Simulated or fixture tested | VM for our part. Upstream started its own image on this model |
+| Start-up from USB | Works | On the owner's tablet, 2026-12-27: the normal entry, also after the stick is unplugged. Safe mode and "show every boot message" have a black screen, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Processor, 12 cores | Reported working upstream | |
 | CPU throttling at 95 °C | Build validated | Ours |
-| OLED screen | Reported working upstream | Slower timings for this panel ID |
+| OLED screen | Works | On the owner's tablet, 2026-12-27. Slower timings for this panel ID |
 | Graphics (Adreno X2) | Reported working upstream | |
 | OpenGL, Vulkan | Reported working upstream | Needs our `mesa-surface-x2`, with the same patch as Omarchy's |
 | WebGPU in Chromium | Experimental | Omarchy measured it working on another laptop with this chip, with other switches. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | 120 Hz | Unknown | The panel offers it. Upstream names it for the LCD model |
-| Brightness | Unknown | Through the panel on OLED. Keys use `brightnessctl` |
-| Keyboard cover, touchpad | Reported working upstream | |
+| Brightness | Works | On the owner's tablet, 2026-12-27, with the keys. Through the panel on OLED. Keys use `brightnessctl` |
+| Keyboard cover, touchpad | Works | On the owner's tablet, 2026-12-27 |
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
 | Power button, lid | Unknown | |
-| Touch | Reported working upstream | |
+| Touch | Works | On the owner's tablet, 2026-12-27. The pen too |
 | Pen | Works | On the owner's tablet, 2026-12-27. `iptsd` included, as in Omarchy |
-| Wi-Fi, Bluetooth | Reported working upstream | |
+| Wi-Fi, Bluetooth | Works | On the owner's tablet, 2026-12-27. About 500 Mbit/s down |
 | USB-C data | Reported working upstream | Ports can reset once during start-up |
 | USB network adapters, docks | Unknown | Common drivers included |
 | USB4 | Experimental | Firmware now from Microsoft's download |
 | External display | Reported working upstream | |
-| Fan | Unknown | Run by the embedded controller. Linux only reads its speed |
+| Fan | Reported working upstream | The embedded controller runs it. Linux reads its speed and passes on the fan profile that belongs to the power mode, with Omarchy's driver. Under load not tested yet |
 | Power profiles | Reported working upstream | Omarchy's driver and `power-profiles-daemon` |
 | Charge limit | Works | A limit of 80 % set in Windows holds, on the owner's tablet, 2026-12-27. Setting one from Linux: Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
@@ -43,7 +43,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Microphones | Reported working upstream | |
 | Speakers | Reported working upstream | By the owner, on this tablet. Quieter here, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
-| Cameras | Found | Front, back and infrared, on the owner's tablet, 2026-12-27, after starting their drivers by hand. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md). No picture reported yet |
+| Cameras | Picture is poor | Front, back and infrared found on the owner's tablet, 2026-12-27, after starting their drivers by hand. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
 | Processor idle states | Unknown | |
 | Suspend | Experimental | Includes the fix for the five-minute wake-ups |

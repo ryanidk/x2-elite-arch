@@ -170,6 +170,9 @@ def check_devices():
     for name, pattern in wanted.items():
         found = len(files(pattern))
         say("ok" if found else "warn", name, f"{found} found" if found else "not found")
+    fans = [read(os.path.relpath(fan, ROOT)) for fan in files("/sys/class/hwmon/*/fan1_input")]
+    # The embedded controller runs the fan. 0 is normal while the tablet is cool.
+    say("info" if fans else "warn", "fan", f"{fans[0] or '?'} rpm" if fans else "speed not found")
     routers = len(files("/sys/bus/thunderbolt/devices/[0-9]-0"))
     # The driver starts one only while something for USB4 or Thunderbolt is connected.
     say("info", "USB4 routers", f"{routers} running" if routers else "none running, as nothing for USB4 is connected")

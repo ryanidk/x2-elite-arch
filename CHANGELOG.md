@@ -3,7 +3,7 @@
 ## Unreleased
 
 - The drivers that switch the power of the cameras and the video decoder are in the start-up image. In the live system the cameras
-  were missing without that. The health check no longer takes the pen's battery for the tablet's.
+  were missing without that. The health check no longer takes the pen's battery for the tablet's, and shows the speed of the fan.
 - Restored from Omarchy, which has it on and earlier builds left out: snapshots before every update that can be started and put back,
   printing and finding devices nearby, `ddcutil`, network folders and phones, fonts for all scripts, all firmware, the performance
   profile while plugged in, short shutdown, log and memory limits, login attempts, `sudo` and SSH settings, `ntsync`, signed

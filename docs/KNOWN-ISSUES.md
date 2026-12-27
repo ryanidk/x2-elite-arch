@@ -19,6 +19,8 @@
 - No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
   given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried as a whole yet, but starting the camera
   drivers again by hand on the tablet made all three cameras appear, which confirms the cause.
+- The camera picture is blurry and grainy, with odd colours and light. The colours of these cameras have not been measured, for us or
+  in Omarchy, and the device tree describes no focus motor. The settings for the front camera are Omarchy's.
 
 ## Expected
 

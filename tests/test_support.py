@@ -132,6 +132,11 @@ class Check(Case):
         self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: 9 %$")
         self.assertNotIn("charge now", self.check().stdout)
 
+    def test_fan(self):
+        self.assertRegex(self.check().stdout, "(?m)^warn +fan: speed not found$")
+        self.write("sys/class/hwmon/hwmon7/fan1_input", "0\n")
+        self.assertRegex(self.check().stdout, "(?m)^info +fan: 0 rpm$")
+
     def test_speakers_without_limiters(self):
         os.remove(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2/manifest.ttl")
         os.rmdir(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2")
