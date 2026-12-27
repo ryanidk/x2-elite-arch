@@ -31,8 +31,11 @@ would break the graphics driver, until you install one built for it.
 Nothing here deletes your files, so a second build stops when it finds the first one. Move the old results away:
 
 ```bash
-mv build/out-oled build/out-oled-old
+sudo mv build/out-oled build/out-oled-old
 ```
+
+When the version of a package of ours changed, move its old file out of `build/packages` as well: the image takes exactly one of each.
+`tools/build-all.sh` skips what has a file in `build/done`. Remove those of the changed steps and of all steps after them.
 
 A version is named after the day. For a second one on the same day add a number:
 
