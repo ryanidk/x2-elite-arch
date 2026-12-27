@@ -17,7 +17,8 @@
 - The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
   The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
 - No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
-  given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried on the tablet yet.
+  given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried as a whole yet, but starting the camera
+  drivers again by hand on the tablet made all three cameras appear, which confirms the cause.
 
 ## Expected
 

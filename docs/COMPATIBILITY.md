@@ -43,7 +43,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Microphones | Reported working upstream | |
 | Speakers | Reported working upstream | By the owner, on this tablet. Quieter here, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
-| Cameras | Experimental | |
+| Cameras | Found | Front, back and infrared, on the owner's tablet, 2026-12-27, after starting their drivers by hand. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md). No picture reported yet |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
 | Processor idle states | Unknown | |
 | Suspend | Experimental | Includes the fix for the five-minute wake-ups |
