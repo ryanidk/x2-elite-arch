@@ -29,7 +29,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
 | Power button, lid | Unknown | Closing the cover should send the tablet to sleep on battery, but not on the charger, as in Omarchy |
 | Touch | Works | On the owner's tablet, 2026-12-27. The pen too |
-| Pen | Works | On the owner's tablet, 2026-12-27. `iptsd` included, as in Omarchy |
+| Pen | Works | On the owner's tablet, 2026-12-27, also paired over Bluetooth, which shows its battery level. `iptsd` included, as in Omarchy |
 | Wi-Fi, Bluetooth | Works | On the owner's tablet, 2026-12-27. About 500 Mbit/s down |
 | USB-C data | Reported working upstream | Ports can reset once during start-up |
 | USB network adapters, docks | Unknown | Common drivers included |

@@ -36,7 +36,8 @@
   warning from `panel-edp.c` with a call trace is the same message.
 - Scrolling with the touchpad is faster than in Omarchy, which slows it to 0.4. GNOME 51.2 lists a setting for this (`scroll-speed`),
   but its window manager does not read it.
-- The battery of the pen can show 0 % although the pen works.
+- The battery entry "hid-over-i2c 04F3:4504 Stylus" comes from the touchscreen and stays at 0 %. For the real level, pair the pen: hold
+  its top button until the light flashes white, then Settings, Bluetooth. Windows may then need pairing again.
 - USB4 routers appear only while something for USB4 or Thunderbolt is connected.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
