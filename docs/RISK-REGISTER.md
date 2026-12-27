@@ -20,7 +20,7 @@ the tablet. [TESTING.md](TESTING.md) says which tests have run.
 | R9 | P1 | Turning Secure Boot off triggers BitLocker recovery | Instructions put the recovery key first | **Owner's action** |
 | R10 | P1 | No usable recovery stick | Instructions | **Owner's action** |
 | R17 | P1 | UEFI older than any tested unit (6.4600.155; tested ones start at 7.4560.155) | None in software. The firmware's tables and USB-C processor may behave differently | Closed 2026-12-24: the owner updated through Windows to 8.5140.155, the version of three of the four upstream units, among them one with the same SKU, processor and panel |
-| R11 | P2 | Screen dark when Linux drops unclaimed power | Three `_ignore_unused` options, safe mode. Omarchy uses two of them and works on this tablet | **Happened** in both entries without the graphics driver, on 2026-12-27. Both now have it, not tried yet |
+| R11 | P2 | Screen dark when Linux drops unclaimed power | Three `_ignore_unused` options, safe mode. Omarchy uses two of them and works on this tablet | **Happened** in both entries without the graphics driver, on 2026-12-27. Both now have it, and safe mode edited that way by hand worked on the tablet |
 | R12 | P2 | Linux changes the clock Windows reads | Beside Windows, and in the live system, Linux keeps local time in it, as Windows does. After an erased disk it is UTC | Closed in software |
 | R13 | P2 | X2 Elite graphics differ from the tested X2 Plus | Omarchy's driver | Settled: works on the owner's tablet |
 | R14 | P2 | Upstream moves daily | Kernel, patches and firmware pinned. Arch packages are signed but not pinned; each image lists its versions | Accepted |
