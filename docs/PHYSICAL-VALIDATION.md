@@ -2,7 +2,8 @@
 
 **Step 1 was tried on 2026-12-27 and failed:** the screen went black, but the system ran: Caps Lock worked, and logging in and
 `sudo poweroff`, typed blind, turned the tablet off. Safe mode goes black too. If that is what you see, go on with step 5, and then do steps 2 and 3
-there. **Steps 5, 2, 3, 6, 7 and 8 passed** in the normal entry (of step 9, GNOME and the brightness keys), without a `FAIL`: 40 °C at the start and 40 °C eleven minutes later. The rest has not been done. Do it only when STATUS.md says "external boot candidate" and after
+there. **Steps 5, 2, 3, 4, 6, 7, 8 and 11 passed** in the normal entry (of step 9, GNOME and the brightness keys), without a `FAIL`: 40 °C at the start and 40 °C eleven minutes later. Windows starts as
+before. The load test went from 37 to 40 °C on one core and levelled off near 65 °C on all; the fan did not start. The rest has not been done. Do it only when STATUS.md says "external boot candidate" and after
 [INSTALL.md](../INSTALL.md)'s preparations. Stop at the first line marked "stop".
 
 | # | Step | Expect | Otherwise |
