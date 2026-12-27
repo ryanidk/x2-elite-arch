@@ -5,7 +5,7 @@
 Reported by the owner: the normal entry reaches GNOME without a `FAIL`, and the screen, keyboard cover, touchpad, touch, pen, Wi-Fi,
 Bluetooth, brightness, speakers, WebGPU and the fan work. It runs without the stick, stays at 77 to 82 °C under full load, and Windows
 starts as before. Two faults are fixed here, and the fixes worked when done by hand on the tablet: no cameras, and a **black screen** in safe mode
-and "show every boot message". The next image has to show it. Not tried: sleep, the microphone, installation.
+and "show every boot message". The next image has to show it. Sleep works for 15 minutes. Not tried: a night asleep, the microphone, installation.
 
 The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
 
