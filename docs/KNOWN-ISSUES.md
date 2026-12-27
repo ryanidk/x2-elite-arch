@@ -16,6 +16,7 @@
 
 - The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
   The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
+- `surface-x2-check` found no cameras and no USB4 routers on that tablet, and a second battery at 0 %. Being looked into.
 
 ## Expected
 

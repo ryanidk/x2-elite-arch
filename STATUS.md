@@ -3,7 +3,9 @@
 **External boot candidate for the OLED model. First started from USB on a Surface Pro 12 on 2026-12-27, not validated.**
 
 Reported by the owner: the menu, start-up, the keyboard cover and turning off work. In "show every boot message" and safe mode the
-**screen goes black** while the system runs on. The normal entry has not been reported yet.
+**screen goes black** while the system runs on. The normal entry reaches GNOME. `surface-x2-check`
+there has no `FAIL`: hottest sensor 40 °C, all 24 CPU sensors believable, throttling, graphics, Wi-Fi, Bluetooth, sound card and touchscreen
+found. It warns that there are no cameras and no USB4 routers, and that a second battery is at 0 %.
 
 The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
 
