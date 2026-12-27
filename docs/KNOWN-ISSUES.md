@@ -18,6 +18,8 @@
   cameras. Fixed in 1-10, and seen working on the first tablet: use a new image.
 - The camera picture is blurry and grainy, with odd colours and light. The colours of these cameras have not been measured, for us or
   in Omarchy, and the device tree describes no focus motor. The settings for the front camera are Omarchy's.
+- The microphones are quiet even with the slider at its end. The profile, the same as Omarchy's, sets a fixed gain of +16 dB, and the
+  slider can only lower it. `wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 150%` should add about 10 dB; not tried on the tablet yet.
 
 ## Expected
 

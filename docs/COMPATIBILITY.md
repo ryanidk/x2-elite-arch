@@ -40,7 +40,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Charge limit | Experimental | A limit of 80 % set in Windows held at first on the owner's tablet, 2026-12-27, and later the tablet charged past it: it was in adaptive mode, not at a fixed limit. Setting one from Linux: Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
-| Microphones | Reported working upstream | |
+| Microphones | Works, quiet | On the owner's tablet, 2026-12-27. The level is Omarchy's. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Speakers | Works | On the owner's tablet, 2026-12-27. Fine at 80 %, hardly heard at 20 %, less good than in Windows. The kernel's limit makes them quieter, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
 | Cameras | Picture is poor | Front, back and infrared are found on the owner's tablet, 2026-12-27. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
