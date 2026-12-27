@@ -27,7 +27,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Brightness | Works | On the owner's tablet, 2026-12-27, with the keys. Through the panel on OLED. Keys use `brightnessctl` |
 | Keyboard cover, touchpad | Works | On the owner's tablet, 2026-12-27 |
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
-| Power button, lid | Unknown | Closing the cover should send the tablet to sleep on battery, but not on the charger, as in Omarchy |
+| Power button, lid | Works | On the owner's tablet, 2026-12-27: closing the cover sends it to sleep on battery, and the power button wakes it. On the charger the cover does nothing, as in Omarchy; not tried |
 | Touch | Works | On the owner's tablet, 2026-12-27. The pen too |
 | Pen | Works | On the owner's tablet, 2026-12-27, also paired over Bluetooth, which shows its battery level. `iptsd` included, as in Omarchy |
 | Wi-Fi, Bluetooth | Works | On the owner's tablet, 2026-12-27. About 500 Mbit/s down |
@@ -46,7 +46,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Cameras | Picture is poor | Front, back and infrared found on the owner's tablet, 2026-12-27, after starting their drivers by hand. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
 | Processor idle states | Unknown | |
-| Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. A whole night and closing the cover not tried yet |
+| Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A whole night not tried yet |
 | Hibernation | Unsupported | |
 | Internal SSD | Reported working upstream | Omarchy runs from it on this tablet |
 | Installation, encryption | Simulated or fixture tested | Our installer, in a virtual machine. See [TESTING.md](TESTING.md) |
