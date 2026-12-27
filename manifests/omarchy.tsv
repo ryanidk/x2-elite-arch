@@ -762,7 +762,7 @@ desktop	a0260e7f35579a73	config/autostart/org.fcitx.Fcitx5.desktop	settings and 
 desktop	a0260e7f35579a73	config/autostart/print-applet.desktop	settings and looks of its programs
 desktop	dea855b92df5146d	config/btop/btop.conf	settings and looks of its programs
 desktop	23c53f2cc3bef982	config/chrome-flags.conf	what matters for the graphics is in surface-x2-support
-desktop	23c53f2cc3bef982	config/chromium-flags.conf	what matters for the graphics is in surface-x2-support
+adapted	23c53f2cc3bef982	config/chromium-flags.conf	packages/surface-x2-support/lib/chromium-flags.conf, without its extensions and looks
 desktop	0d8a1c31e41294e8	config/chromium/Default/Preferences	what matters for the graphics is in surface-x2-support
 desktop	9e73064dedf54f0e	config/cliamp/config.toml	settings and looks of its programs
 desktop	2d53b40811ee7ceb	config/fcitx5/conf/clipboard.conf	settings and looks of its programs

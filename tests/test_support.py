@@ -293,6 +293,15 @@ class Repository(Case):
             for line in set(lines):
                 self.assertGreaterEqual(text.count(line), lines.count(line), f"{name}: {line}")
 
+    def test_chromium_has_every_feature_that_omarchy_switches_on(self):
+        with open(SUPPORT + "/lib/chromium-flags.conf") as f:
+            on = [l.split("=", 1)[1].strip().split(",") for l in f if l.startswith("--enable-features=")]
+        # Chromium only uses the last one. OverlayScrollbar is left out: it is only looks.
+        self.assertEqual(len(on), 1)
+        self.assertLessEqual({"AcceleratedVideoDecoder", "AcceleratedVideoDecodeLinuxGL", "AcceleratedVideoDecodeLinuxZeroCopyGL",
+                              "AcceleratedVideoEncoder", "PreferV4L2VideoAcceleration", "VaapiIgnoreDriverChecks", "WebRtcPipeWireCamera",
+                              "TouchpadOverscrollHistoryNavigation"}, set(on[0]))
+
     def test_important_settings_are_required(self):
         with open(f"{REPO}/packages/linux-surface-x2/config.policy") as f:
             policy = set(f.read().split())

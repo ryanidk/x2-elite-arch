@@ -44,7 +44,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Speakers | Works | On the owner's tablet, 2026-12-27. Fine at 80 %, hardly heard at 20 %, less good than in Windows. The kernel's limit makes them quieter, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
 | Cameras | Picture is poor | Front, back and infrared are found on the owner's tablet, 2026-12-27. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
-| Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver` |
+| Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver`. Whether Chromium uses it is not checked on the tablet yet |
 | Processor idle states | Unknown | |
 | Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A whole night not tried yet |
 | Hibernation | Unsupported | |

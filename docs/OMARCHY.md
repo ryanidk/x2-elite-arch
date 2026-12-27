@@ -28,9 +28,9 @@ with what became of it:
 | | Files | Packages |
 |---|---|---|
 | Used unchanged | 78 | 69 |
-| The same in another place | 44 | 11 |
+| The same in another place | 45 | 11 |
 | Another way to the same end | 62 | 6 |
-| Omarchy's desktop, brand, commands | 831 | 54 |
+| Omarchy's desktop, brand, commands | 830 | 54 |
 | Preinstalled programs | 6 | 79 |
 | Other computers and parts | 238 | 1 |
 | Has no effect on this tablet in Omarchy either | 13 | 0 |
@@ -52,7 +52,7 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | `power-profiles-daemon`, speed floor, `qcom-va-driver`, `iptsd` | Not changed |
 | Performance profile while plugged in, balanced on battery | Not changed, but what you choose in GNOME holds only until the charger is plugged in or out |
 | Wi-Fi, Bluetooth, camera, NPU and sleep rules | Not changed |
-| Chromium switches for video and cameras | For all users, with WebGPU added |
+| Chromium switches for video and cameras | For all users, with WebGPU added. Omarchy's own Chromium also has a second way to the video chip (V4L2); Arch's uses `qcom-va-driver` |
 | Start-up image: drivers and firmware, with the audio processor started there | Not changed for an installed system. The live system starts that processor later, because it resets USB |
 | Firmware | All of `linux-firmware`. What only Microsoft has, USB4 included, comes from its download, not from the Windows partition |
 | Installation: free space or whole disk, encryption, systemd-boot, one boot image, 2 GB boot partition, Btrfs with the logs and package files apart | Our own program, `surface-x2-install`. Omarchy's is tied to its desktop |
