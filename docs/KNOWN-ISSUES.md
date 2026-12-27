@@ -16,7 +16,9 @@
 
 - The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
   The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
-- `surface-x2-check` found no cameras and no USB4 routers on that tablet. Being looked into.
+- No cameras in the live system of support package 1-9: their power driver came only after the copy from the stick, when Linux had
+  given up waiting for it. Package 1-10 loads it earlier, and the video decoder's too. Not tried on the tablet yet.
+- No USB4 routers were found on that tablet, with nothing for USB4 plugged in. Being looked into.
 
 ## Expected
 
@@ -27,7 +29,7 @@
   Windows itself, which avoids most of that.
 - GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings.
-- The battery level of the pen is not known until the pen has reported it. GNOME may show 0 % before that.
+- The battery of the pen can show 0 % although the pen works.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
   example `sudo ufw allow ssh`.

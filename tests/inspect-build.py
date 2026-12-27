@@ -197,6 +197,25 @@ def early_drivers(t, module_of, paths=None):
     return roots, found
 
 
+def late_power(t, module_of, early):
+    """The drivers that switch the power of some device and are not in EARLY. Linux waits for them only shortly."""
+    by_handle = {int(re.search(r"0x\w+", p["phandle"])[0], 0): n for n, p in t.nodes.items() if "phandle" in p}
+    late = {}
+    for path in t.nodes:
+        if not t.enabled(path) or "power-domains" not in t.nodes[path]:
+            continue
+        cells = [int(c, 0) for c in re.findall(r"0x[0-9a-f]+", t.nodes[path]["power-domains"])]
+        while cells:
+            target = by_handle.get(cells.pop(0))
+            if target is None:
+                continue
+            del cells[:int(re.search(r"0x\w+", t.nodes[target].get("#power-domain-cells", "<0x00>"))[0], 0)]
+            for name in t.compatible(target):
+                if name in module_of and not {m.replace("-", "_") for m in module_of[name]} & early:
+                    late.setdefault(name, path)
+    return late
+
+
 def kernel(package):
     base = glob.glob(package + "/usr/lib/modules/*")
     check("kernel: one release", len(base) == 1, str(base))
@@ -406,6 +425,8 @@ def image(out, panel):
         _, needed = early_drivers(t, module_of, "/pcie@1b40000$")
         lacking = {c: p for c, (modules, p) in needed.items() if not {m.replace("-", "_") for m in modules} & early}
         check(f"image: the list has all {len(needed)} drivers the internal SSD depends on", len(needed) >= 5 and not lacking, str(lacking))
+        late = late_power(t, module_of, early)
+        check("image: initramfs has every driver that switches the power of a device", not late, str(late))
         with open(stick + "/surface-x2/grub.cfg") as f:
             menu = f.read()
         check("image: the menu never uses chainloader", "\n    linux " in menu and "chainloader" not in menu)

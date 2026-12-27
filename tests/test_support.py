@@ -125,10 +125,9 @@ class Check(Case):
 
     def test_battery_of_the_pen(self):
         pen = "sys/class/power_supply/hid-0018:04F3:4504.0001-battery/"
-        for name, value in (("capacity", "0"), ("scope", "Device"), ("status", "Unknown")):
+        for name, value in (("capacity", "0"), ("scope", "Device"), ("status", "Discharging")):
             self.write(pen + name, value + "\n")
-        self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: level not known yet$")
-        self.write(pen + "status", "Discharging\n")
+        self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: level not known$")
         self.write(pen + "capacity", "9\n")
         self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: 9 %$")
         self.assertNotIn("charge now", self.check().stdout)
