@@ -12,6 +12,11 @@
 | NPU | The device is there for the logged-in user, but the image has no software for it, and neither does Omarchy. Its `fastrpc` recipe is a start |
 | Hibernation | Not supported on this chip |
 
+## Open faults
+
+- The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
+  The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
+
 ## Expected
 
 - The disk passphrase is asked on a plain text screen before the graphics driver starts. The on-screen keyboard does not

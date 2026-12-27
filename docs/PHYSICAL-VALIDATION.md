@@ -1,6 +1,8 @@
 # Validation on the tablet
 
-**Nothing in this list has been done.** Do it only when STATUS.md says "external boot candidate" and after
+**Step 1 was tried on 2026-12-27 and failed:** the screen went black, but the system ran: Caps Lock worked, and logging in and
+`sudo poweroff`, typed blind, turned the tablet off. Safe mode goes black too. If that is what you see, go on with step 5, and then do steps 2 and 3
+there. Nothing else in this list has been done. Do it only when STATUS.md says "external boot candidate" and after
 [INSTALL.md](../INSTALL.md)'s preparations. Stop at the first line marked "stop".
 
 | # | Step | Expect | Otherwise |

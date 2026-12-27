@@ -1,6 +1,9 @@
 # Status
 
-**External boot candidate for the OLED model. It has never run on a Surface Pro 12.**
+**External boot candidate for the OLED model. First started from USB on a Surface Pro 12 on 2026-12-27, not validated.**
+
+Reported by the owner: the menu, start-up, the keyboard cover and turning off work. In "show every boot message" and safe mode the
+**screen goes black** while the system runs on. The normal entry has not been reported yet.
 
 The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
 
@@ -20,7 +23,7 @@ The next step is a start from the USB stick, without installing. Install only af
 3. The owner's explicit go-ahead.
 
 The old UEFI version no longer blocks it (R17): the owner updated the tablet to 8.5140.155, installed Omarchy on it, and
-reports that everything works. Nothing of this project has run on it yet.
+reports that everything works.
 
 The first start follows
 [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md).
@@ -36,5 +39,5 @@ The first start follows
 ## Open
 
 - LCD image: not built.
-- Other risks that only a start can settle: R11, R13, R18.
+- Other risks that only a start can settle: R13, R18. The black screen of safe mode (R11) needs a fix.
 - [Known issues](docs/KNOWN-ISSUES.md).

@@ -75,7 +75,8 @@ sudo surface-x2-check
 ```
 
 Turn the tablet off if a line says `FAIL` for temperature, CPU sensors, throttling or the USB-C processor, or if it gets unusually hot. Follow [docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md) for the rest.
-It says when to use the normal entry. If the screen goes dark or stops there, restart and choose "safe mode".
+It says when to use the normal entry. On the one tablet tried so far, the screen goes black in
+"show every boot message" and in safe mode, although the system runs. Turn it off then and choose the normal entry.
 
 ## Install
 
