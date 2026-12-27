@@ -5,7 +5,7 @@
 Reported by the owner: the normal entry reaches GNOME without a `FAIL`, and the screen, keyboard cover, touchpad, touch, pen, Wi-Fi,
 Bluetooth, brightness, speakers, microphones (quiet), WebGPU and the fan work. It runs without the stick, stays at 77 to 82 °C under full load, and Windows
 starts as before. The first image had no cameras and a black screen in safe
-mode and "show every boot message"; with support package 1-10 all of these work there. Sleep works for 15 minutes. Not tried: a night asleep, installation.
+mode and "show every boot message"; with support package 1-10 all of these work there. Sleep works, also for a night. Not tried: installation.
 
 The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
 

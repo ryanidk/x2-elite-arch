@@ -2,7 +2,7 @@
 
 **Done on the owner's tablet on 2026-12-27: steps 1 to 8, 11 to 13 and 15**, of step 9 GNOME and the brightness keys, and
 step 10. No `FAIL`. Idle it stayed at 40 °C. The load test levelled off near 65 °C, and at 77 to 82 °C with graphics load added, with the
-fan at about 5700 rpm; slowing down at 95 °C was not reached. Windows starts as before. Asleep it used about 0.8 % an hour. Step 1 had
+fan at about 5700 rpm; slowing down at 95 °C was not reached. Windows starts as before. Asleep it used about 0.8 % an hour in 15 minutes, and 3 to 5 % in a night of 10 hours. Step 1 had
 a black screen with the first image and worked with the second. The rest has not been done.
 
 Do it only when STATUS.md says "external boot candidate" and after

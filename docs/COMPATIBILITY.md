@@ -46,7 +46,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Cameras | Picture is poor | Front, back and infrared are found on the owner's tablet, 2026-12-27. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver`. Whether Chromium uses it is not checked on the tablet yet |
 | Processor idle states | Unknown | |
-| Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A whole night not tried yet |
+| Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A night of about 10 hours used 1.74 Wh, 3 to 5 % of the battery. It woke and slept again once in that night; the reason is not known |
 | Hibernation | Unsupported | |
 | Internal SSD | Reported working upstream | Omarchy runs from it on this tablet |
 | Installation, encryption | Simulated or fixture tested | Our installer, in a virtual machine. See [TESTING.md](TESTING.md) |
