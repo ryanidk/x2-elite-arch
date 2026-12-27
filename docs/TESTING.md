@@ -24,13 +24,14 @@ support package 1-9, commit `d75c7d9`.
 | Drivers compared with Omarchy's kernel package 7.3.8-36 | All 8,515 modules are there. Four of them (EROFS, FAT, VFAT, overlay) are built in |
 | Kernel headers package | A small module was compiled against it on x86_64 and has the right version. It holds no signing key. On ARM: NOT RUN |
 | Build on an ARM computer | On an Ubuntu 24.04 ARM virtual machine with 4 cores and 24 GB of memory, all packages, the kernel, the image and the file checks passed. In `vm-test`, the case `live` failed at first: GNOME was not running, with two test machines at once. Repeated alone on the same image, with the longer limits, it passed, so the likely reason is a slow machine; that is not proven. The other cases passed, by the owner's report |
+| The same with support package 1-10, the second image | All steps passed, `vm-test` included. By the owner's report |
 | Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |
 | `systemd-analyze verify` on our services | No message. In the virtual machine no service failed |
 | `power-profiles-daemon`'s own tests | 207 passed on x86_64; one, for AMD graphics, needed a second try. On emulated ARM64, outside `proot`, 206 passed. The last, `test_vanishing_hold`, gives a program one second to start and hung; with 30 seconds it passed three times out of three. NOT RUN while the package is built: they need D-Bus, which does not accept the user that `proot` pretends |
 | `iptsd`'s and the video driver's own tests | Passed while they were built, in emulation |
-| Graphics driver, WebGPU, video, touch, pen, speakers in use | NOT RUN: they need the tablet. The files are checked, not what they do |
+| Graphics driver, WebGPU, video, touch, pen, speakers in use | They need the tablet: see [COMPATIBILITY.md](COMPATIBILITY.md) for what the owner reports |
 | LCD image | NOT RUN. The kernel package, with the LCD trees, is checked. No LCD image was built |
 | `namcap`, `shfmt` | NOT RUN: not installed in the build container |
 | Anything on a Surface Pro 12 | NOT RUN: not authorized yet |
@@ -47,5 +48,5 @@ whether the tablet starts.
 | C Automated checks | Done for OLED |
 | D Safety review | Done for OLED. No P0 or P1 in the [risk register](RISK-REGISTER.md) is open in software. R9 and R10 are the owner's preparations |
 | E External boot candidate | Reached for OLED |
-| F Tried on the tablet | Not started. Needs the owner's explicit go-ahead |
+| F Tried on the tablet | From USB: works, two images, see [COMPATIBILITY.md](COMPATIBILITY.md) and [PHYSICAL-VALIDATION.md](PHYSICAL-VALIDATION.md). Not every step is done |
 | G Installation | Installer done and tested in virtual machines, with both ways to install. On the tablet: not started, needs the owner's own decision |

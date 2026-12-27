@@ -14,7 +14,7 @@
 
 ## Open faults
 
-- Sticks made before 2026-12-28 with support package 1-9 have a black screen in "show every boot message" and safe mode, and no
+- Sticks with support package 1-9 have a black screen in "show every boot message" and safe mode, and no
   cameras. Fixed in 1-10, and seen working on the first tablet: use a new image.
 - The camera picture is blurry and grainy, with odd colours and light. The colours of these cameras have not been measured, for us or
   in Omarchy, and the device tree describes no focus motor. The settings for the front camera are Omarchy's.

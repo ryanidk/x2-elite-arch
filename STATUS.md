@@ -4,10 +4,11 @@
 
 Reported by the owner: the normal entry reaches GNOME without a `FAIL`, and the screen, keyboard cover, touchpad, touch, pen, Wi-Fi,
 Bluetooth, brightness, speakers, microphones (quiet), WebGPU and the fan work. It runs without the stick, stays at 77 to 82 °C under full load, and Windows
-starts as before. The first image had no cameras and a black screen in safe
-mode and "show every boot message"; with support package 1-10 all of these work there. Sleep works, also for a night. Not tried: installation.
+starts as before. The first image had no cameras and a black screen in safe mode and "show every boot message"; with the second
+(support package 1-10) all of these work there. Sleep works, also for a night. Not tried: installation.
 
-The next step is a start from the USB stick, without installing. Install only after that worked, see [INSTALL.md](INSTALL.md).
+The next image is due for the changes since then, support package 1-12: the speakers at Omarchy's level and the rest of its video
+switches in Chromium. Installing is the owner's own decision after that, see [INSTALL.md](INSTALL.md).
 
 | | |
 |---|---|
@@ -17,18 +18,12 @@ The next step is a start from the USB stick, without installing. Install only af
 | Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
 
-## What is needed before the first start
+## What is needed before installing
 
-1. An image built and checked by the owner with [BUILD.md](BUILD.md), because it contains firmware that may not be passed on.
-   Done on an ARM virtual machine, by the owner's report.
-2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup.
+1. The new image, built and checked with [BUILD.md](BUILD.md), and a start from USB with it. The second image passed everything,
+   `vm-test` included, on the owner's ARM virtual machine.
+2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup, free space.
 3. The owner's explicit go-ahead.
-
-The old UEFI version no longer blocks it (R17): the owner updated the tablet to 8.5140.155, installed Omarchy on it, and
-reports that everything works.
-
-The first start follows
-[docs/PHYSICAL-VALIDATION.md](docs/PHYSICAL-VALIDATION.md).
 
 ## Decisions
 
