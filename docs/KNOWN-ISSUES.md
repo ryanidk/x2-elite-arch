@@ -45,11 +45,11 @@
   with `pacman -Sy`. Everything installed is gone after a restart.
 - `ddcutil` sets the brightness of external screens. `i2cset` can write to power chips with the same interface: do not use it.
 - The menu checks the boot image before it starts it. How long that takes on the tablet is not known.
-- **The speakers are quieter than in Omarchy or Windows.** The sound goes through Omarchy's limiters, which copy Windows'
-  tuning. On top of that the kernel stops at -18 dB, for programs that go around the limiters. If the sound is clean, you
-  can lift that to Omarchy's level by adding `snd_soc_x1e80100.surface_full_volume=1` to the kernel command line: press
-  `e` on the menu entry, add it to the end of the line that starts with `linux`, and press Ctrl+X. After that, nothing protects the speakers from programs that
-  go around the limiters, or from the "Pro Audio" profile, just as in Omarchy.
+- **The speakers can be as loud as in Omarchy**, behind Omarchy's limiters, which copy Windows' tuning. Programs that go around the
+  limiters, and the "Pro Audio" profile, have no protection then, just as in Omarchy: do not choose that profile. Images with support
+  package 1-11 or older stop at -18 dB. There, add `snd_soc_x1e80100.surface_full_volume=1` to the kernel command line: press `e` on the
+  menu entry, go to the line that starts with `linux`, press Ctrl+E, type a space and the text, and press Ctrl+X. For the lower limit in
+  a newer image, use the same text with `0`, or see `/usr/lib/modprobe.d/surface-x2-speakers.conf`.
 - A charge limit is kept by the tablet and shared with Windows. In adaptive mode the tablet also stops at 80 %, but charges to full when
   it sees fit; this happened on the owner's tablet. A fixed limit is "Limit to 80%" in the Surface app, or
   `echo 80 | sudo tee /sys/class/power_supply/BAT1/charge_control_end_threshold`, not tried yet. At the limit the battery can read "Discharging" with the charger connected. Limits below 50 % are refused.

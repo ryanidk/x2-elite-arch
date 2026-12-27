@@ -383,6 +383,8 @@ def image(out, panel):
             os.path.exists(root + "/usr/lib/spa-0.2/filter-graph/libspa-filter-graph-plugin-lv2.so"), str(wanted))
         check("image: the unprotected speaker output is hidden", "Audio/Sink/Internal" in open(
             root + "/usr/share/wireplumber/wireplumber.conf.d/51-surface-pro-12th-edition-speakers.conf").read())
+        level = subprocess.run(["modprobe", "-C", root + "/usr/lib/modprobe.d", "--showconfig"], capture_output=True, text=True).stdout
+        check("image: the speakers have Omarchy's level", "options snd_soc_x1e80100 surface_full_volume=1" in level)
         flags = open(root + "/etc/chromium-flags.conf").read()
         check("image: Chromium with WebGPU switched on", "chromium" in have and re.search("^--enable-features=.*ForceEnableWebGpuInterop", flags, re.M))
         fw = root + "/usr/lib/firmware/"

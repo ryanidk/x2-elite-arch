@@ -122,6 +122,8 @@ class Check(Case):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertIn("matching device tree", r.stdout)
         self.assertRegex(r.stdout, "ok +speakers: behind the limiters.*-18 dB")
+        self.write("sys/module/snd_soc_x1e80100/parameters/surface_full_volume", "Y\n")
+        self.assertRegex(self.check().stdout, "ok +speakers: behind the limiters.*full volume")
 
     def test_battery_of_the_pen(self):
         pen = "sys/class/power_supply/hid-0018:04F3:4504.0001-battery/"
@@ -292,6 +294,10 @@ class Repository(Case):
                 text = f.read().splitlines()
             for line in set(lines):
                 self.assertGreaterEqual(text.count(line), lines.count(line), f"{name}: {line}")
+
+    def test_speakers_have_the_level_of_omarchy(self):
+        with open(SUPPORT + "/lib/surface-x2-speakers.conf") as f:
+            self.assertEqual([l for l in f.read().splitlines() if l[0] != "#"], ["options snd_soc_x1e80100 surface_full_volume=1"])
 
     def test_chromium_has_every_feature_that_omarchy_switches_on(self):
         with open(SUPPORT + "/lib/chromium-flags.conf") as f:

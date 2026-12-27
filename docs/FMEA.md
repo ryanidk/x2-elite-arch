@@ -5,7 +5,7 @@ Severity (S), likelihood (L) and difficulty of noticing (D) from 1 to 5. RPN = S
 | Failure | Effect | Control | S | L | D | RPN |
 |---|---|---|---|---|---|---|
 | CPU sensors report wrong values | No throttling | Several independent zones, firmware limits, 115 °C shutdown, `surface-x2-check` | 5 | 1 | 4 | 20 |
-| Speaker limiters wrong or missing | Speaker damage | The normal output needs them, kernel limit of -18 dB for the rest, health check | 4 | 1 | 3 | 12 |
+| Speaker limiters wrong or missing | Speaker damage | The normal output needs them, health check. What goes around them is not limited below 0 dB, by the owner's choice | 4 | 2 | 3 | 24 |
 | Arch's graphics driver gets installed | Slow, warm | It conflicts with ours, health check | 2 | 2 | 1 | 4 |
 | Screen stays dark | Cannot use it | Power button, older version on the stick | 2 | 3 | 1 | 6 |
 | USB port resets during the copy | Start-up shell | Retry three times, other port | 1 | 3 | 1 | 3 |

@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=11
+pkgrel=12
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -125,6 +125,7 @@ package() {
   install -Dm644 -t "$share/pipewire/pipewire.conf.d" $up/50-surface-pro-12th-edition-speakers.conf
   install -Dm644 -t "$share/wireplumber/wireplumber.conf.d" $up/51-surface-pro-12th-edition-speakers.conf \
     $up/50-surface-pro-12th-edition-cameras.conf
+  install -Dm644 -t "$pkgdir/usr/lib/modprobe.d" lib/surface-x2-speakers.conf
   install -Dm644 -t "$pkgdir/etc" lib/chromium-flags.conf
   install -Dm644 -t "$share/libcamera/ipa/simple" $up/imx681.yaml
 

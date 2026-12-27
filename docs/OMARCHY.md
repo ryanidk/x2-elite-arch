@@ -48,7 +48,7 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | Kernel configuration | Omarchy's whole file, every driver. 57 settings are fixed on top, most to the value they have anyway. The build fails if anything else is lost. What changes: longer wait before a forced power-off, restart after a freeze, no made-up temperatures, start-up file systems built in, drivers signed with a key made for each build and thrown away with it instead of Omarchy's |
 | Kernel headers, wireless Xbox controllers' driver (`xpadneo`) | Not changed. Only a build on an ARM computer makes the headers package. It is not in the image |
 | Mesa support for the Adreno X2-45 | On Arch's current Mesa with all of Omarchy's build options, plus a patch that compiles large WebGPU shaders faster |
-| Speaker and microphone profiles, limiters | Not changed. The kernel adds a volume limit, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Speaker and microphone profiles, limiters | Not changed, with the same highest level |
 | `power-profiles-daemon`, speed floor, `qcom-va-driver`, `iptsd` | Not changed |
 | Performance profile while plugged in, balanced on battery | Not changed, but what you choose in GNOME holds only until the charger is plugged in or out |
 | Wi-Fi, Bluetooth, camera, NPU and sleep rules | Not changed |
@@ -85,7 +85,7 @@ These are ours, not Omarchy's, so your good experience with Omarchy does not cov
 
 | Difference | Why |
 |---|---|
-| Speakers stop at -18 dB in the kernel | Protects them from programs that go around the limiters. One option lifts it, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Two mixer settings that raise the speakers' level further are locked, and an unused second path is turned down | They go around the limiters |
 | No charge limit below 50 % | The tablet keeps it, and could seem not to charge in Windows |
 | CPU slows down at 95 °C, the power chips' limits stay as set | Omarchy only shuts down at the limit |
 | Unknown speed grade of the graphics chip runs slowly | Avoids clocks it may not stand |

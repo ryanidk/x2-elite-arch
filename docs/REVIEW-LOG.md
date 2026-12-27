@@ -193,3 +193,15 @@ the changed test. No P0 or P1.
 | P2 | `proot` 5.5.0 for ARM64 does not know the call `faccessat2`, so programs looked at the outer system's files and the signing keys could not be set up | [`tools/proot-arm64.patch`](../tools/proot-arm64.patch), and a check that names the problem |
 | P3 | 206 of 207 tests of `power-profiles-daemon` timed out in `proot`, wrongly put down to emulation before | They need D-Bus and are not run there. Run once on emulated ARM64 outside it |
 | P3 | Time limits inside the test machines did not follow `VM_SPEED`, a missing desktop was reported without a reason, and systemd's limit of 90 seconds for GNOME Shell could end the desktop on a slow machine | Limits follow it, a report and a picture of the screen are kept, and the test machines get a longer limit. That limit is not proven to be the cause: with one core and the normal limit the case passed here |
+
+## Cycle 10: the first starts on the tablet
+
+On 2026-12-27 the owner started two images on the tablet, without installing. [COMPATIBILITY.md](COMPATIBILITY.md) has the results.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P1 | Safe mode and "show every boot message" ended in a black screen: the drivers they left out are needed for the screen | Only the SSD's driver is left out now. Seen working on the tablet |
+| P2 | No cameras in the live system: a driver that switches their power came after the kernel had stopped waiting | In the start-up image, with a check that finds any other such driver. Seen working on the tablet |
+| P2 | Three of Omarchy's Chromium switches for video had been taken for looks | Added, with a unit test. Not tried on the tablet |
+| P3 | The health check took the pen's battery for the tablet's | Told apart |
+| Decision | The speakers were too quiet with the kernel's extra limit of -18 dB | Lifted to Omarchy's level at the owner's request, see R2 in the [risk register](RISK-REGISTER.md). Not heard on the tablet yet |
