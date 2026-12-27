@@ -8,8 +8,8 @@ driver took about five hours side by side, and the image with all checks about t
 
 For an Ubuntu 24.04 virtual machine with at least 60 GB of free disk and 10 GB of memory, or 8 GB and a
 swap file of 2 GB. With 18 GB or more it runs two test machines at once. An ARM one
-suits best, because only the virtual tablet of the checks is emulated there. **No whole build has been finished on an
-ARM computer yet.** Install the [tools](#tools) first, without `proot`, which the script builds itself. Then:
+suits best, because only the virtual tablet of the checks is emulated there. One with 4 cores and
+24 GB of memory has built everything. Install the [tools](#tools) first, without `proot`, which the script builds itself. Then:
 
 ```bash
 sudo tools/build-all.sh

@@ -23,7 +23,7 @@ support package 1-9, commit `d75c7d9`.
 | `make sbom` | 724 entries |
 | Drivers compared with Omarchy's kernel package 7.3.8-36 | All 8,515 modules are there. Four of them (EROFS, FAT, VFAT, overlay) are built in |
 | Kernel headers package | A small module was compiled against it on x86_64 and has the right version. It holds no signing key. On ARM: NOT RUN |
-| Build on an ARM computer | On an Ubuntu 24.04 ARM virtual machine with 4 cores and 24 GB of memory, all packages, the kernel, the image and the file checks passed. `vm-test` did **not** pass there: in `live`, GNOME was not running, for a reason not known yet. The other cases were still running at the last report, with no other failure |
+| Build on an ARM computer | On an Ubuntu 24.04 ARM virtual machine with 4 cores and 24 GB of memory, all packages, the kernel, the image and the file checks passed. In `vm-test`, the case `live` failed at first: GNOME was not running, with two test machines at once. Repeated alone on the same image, with the longer limits, it passed, so the likely reason is a slow machine; that is not proven. The other cases passed, by the owner's report |
 | Building the kernel and support packages twice | Done on 2026-12-24, before installation was added. Every file is the same. Only the recorded build date differs. Same computer and compiler cache |
 | `dtbs_check` (device tree schemas), OLED trees | On 2026-12-24. Our changes add no message. Omarchy's board tree already has about 60 |
 | `checkpatch.pl` on our patches | No errors |

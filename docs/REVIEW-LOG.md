@@ -185,7 +185,8 @@ showed that parts had been picked out of Omarchy, instead of taking all of it an
 
 ## Cycle 9: the first build on an ARM computer
 
-On 2026-12-26 the owner built everything on an ARM virtual machine. Open: the `live` case failed there and passes here.
+On 2026-12-26 the owner built everything on an ARM virtual machine. The `live` case failed there at first and passed when it was repeated alone with
+the changed test. No P0 or P1.
 
 | Sev | Finding | Resolution |
 |---|---|---|

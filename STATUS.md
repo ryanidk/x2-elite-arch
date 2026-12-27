@@ -15,6 +15,7 @@ The next step is a start from the USB stick, without installing. Install only af
 ## What is needed before the first start
 
 1. An image built and checked by the owner with [BUILD.md](BUILD.md), because it contains firmware that may not be passed on.
+   Done on an ARM virtual machine, by the owner's report.
 2. The owner's preparations in [INSTALL.md](INSTALL.md): BitLocker recovery key, a recovery stick that was tried, a backup.
 3. The owner's explicit go-ahead.
 
