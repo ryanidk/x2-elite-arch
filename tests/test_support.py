@@ -123,6 +123,16 @@ class Check(Case):
         self.assertIn("matching device tree", r.stdout)
         self.assertRegex(r.stdout, "ok +speakers: behind the limiters.*-18 dB")
 
+    def test_battery_of_the_pen(self):
+        pen = "sys/class/power_supply/hid-0018:04F3:4504.0001-battery/"
+        for name, value in (("capacity", "0"), ("scope", "Device"), ("status", "Unknown")):
+            self.write(pen + name, value + "\n")
+        self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: level not known yet$")
+        self.write(pen + "status", "Discharging\n")
+        self.write(pen + "capacity", "9\n")
+        self.assertRegex(self.check().stdout, "(?m)^info +battery of an accessory: 9 %$")
+        self.assertNotIn("charge now", self.check().stdout)
+
     def test_speakers_without_limiters(self):
         os.remove(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2/manifest.ttl")
         os.rmdir(self.tmp + "/usr/lib/lv2/lsp-plugins.lv2")

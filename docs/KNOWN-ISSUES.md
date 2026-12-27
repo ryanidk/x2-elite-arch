@@ -16,7 +16,7 @@
 
 - The screen goes black in "show every boot message" and in safe mode, the two entries that leave out the graphics driver.
   The system runs on behind it. Seen on the first tablet, 2026-12-27; the cause is not known yet.
-- `surface-x2-check` found no cameras and no USB4 routers on that tablet, and a second battery at 0 %. Being looked into.
+- `surface-x2-check` found no cameras and no USB4 routers on that tablet. Being looked into.
 
 ## Expected
 
@@ -27,7 +27,7 @@
   Windows itself, which avoids most of that.
 - GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings.
-- Pen input is unconfirmed for the ELAN digitizer. Touch is reported to work upstream.
+- The battery level of the pen is not known until the pen has reported it. GNOME may show 0 % before that.
 - The Wi-Fi power saving modes are off, because downloads stall with them. This costs some battery.
 - The firewall lets nothing in, as in Omarchy. To share files or the screen, or to log in with SSH, allow it first, for
   example `sudo ufw allow ssh`.

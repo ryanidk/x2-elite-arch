@@ -173,7 +173,10 @@ def check_devices():
         say("ok" if found else "warn", name, f"{found} found" if found else "not found")
     for supply in files("/sys/class/power_supply/*[bB][aA][tT]*/capacity"):
         level = read(os.path.relpath(supply, ROOT))
-        if level.isdigit():
+        kind = {word: read(os.path.relpath(os.path.join(os.path.dirname(supply), word), ROOT)) for word in ("scope", "status")}
+        if kind["scope"] == "Device":  # of the pen or another accessory. The kernel says 0 until it has reported its level
+            say("info", "battery of an accessory", "level not known yet" if kind["status"] == "Unknown" else f"{level} %")
+        elif level.isdigit():
             say("ok" if int(level) > 15 else "warn", "battery level",
                 f"{level} %" + ("" if int(level) > 15 else ": charge now, the live system gives no other warning"))
     inputs = " ".join(read(os.path.relpath(p, ROOT)) for p in files("/sys/class/input/input*/name"))
