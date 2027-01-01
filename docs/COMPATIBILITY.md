@@ -27,7 +27,7 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Brightness | Works | On the owner's tablet, 2026-12-27, with the keys. Through the panel on OLED. Keys use `brightnessctl` |
 | Keyboard cover, touchpad | Works | On the owner's tablet, 2026-12-27 |
 | Keyboard light, tablet mode, palm rejection | Unknown | Drivers included |
-| Power button, lid | Works | On the owner's tablet, 2026-12-27: closing the cover sends it to sleep on battery, and the power button wakes it. On the charger the cover does nothing, as in Omarchy; not tried |
+| Power button, lid | Works | On the owner's tablet, 2026-12-27: closing the cover sends it to sleep on battery, and the power button wakes it. On the charger it should lock and stay awake, from support package 1-14 on; not tried on the tablet |
 | Touch | Works | On the owner's tablet, 2026-12-27. The pen too |
 | Pen | Works | On the owner's tablet, 2026-12-27, also paired over Bluetooth, which shows its battery level. `iptsd` included, as in Omarchy |
 | Wi-Fi, Bluetooth | Works | On the owner's tablet, 2026-12-27. About 500 Mbit/s down |

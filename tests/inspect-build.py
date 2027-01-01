@@ -390,6 +390,10 @@ def image(out, panel):
         check("image: the login screen cannot open the speakers", not quiet, str(quiet))
         check("image: scrolling has Omarchy's speed", os.path.exists(root + "/usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua"))
         flags = open(root + "/etc/chromium-flags.conf").read()
+        check("image: Chromium scrolls like other programs", re.search("^--enable-features=.*WaylandUnscaledTouchpadScrolling", flags, re.M))
+        missing = [f for f in ("usr/lib/systemd/logind.conf.d/40-surface-x2-lid.conf", "usr/lib/environment.d/50-surface-x2-session.conf",
+                               "usr/lib/chromium/initial_preferences", "usr/share/fontconfig/conf.avail/50-surface-x2-letters.conf") if not os.path.exists(f"{root}/{f}")]
+        check("image: settings from Omarchy's desktop", not missing, str(missing))
         check("image: Chromium with WebGPU switched on", "chromium" in have and re.search("^--enable-features=.*ForceEnableWebGpuInterop", flags, re.M))
         fw = root + "/usr/lib/firmware/"
         t = Tree(tmp + "/tree.dtb")

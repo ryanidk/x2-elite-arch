@@ -11,8 +11,8 @@
 ## Results
 
 Run on 2026-12-26, on the OLED build of the current sources: kernel package 7.3.8-7, Mesa 26.3.3-2,
-support package 1-9, commit `d75c7d9`. Changes since then, up to kernel package 7.3.8-8, Mesa 26.3.3-3 and support package 1-13: unit tests (137 run,
-136 passed, 1 skipped), ShellCheck and a build of the support package. Kernel, Mesa, video driver and image: NOT RUN, they are due on the owner's machine.
+support package 1-9, commit `d75c7d9`. Changes since then, up to kernel package 7.3.8-8, Mesa 26.3.3-3 and support package 1-14: unit tests (139 run,
+138 passed, 1 skipped), ShellCheck and a build of the support package. Kernel, Mesa, video driver and image: NOT RUN, they are due on the owner's machine.
 
 | Check | Result |
 |---|---|

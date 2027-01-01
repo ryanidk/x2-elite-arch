@@ -28,17 +28,18 @@ with what became of it:
 | | Files | Packages |
 |---|---|---|
 | Used unchanged | 83 | 70 |
-| The same in another place | 52 | 11 |
+| The same in another place | 57 | 11 |
 | Another way to the same end | 62 | 6 |
-| Omarchy's desktop, brand, commands | 882 | 55 |
+| Omarchy's desktop, brand, commands | 877 | 55 |
 | Preinstalled programs | 7 | 81 |
 | Other computers and parts | 257 | 1 |
 | Has no effect on this tablet in Omarchy either | 15 | 0 |
 
 `tools/compare-omarchy.py` checks that no file or package is missing from the list, also for a newer Omarchy. A unit test checks that every "same" file is
 the same. That a file is only for the desktop or for another computer is a judgement, made by reading the scripts and
-settings; the commands of Omarchy's menus were sorted by name and use. Not in the list are the folders with nothing but
-its desktop: `shell`, `themes`, `applications`, `icons` and the like.
+settings; the commands of Omarchy's menus were sorted by name and use. Not in the list are the folders of its desktop:
+`shell`, `themes`, `applications`, `icons`, `default/hypr`, `default/uwsm` and the like. Some settings in them are not about looks. An audit on
+2027-01-01 read them, and what it found is in the next table: scrolling, key repeat, pasting, the cover, the keyboard layout and the graphics cache.
 
 ## Taken
 
@@ -54,7 +55,12 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | `power-profiles-daemon`, speed floor, `qcom-va-driver`, `iptsd` | Not changed |
 | Performance profile while plugged in, balanced on battery | Not changed, but what you choose in GNOME holds only until the charger is plugged in or out |
 | Wi-Fi, Bluetooth, camera, NPU and sleep rules | Not changed |
-| Touchpad scrolling at 0.4 | A plug-in for the touchpad library, as GNOME has no setting that works. Terminals have the same speed; Omarchy makes some of them faster |
+| Touchpad scrolling at 0.4 | A plug-in for the touchpad library, as GNOME has no setting that works. Terminals have the same speed; Omarchy makes some of them faster. Chromium would still scroll about five times as far as GNOME's programs, in Omarchy too, so here it has its own switch for it on |
+| Held keys repeat after 250 ms, 40 times a second; middle click and three-finger tap paste the marked text; the terminal does not beep; 4 GiB of prepared graphics programs | The same values, as GNOME's defaults |
+| Closing the cover on the charger locks the screen and does not sleep | systemd asks GNOME to lock. In Omarchy its desktop does it |
+| The desktop has the keyboard layout chosen at installation | `surface-x2-install` writes it where GNOME looks at the first login |
+| SSH key passphrases are kept for the session | GNOME's agent. Omarchy's keeps the keys in the security chip |
+| Letter shapes for Chinese, Japanese and Korean by language | Omarchy's rules. Those for Arabic need its choice of Latin fonts |
 | Chromium switches for video and cameras | For all users, with WebGPU added. Omarchy's own Chromium also has a second way to the video chip (V4L2); Arch's uses `qcom-va-driver` |
 | Start-up image: drivers and firmware, with the audio processor started there | Not changed for an installed system. The live system starts that processor later, because it resets USB |
 | Firmware | All of `linux-firmware`. What only Microsoft has, USB4 included, comes from its download, not from the Windows partition |
@@ -77,7 +83,9 @@ its desktop: `shell`, `themes`, `applications`, `icons` and the like.
 | Signing with Omarchy's key for Secure Boot | Only Omarchy has the key. You can sign with your own, see [SECURE-BOOT.md](SECURE-BOOT.md) |
 | Bluetooth pairing without a question, key ring without a password | GNOME has its own way for each |
 | Settings and scripts for other computers | Not in this tablet. Among them are hibernation, camera relay and sensors, which Omarchy has on other Snapdragons only |
-| Omarchy's choice of fonts | Part of its look |
+| Omarchy's choice of fonts, its settings for the shell and `tmux`, the Compose key on Shift+Caps Lock | Part of its look and habits |
+| Chromium rules that switch off usage reports, advertising topics and promotions | Chromium would say that an organisation manages it |
+| Scrolling with the page against the fingers | GNOME moves the page with the fingers. Settings, Mouse & Touchpad has a switch |
 | Tools that read firmware from the Windows partition | Not needed, all firmware is downloaded |
 
 `fastrpc` for the NPU is not here because Omarchy does not install it for this tablet either.

@@ -5,6 +5,7 @@ import os
 import re
 import signal
 import subprocess
+import tempfile
 import time
 import unittest
 from unittest import mock
@@ -279,6 +280,16 @@ class UpdateBoot(Case):
 
 
 class Configure(Case):
+    def test_desktop_gets_the_keyboard_of_the_start(self):
+        with tempfile.NamedTemporaryFile("w") as f:
+            f.write("# console layout model variant options\nde\t\tde\tpc105\t-\tterminate:ctrl_alt_bksp\tde-DE\n"
+                    "dvorak us pc105 dvorak terminate:ctrl_alt_bksp -\ndvorak us pc105 dvorak-alt-intl x -\n")
+            f.flush()
+            with mock.patch.object(install, "KEYBOARDS", f.name):
+                self.assertEqual("XKBLAYOUT=de\nXKBMODEL=pc105\nXKBOPTIONS=terminate:ctrl_alt_bksp\n", install.desktop_keyboard("de"))
+                self.assertIn("XKBVARIANT=dvorak\n", install.desktop_keyboard("dvorak"))
+                self.assertEqual("", install.desktop_keyboard("unknown"))
+
     def test_layout_is_omarchys(self):
         self.assertEqual(install.ESP_SIZE, 2 << 30)
         self.assertEqual(install.SUBVOLUMES, {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", "@tmp": "/tmp", ".snapshots": "/.snapshots"})

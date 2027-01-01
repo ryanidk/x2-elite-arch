@@ -279,6 +279,10 @@ def live(tmp, out):
                 "{ sudo journalctl -b --no-pager -p warning | tail -60; sudo journalctl -b --no-pager -u gdm | tail -30; sudo coredumpctl list --no-pager; ps -eo etimes,time,user,comm | grep -E 'gdm|gnome|Xwayland'; "
                 "loginctl list-sessions --no-pager; free -m; echo \"up $(cut -d. -f1 /proc/uptime) s, load $(cat /proc/loadavg), gdm $(systemctl is-active gdm), crashes $(sudo coredumpctl list --no-legend 2>/dev/null | wc -l)\"; false; }",
             "GNOME takes the plug-in for the scrolling speed": "ls /usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua && ! sudo journalctl -b --no-pager | grep 'plugin bug:'",
+            "keys repeat as in Omarchy, and the cover locks on the charger":
+                "gsettings get org.gnome.desktop.peripherals.keyboard delay | grep -w 250 && "
+                "busctl get-property org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager HandleLidSwitchExternalPower | grep lock",
+            "English has a Latin font": "fc-match sans-serif:lang=en family | grep -vE 'Arabic|CJK|Urdu'",
             "GNOME does not suspend, lock or mount by itself":
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type | grep nothing && "
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "

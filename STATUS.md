@@ -10,7 +10,7 @@ hardware. The speakers stopped once when a
 microphone test started, and have not since. Not tried: installation.
 
 The next image is due for the changes since then, and needs the kernel and the graphics driver built again: Omarchy's fixes up to
-2027-01-01 (kernel package 7.3.8-8, Mesa 26.3.3-3, `qcom-va-driver` -3, support package 1-13). Installing is the owner's own decision after that, see [INSTALL.md](INSTALL.md).
+2027-01-01 (kernel package 7.3.8-8, Mesa 26.3.3-3, `qcom-va-driver` -3, support package 1-14). Installing is the owner's own decision after that, see [INSTALL.md](INSTALL.md).
 
 | | |
 |---|---|

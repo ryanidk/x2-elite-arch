@@ -49,6 +49,7 @@ NUMBER_LIMIT_IMPORTANT="5"
 TIMELINE_CREATE="no"
 """
 # Omarchy's settings for Snapdragon laptops.
+KEYBOARDS = "/usr/share/systemd/kbd-model-map"
 CMDLINE = "clk_ignore_unused pd_ignore_unused initramfs_async=0 arm64.nopauth iommu.passthrough=0 systemd.tpm2_wait=0 loglevel=4 console=tty0"
 WINDOWS_TYPES = {"E3C9E316-0B5C-4DB8-817D-F92DF00215AE", "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7"}
 SIGNALS = (signal.SIGINT, signal.SIGHUP, signal.SIGTERM)
@@ -209,6 +210,16 @@ def choose_way(disk):
     return way, table, start, size
 
 
+def desktop_keyboard(keymap):
+    """The lines for vconsole.conf that give the login screen and GNOME the same keyboard."""
+    with open(KEYBOARDS) as f:
+        for line in f:
+            row = line.split()
+            if len(row) >= 5 and row[0] == keymap:
+                return "".join(f"{k}={v}\n" for k, v in zip(("XKBLAYOUT", "XKBMODEL", "XKBVARIANT", "XKBOPTIONS"), row[1:5]) if v != "-")
+    return ""
+
+
 def questions():
     zones, maps = "/usr/share/zoneinfo", "/usr/share/kbd/keymaps"
     a = {}
@@ -295,7 +306,7 @@ def configure(a, panel, esp, root, crypt, windows):
     write("/etc/locale.conf", f"LANG={a['language']}\n")
     with open(TARGET + "/etc/locale.gen", "a") as f:
         f.write(f"{a['language']} UTF-8\n")
-    write("/etc/vconsole.conf", f"KEYMAP={a['keymap']}\n")
+    write("/etc/vconsole.conf", f"KEYMAP={a['keymap']}\n" + desktop_keyboard(a["keymap"]))
     # Windows keeps local time in the clock. Linux would otherwise set it to UTC.
     write("/etc/adjtime", f"0.0 0 0.0\n0\n{'LOCAL' if windows else 'UTC'}\n")
     if os.path.lexists(TARGET + "/etc/localtime"):

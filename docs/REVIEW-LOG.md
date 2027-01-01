@@ -216,3 +216,18 @@ On 2027-01-01 the owner asked for Omarchy's newest fixes and for its scrolling s
 | P2 | Omarchy keeps its login screen away from the sound hardware with a rule for system users. GNOME's login screen runs a sound server too, under a user that this rule does not name | A rule that names it as well. In a virtual machine the login screen had a sound server before and none after, and a normal user still has one |
 | P3 | Scrolling was faster than in Omarchy, and GNOME ignores its own setting | A plug-in for the touchpad library. Measured with a pretend touchpad on the image's library: the same stroke scrolls 0.405 times as far, pointer and zooming are as before |
 | P3 | Eight new kernel patches | Six act on other computers only, one of them by name on an HP's SSD. All apply, and the changed parts were compiled. The whole kernel, Mesa and the video driver were not built again yet |
+
+## Cycle 12: the image against Omarchy
+
+On 2027-01-01 the owner asked for an audit of the image against Omarchy. A finished image (support package 1-9) was opened, and a reviewer who did not
+write the port read Omarchy's settings. Same as Omarchy: all 790 kernel patches, byte for byte and in order; the 8 firmware files, the sound and
+Wi-Fi data by checksum; the sound, limiter and camera files; the start options. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | On the charger a closed cover neither slept nor locked. Omarchy's file leaves the lock to its desktop | systemd asks GNOME to lock. In a virtual machine with a pretend cover the screen locked and the machine stayed awake |
+| P2 | Chromium scrolls much farther than other programs | Its own switch. The same stroke: about 9,000 pixels before, 1,300 after |
+| P2 | The installer set the keyboard layout for the start only; the desktop had the US layout | It writes both. A first login then has the layout |
+| P3 | Key repeat, middle-click paste, beep, SSH agent, Chromium's first start, graphics cache, East Asian letter shapes | Omarchy's values |
+| P3 | Omarchy's font rules without its Latin fonts show English in an Arabic font | Found by a test before release. Only the rules for Chinese, Japanese and Korean are used |
+| P3 | The list of Omarchy's files left out folders that hold such settings | Read for this audit and named in `OMARCHY.md` |

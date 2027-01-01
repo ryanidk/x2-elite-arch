@@ -6,6 +6,9 @@
   no longer ignored; the other six are for other computers. Mesa: a crash of Chromium's graphics process with hardware video. AV1 video is left to the
   processor. The login screen cannot open the speakers and cameras. A security chip that does not answer no longer restarts the computer.
 - Two-finger scrolling has Omarchy's speed, 0.4 of GNOME's. The pointer, zooming and other gestures are as before.
+  Chromium scrolls as far as GNOME's programs do.
+- More settings from Omarchy's desktop folders: key repeat, pasting with the middle button, a silent terminal, a lock when the cover closes on
+  the charger, the installer's keyboard layout for the desktop, an SSH agent, letter shapes for Chinese, Japanese and Korean, a larger graphics cache.
 - Installed systems keep `/tmp` on the disk instead of in memory, and empty it at each start, as in Omarchy.
 - The drivers that switch the power of the cameras and the video decoder are in the start-up image. In the live system the cameras
   were missing without that. The health check no longer takes the pen's battery for the tablet's, and shows the speed of the fan.

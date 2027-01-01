@@ -1,0 +1,11 @@
+# As in Omarchy: held keys repeat after a quarter of a second, 40 times a second;
+# a three-finger tap or a middle click pastes the marked text; the terminal is silent.
+[org.gnome.desktop.peripherals.keyboard]
+delay=uint32 250
+repeat-interval=uint32 25
+
+[org.gnome.desktop.interface]
+gtk-enable-primary-paste=true
+
+[org.gnome.desktop.wm.preferences]
+audible-bell=false

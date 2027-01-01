@@ -38,6 +38,8 @@
 - Images with support package 1-12 or older scroll faster with the touchpad than Omarchy does. From 1-13 on it has Omarchy's speed, 0.4, through a
   plug-in for the touchpad library, because GNOME 51.2 ignores its own setting (`scroll-speed`). For another speed copy
   `/usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua` to `/etc/libinput/plugins`, edit the number in it, and log in again.
+- Chromium scrolled about five times as far as other programs, because it treats a touchpad like a mouse wheel. From support package 1-14 on a
+  switch in `/etc/chromium-flags.conf` corrects that. Google Chrome and programs built with Electron do not read that file.
 - In the live system Chromium asks for a keyring password, as its user has none. Leave it empty and continue, or cancel.
 - The battery entry "hid-over-i2c 04F3:4504 Stylus" comes from the touchscreen and stays at 0 %. For the real level, pair the pen: hold
   its top button until the light flashes white, then Settings, Bluetooth. Windows may then need pairing again.

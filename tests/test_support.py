@@ -300,6 +300,25 @@ class Repository(Case):
         with open(SUPPORT + "/lib/surface-x2-speakers.conf") as f:
             self.assertEqual([l for l in f.read().splitlines() if l[0] != "#"], ["options snd_soc_x1e80100 surface_full_volume=1"])
 
+    def test_settings_of_omarchys_desktop_that_anyone_notices(self):
+        lib = SUPPORT + "/lib/"
+        def text(name):
+            with open(lib + name) as f:
+                return f.read()
+        self.assertIn("\nHandleLidSwitchExternalPower=lock\n", text("40-surface-x2-lid.conf"))
+        # logind reads the files in the order of their names, and Omarchy's says "ignore".
+        self.assertLess("30-lid-external-power.conf", "40-surface-x2-lid.conf")
+        keys = text("90_surface-x2-input.gschema.override")
+        self.assertIn("delay=uint32 250\nrepeat-interval=uint32 25\n", keys)
+        flags = re.findall(r"^--\S+", text("chromium-flags.conf"), re.M)
+        self.assertIn("--no-first-run", flags)
+        self.assertIn("WaylandUnscaledTouchpadScrolling", "".join(f for f in flags if f.startswith("--enable-features=")))
+        # Rules for letters only: no Latin font is chosen and no theme is read.
+        letters = text("50-surface-x2-letters.conf")
+        for word in ("Liberation", "JetBrains", "omarchy/current"):
+            self.assertNotIn(word, letters)
+        self.assertIn("Noto Sans CJK JP", letters)
+
     def test_scrolling_has_the_speed_of_omarchy(self):
         plugin = SUPPORT + "/lib/50-surface-x2-scroll-speed.lua"
         with open(plugin) as f:

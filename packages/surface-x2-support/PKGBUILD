@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=13
+pkgrel=14
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -93,7 +93,7 @@ package() {
   install -Dm644 -t "$lib/systemd/user" lib/surface-x2-power-source.service
   install -d "$lib/systemd/user/gnome-session@gnome.target.wants"
   ln -s ../surface-x2-power-source.service "$lib/systemd/user/gnome-session@gnome.target.wants/"
-  install -Dm644 -t "$share/glib-2.0/schemas" lib/90_surface-x2-power.gschema.override
+  install -Dm644 -t "$share/glib-2.0/schemas" lib/90_surface-x2-{power,input}.gschema.override
   # The end of Omarchy's own session is not the end of GNOME's.
   sed -i /omarchy-session-shutdown/d "$lib/systemd/user/app-graphical.slice"
   chmod 750 "$pkgdir/etc/sudoers.d"; chmod 440 "$pkgdir"/etc/sudoers.d/*
@@ -131,6 +131,14 @@ package() {
   install -Dm644 -t "$pkgdir/usr/lib/modprobe.d" lib/surface-x2-speakers.conf
   install -Dm644 -t "$lib/libinput/plugins" lib/50-surface-x2-scroll-speed.lua
   install -Dm644 -t "$pkgdir/etc" lib/chromium-flags.conf
+  install -Dm644 -t "$lib/chromium" lib/initial_preferences
+  install -Dm644 -t "$lib/systemd/logind.conf.d" lib/40-surface-x2-lid.conf
+  install -Dm644 -t "$lib/environment.d" lib/50-surface-x2-session.conf
+  install -Dm644 -t "$share/fontconfig/conf.avail" lib/50-surface-x2-letters.conf
+  install -d "$pkgdir/etc/fonts/conf.d" "$lib/systemd/user/sockets.target.wants"
+  ln -s /usr/share/fontconfig/conf.avail/50-surface-x2-letters.conf "$pkgdir/etc/fonts/conf.d/"
+  # Remembers the passphrases of SSH keys for the session.
+  ln -s ../gcr-ssh-agent.socket "$lib/systemd/user/sockets.target.wants/"
   install -Dm644 -t "$share/libcamera/ipa/simple" $up/imx681.yaml
 
   install -Dm644 -t "$share/licenses/$pkgname" $up/LICENSE*

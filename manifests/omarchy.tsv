@@ -637,7 +637,7 @@ desktop	84aad42cd22b4e60	bin/omarchy-sudo-prompt	a command of its menus and shel
 desktop	4644abac950ca5b5	bin/omarchy-system	a command of its menus and shell
 desktop	195e7f308a7babe5	bin/omarchy-system-factory-reset	a command of its menus and shell
 desktop	9e0a8f74aabe0d3c	bin/omarchy-system-factory-reset-finish	a command of its menus and shell
-desktop	5fefed0e5ee18272	bin/omarchy-system-lid-close	a command of its menus and shell
+adapted	5fefed0e5ee18272	bin/omarchy-system-lid-close	packages/surface-x2-support/lib/40-surface-x2-lid.conf: systemd asks GNOME to lock
 desktop	b5fa68255a611f75	bin/omarchy-system-lid-inhibit	a command of its menus and shell
 desktop	9c286c0c962d0bf2	bin/omarchy-system-lid-open	a command of its menus and shell
 desktop	1cc819ccb16c0604	bin/omarchy-system-lock	a command of its menus and shell
@@ -944,7 +944,7 @@ desktop	8ac11c9b2b8d6107	default/chromium/policies/omarchy-recommended.json	sett
 desktop	eca79227b63b061a	default/chromium/policies/omarchy.json	settings and looks of its programs
 desktop	8b077b6ea2594dc1	default/environment.d/10-omarchy-fcitx.conf	settings and looks of its programs
 desktop	66a72588889d30e3	default/firefox/policies.json	settings and looks of its programs
-desktop	0ad1fc5e6ccd7026	default/fontconfig/conf.avail/50-omarchy.conf	settings and looks of its programs
+adapted	0ad1fc5e6ccd7026	default/fontconfig/conf.avail/50-omarchy.conf	packages/surface-x2-support/lib/50-surface-x2-letters.conf, the rules for Chinese, Japanese and Korean
 same	9086469592ff80cd	default/gpg/dirmngr.conf	packages/surface-x2-support/omarchy/etc/gnupg/dirmngr.conf
 replaced	da2825077fd7c8ee	default/initcpio/hooks/omarchy-restore	surface-x2-snapshot swaps the system in one step
 same	78524f3fd073b9c9	default/initcpio/hooks/omarchy-snapshot-overlay	packages/surface-x2-support/omarchy/usr/lib/initcpio/hooks/omarchy-snapshot-overlay
@@ -1202,7 +1202,7 @@ replaced	5933d11e1459f68b	install/config/region.sh	surface-x2-install asks for t
 adapted	7882cabb63a87482	install/config/snapper.sh	surface-x2-install
 app	9f26fbcaf5fe16ef	install/config/ssh-command-path.sh	for Omarchy's programmer tools
 adapted	eb059f0f60b6681c	install/config/ssh-keepalive.sh	packages/surface-x2-support/omarchy
-desktop	1e34f0163d781905	install/config/theme-system.sh	
+adapted	1e34f0163d781905	install/config/theme-system.sh	packages/surface-x2-support/lib/initial_preferences
 adapted	e6f795776ac5bc35	install/config/tmp.sh	surface-x2-install
 hardware	1ced8f4e42035c32	install/hardware/acer/fix-acer-aspire-16-ai-boot.sh	
 hardware	7ec05f8762cd1ff5	install/hardware/acer/fix-acer-aspire-16-ai-speakers.sh	
@@ -1346,11 +1346,11 @@ desktop	39e020468da214dc	install/user/first-run/dictation.sh
 desktop	a446622a53dd0035	install/user/first-run/disk-recovery-key.sh	
 desktop	2221402fac1d9639	install/user/first-run/enable-user-units.sh	
 desktop	1bc180b0702d76ac	install/user/first-run/gnome-theme.sh	
-desktop	d6abf152859525e9	install/user/first-run/gtk-primary-paste.sh	
+adapted	d6abf152859525e9	install/user/first-run/gtk-primary-paste.sh	packages/surface-x2-support/lib/90_surface-x2-input.gschema.override
 desktop	1362e7175b8238e5	install/user/first-run/gtk-window-buttons.sh	
 desktop	292041add0363dee	install/user/first-run/setup-agent.hook	
 desktop	d48eeebe64dc4522	install/user/first-run/setup-fingerprint.hook	
-desktop	a12dfe1b960271a3	install/user/first-run/ssh-agent.sh	
+adapted	a12dfe1b960271a3	install/user/first-run/ssh-agent.sh	packages/surface-x2-support/PKGBUILD switches GNOME's own on
 desktop	d763e287bdf2d91a	install/user/first-run/welcome.sh	
 desktop	2da44cfb90d5a7dd	install/user/first-run/wifi.sh	
 hardware	41c02104ecc86464	install/user/hardware/asus/fix-audio-mixer.sh	
@@ -1560,7 +1560,7 @@ app	-	tobi-try
 app	-	tree-sitter-cli	
 desktop	-	ttf-jetbrains-mono-nerd-basic	
 app	-	ttfx	
-replaced	-	tzupdate	GNOME's automatic time zone
+replaced	-	tzupdate	the installer asks; GNOME can follow the place when switched on
 same	-	udisks2	in the image, through another package or Arch's base system
 same	-	ufw	image/packages.list
 app	-	ufw-docker	
