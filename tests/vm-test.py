@@ -278,6 +278,7 @@ def live(tmp, out):
             "GNOME runs for the live user": "timeout 600 sh -c 'until pgrep -u live -x gnome-shell; do sleep 5; done' && sleep 60 && pgrep -u live -x gnome-shell || "
                 "{ sudo journalctl -b --no-pager -p warning | tail -60; sudo journalctl -b --no-pager -u gdm | tail -30; sudo coredumpctl list --no-pager; ps -eo etimes,time,user,comm | grep -E 'gdm|gnome|Xwayland'; "
                 "loginctl list-sessions --no-pager; free -m; echo \"up $(cut -d. -f1 /proc/uptime) s, load $(cat /proc/loadavg), gdm $(systemctl is-active gdm), crashes $(sudo coredumpctl list --no-legend 2>/dev/null | wc -l)\"; false; }",
+            "GNOME takes the plug-in for the scrolling speed": "ls /usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua && ! sudo journalctl -b --no-pager | grep 'plugin bug:'",
             "GNOME does not suspend, lock or mount by itself":
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-battery-type | grep nothing && "
                 "gsettings get org.gnome.settings-daemon.plugins.power sleep-inactive-ac-type | grep nothing && "
@@ -385,6 +386,8 @@ def installed(tmp, out, way, passphrase):
                 "locale -a | grep en_US && grep CA /etc/conf.d/wireless-regdom",
             "our entry is first in the firmware's boot order": "efibootmgr | tee /dev/stderr | grep \"^Boot$(efibootmgr | sed -nE 's/BootOrder: (....).*/\\1/p').* Arch Linux ARM\"",
             "the GNOME login screen is up": "timeout 900 sh -c 'until pgrep -x gnome-shell; do sleep 5; done' && systemctl is-active gdm",
+            "the login screen does not open the speakers, and its user may": "u=$(ps -o user:32= -C gnome-shell | head -1) && test \"$u\" != alex && sudo test -d /run/gdm/home/$u && "
+                "! pgrep -u $u 'pipewire|wireplumber' && systemctl --user is-active pipewire.socket pipewire-pulse.socket",
             "the image that started was kept": "timeout 900 sh -c 'until sudo test -e /boot/EFI/Linux/arch-surface-x2.efi.good; do sleep 5; done' && sudo cmp /boot/EFI/Linux/arch-surface-x2.efi /boot/EFI/Linux/arch-surface-x2.efi.good",
             "the clock follows Windows only beside it": f"timedatectl show -p LocalRTC | grep {'yes' if way == 'beside' else 'no'}",
             "the boot image can be built again": "sudo surface-x2-update-boot >/tmp/log 2>&1 || { tail -5 /tmp/log; false; }",
@@ -395,6 +398,8 @@ def installed(tmp, out, way, passphrase):
             "Omarchy's settings hold": "test $(ulimit -n -H) -ge 524288 && systemctl show -p DefaultTimeoutStopUSec | grep =5s && "
                 "ls /dev/ntsync && systemctl show -p UserTasksMax user-$(id -u).slice && grep -c 'deny=10' /etc/pam.d/system-auth | grep 2",
             "the folders lie on subvolumes of their own": "findmnt -no FSROOT /var/log | grep -x /@log && findmnt -no FSROOT /var/cache/pacman/pkg | grep -x /@pkg && findmnt -no FSROOT /.snapshots | grep -x /.snapshots",
+            "temporary files are on the disk, for everyone, and go at each start": "findmnt -no FSROOT,OPTIONS /tmp | tee /dev/stderr | grep '^/@tmp .*nosuid,nodev' && test $(stat -c %a /tmp) = 1777 && "
+                "systemd-tmpfiles --cat-config | grep -Fx 'R! /tmp/*'",
             "no service failed to keep it": "systemctl show -p Result surface-x2-boot-good | grep success",
             "the firewall is on": "sudo ufw status verbose | tee /dev/stderr | grep 'deny (incoming)'",
             "Wi-Fi power saving is off": "NetworkManager --print-config | grep -x 'wifi.powersave=2'",

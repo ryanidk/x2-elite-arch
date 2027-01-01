@@ -780,3 +780,11 @@
 3135-ASoC-qcom-q6apm-dai-Stop-the-stream-on-suspend.patch
 3136-ASoC-qcom-q6apm-Add-a-helper-to-stop-all-graphs.patch
 3137-ASoC-qcom-x1e80100-Suspend-the-streams-over-system-sleep.patch
+3138-platform-arm64-samsung-galaxybook-ec-Refresh-battery-on-read.patch
+3139-soc-qcom-adsp-pwr-lmts-Skip-on-Samsung-Galaxy-Book4-Edge.patch
+3140-scsi-ufs-core-Add-no-timestamp-quirk-for-KIOXIA-THGJFJT2T85BAT0A.patch
+3141-scsi-ufs-qcom-Hold-UFS-clocks-and-interconnect-across-suspend-on-Galaxy-Book4-Edge-14.patch
+3142-ASoC-codecs-wcd938x-disable-vdd-mic-bias-during-system-suspend.patch
+3143-interconnect-qcom-Propagate-BCM-vote-commit-errors.patch
+3144-PCI-ASPM-program-default-LTR-max-latencies-on-DT-NVMe-endpoints.patch
+3145-soundwire-qcom-check-clk_prepare_enable-errors.patch

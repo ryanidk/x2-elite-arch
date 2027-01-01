@@ -2,6 +2,7 @@
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -298,6 +299,21 @@ class Repository(Case):
     def test_speakers_have_the_level_of_omarchy(self):
         with open(SUPPORT + "/lib/surface-x2-speakers.conf") as f:
             self.assertEqual([l for l in f.read().splitlines() if l[0] != "#"], ["options snd_soc_x1e80100 surface_full_volume=1"])
+
+    def test_scrolling_has_the_speed_of_omarchy(self):
+        plugin = SUPPORT + "/lib/50-surface-x2-scroll-speed.lua"
+        with open(plugin) as f:
+            self.assertIn("\nlocal FACTOR = 0.4\n", f.read())
+        lua = shutil.which("lua5.4") or shutil.which("lua")
+        if not lua:
+            self.skipTest("no lua")
+        r = subprocess.run([lua, f"{REPO}/tests/scroll-speed.lua", plugin], capture_output=True, text=True)
+        self.assertEqual((r.stdout, r.stderr), ("ok\n", ""))
+
+    def test_the_login_screen_cannot_open_the_speakers(self):
+        with open(SUPPORT + "/lib/10-surface-x2-no-login-screen.conf") as f:
+            self.assertEqual([l.strip() for l in f if l[0] != "#"],
+                             ["[Unit]", "ConditionUser=!@system", "ConditionPathExists=!/run/gdm/home/%u"])
 
     def test_chromium_has_every_feature_that_omarchy_switches_on(self):
         with open(SUPPORT + "/lib/chromium-flags.conf") as f:

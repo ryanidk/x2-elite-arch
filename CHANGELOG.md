@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Omarchy's fixes up to 2027-01-01. Kernel patches 7.3.8-42: errors when the speakers' connection or the memory paths cannot be switched on are
+  no longer ignored; the other six are for other computers. Mesa: a crash of Chromium's graphics process with hardware video. AV1 video is left to the
+  processor. The login screen cannot open the speakers and cameras. A security chip that does not answer no longer restarts the computer.
+- Two-finger scrolling has Omarchy's speed, 0.4 of GNOME's. The pointer, zooming and other gestures are as before.
+- Installed systems keep `/tmp` on the disk instead of in memory, and empty it at each start, as in Omarchy.
 - The drivers that switch the power of the cameras and the video decoder are in the start-up image. In the live system the cameras
   were missing without that. The health check no longer takes the pen's battery for the tablet's, and shows the speed of the fan.
 - Chromium has three more of Omarchy's switches for video on the graphics hardware, and going back and forward with two fingers.
@@ -20,7 +25,7 @@
 - Everything Omarchy enables is enabled: the internal SSD, writable UEFI variables, the TPM with its storage, the clock,
   the battery alarm, compressed swap in memory, its disk and network settings. Earlier builds had these off.
 - "Restart into Windows" in the installed system.
-- Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` 7.3.8-37 patches. New in those: the TPM no longer stops working on some
+- Linux 7.3.8 with Omarchy's `linux-omarchy-aarch64` patches. New in 7.3.8-37: the TPM no longer stops working on some
   starts or keeps the tablet from sleeping, sound stops cleanly for sleep, fixes for
   hardware video, and Wi-Fi no longer stalls on some Wi-Fi 7 routers.
 - The kernel uses Omarchy's whole configuration. Earlier builds left out 5,900 drivers for other hardware, and with them by

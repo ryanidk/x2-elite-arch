@@ -40,11 +40,11 @@ The driver, firmware and early-start needs of each part are in [HARDWARE.md](HAR
 | Charge limit | Experimental | A limit of 80 % set in Windows held at first on the owner's tablet, 2026-12-27, and later the tablet charged past it: it was in adaptive mode, not at a fixed limit. Setting one from Linux: Omarchy's driver, but not below 50 % |
 | Speed floor for programs | Simulated or fixture tested | From Omarchy, which measured it on another X2 laptop |
 | Battery, charging status | Reported working upstream | Charging itself is done by firmware |
-| Microphones | Works, quiet | On the owner's tablet, 2026-12-27. The level is Omarchy's. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
-| Speakers | Works | On the owner's tablet, 2026-12-27. Fine at 80 %, hardly heard at 20 %, less good than in Windows. That was with a limit of -18 dB, which is lifted since. Not heard at the new level yet, see [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Microphones | Works, quiet | On the owner's tablet, 2026-12-27. The level is Omarchy's. Once the speakers stopped when a microphone test started; the owner could not repeat it. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
+| Speakers | Works | On the owner's tablet, 2026-12-27. Less good than in Windows. Too quiet with the limit of -18 dB of earlier images; with the limit lifted to Omarchy's level, they "seem ok". See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
 | USB and Bluetooth headphones | Unknown | |
 | Cameras | Picture is poor | Front, back and infrared are found on the owner's tablet, 2026-12-27. The picture is blurry and grainy, with odd colours and light. See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) |
-| Video decoding | Reported working upstream | By programs that use the video chip through V4L2, or VA-API with `qcom-va-driver`. Whether Chromium uses it is not checked on the tablet yet |
+| Video decoding | Works | On the owner's tablet, second image: Chromium reports it as hardware accelerated. From the next image on, AV1 is left to the processor, as in Omarchy, because 4K AV1 dropped frames on the video chip |
 | Processor idle states | Unknown | |
 | Suspend | Works | On the owner's tablet, 2026-12-27, on battery: twice, once for 15 minutes with 0.11 Wh used, about 0.8 % an hour. The chip reached its deepest states. Everything worked again afterwards. A night of about 10 hours used 1.74 Wh, 3 to 5 % of the battery. It woke and slept again once in that night; the reason is not known |
 | Hibernation | Unsupported | |

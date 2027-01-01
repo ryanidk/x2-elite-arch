@@ -202,6 +202,17 @@ On 2026-12-27 the owner started two images on the tablet, without installing. [C
 |---|---|---|
 | P1 | Safe mode and "show every boot message" ended in a black screen: the drivers they left out are needed for the screen | Only the SSD's driver is left out now. Seen working on the tablet |
 | P2 | No cameras in the live system: a driver that switches their power came after the kernel had stopped waiting | In the start-up image, with a check that finds any other such driver. Seen working on the tablet |
-| P2 | Three of Omarchy's Chromium switches for video had been taken for looks | Added, with a unit test. Not tried on the tablet |
+| P2 | Three of Omarchy's Chromium switches for video had been taken for looks | Added, with a unit test. Not in an image yet |
 | P3 | The health check took the pen's battery for the tablet's | Told apart |
-| Decision | The speakers were too quiet with the kernel's extra limit of -18 dB | Lifted to Omarchy's level at the owner's request, see R2 in the [risk register](RISK-REGISTER.md). Not heard on the tablet yet |
+| Decision | The speakers were too quiet with the kernel's extra limit of -18 dB | Lifted to Omarchy's level at the owner's request, see R2 in the [risk register](RISK-REGISTER.md). Heard on the tablet: "seem ok" |
+| P3 | The speakers stopped once when a microphone test started | Not seen again, cause unknown. [KNOWN-ISSUES.md](KNOWN-ISSUES.md) says what to do if it returns |
+
+## Cycle 11: Omarchy's fixes up to 2027-01-01, and scrolling
+
+On 2027-01-01 the owner asked for Omarchy's newest fixes and for its scrolling speed. No P0 or P1.
+
+| Sev | Finding | Resolution |
+|---|---|---|
+| P2 | Omarchy keeps its login screen away from the sound hardware with a rule for system users. GNOME's login screen runs a sound server too, under a user that this rule does not name | A rule that names it as well. In a virtual machine the login screen had a sound server before and none after, and a normal user still has one |
+| P3 | Scrolling was faster than in Omarchy, and GNOME ignores its own setting | A plug-in for the touchpad library. Measured with a pretend touchpad on the image's library: the same stroke scrolls 0.405 times as far, pointer and zooming are as before |
+| P3 | Eight new kernel patches | Six act on other computers only, one of them by name on an HP's SSD. All apply, and the changed parts were compiled. The whole kernel, Mesa and the video driver were not built again yet |

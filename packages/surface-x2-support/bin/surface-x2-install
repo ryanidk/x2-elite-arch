@@ -35,8 +35,10 @@ NAMES = ("Arch boot", "Arch root")
 LINUX_TYPE = "0FC63DAF-8483-4772-8E79-3D69D8477DE4"
 HOOKS = "base udev omarchy-slim-hwdb modconf keyboard keymap block {}filesystems fsck omarchy-snapshot-overlay"
 # As in Omarchy, but the snapshots lie beside the system and not inside it, so putting one in its place is one step.
-SUBVOLUMES = {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", ".snapshots": "/.snapshots"}
+SUBVOLUMES = {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", "@tmp": "/tmp", ".snapshots": "/.snapshots"}
 MOUNT = "noatime,compress=zstd:1"
+# What was read lately stays when old files are cleaned away, which needs its time of reading.
+MOUNT_TMP = "relatime,nosuid,nodev,compress=zstd:1"
 # Omarchy's default/snapper/root.
 SNAPPER = """SUBVOLUME="/"
 FSTYPE="btrfs"
@@ -276,8 +278,9 @@ def configure(a, panel, esp, root, crypt, windows):
             if line.rstrip("\n").split("\t")[2:3] == [a["zone"]]:
                 country = line[:2]
     ident = run("blkid", "-s", "UUID", "-o", "value", root).strip()
-    write("/etc/fstab", "".join(f"UUID={ident} {place} btrfs rw,{MOUNT},subvol=/{name} 0 0\n" for name, place in SUBVOLUMES.items()) +
+    write("/etc/fstab", "".join(f"UUID={ident} {place} btrfs rw,{MOUNT_TMP if place == '/tmp' else MOUNT},subvol=/{name} 0 0\n" for name, place in SUBVOLUMES.items()) +
           f"UUID={run('blkid', '-s', 'UUID', '-o', 'value', esp).strip()} /boot vfat rw,noatime,nofail,fmask=0077,dmask=0077 0 2\n")
+    write("/etc/tmpfiles.d/omarchy-tmp.conf", "# Empty /tmp at boot, as if it were in memory. From Omarchy's omarchy-apply-tmp.\nR! /tmp/*\nR! /tmp/.*\n")
     where = f"root=UUID={ident}"
     if crypt:
         where = f"cryptdevice=UUID={run('blkid', '-s', 'UUID', '-o', 'value', crypt).strip()}:root:allow-discards,no-read-workqueue,no-write-workqueue root=/dev/mapper/root"

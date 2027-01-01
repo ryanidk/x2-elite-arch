@@ -7,7 +7,7 @@ pkgname=($pkgbase)
 # can make it.
 [[ $(uname -m) != aarch64 && -z ${X2_HEADERS:-} ]] || pkgname+=($pkgbase-headers)
 pkgver=7.3.8
-pkgrel=7
+pkgrel=8
 _xpadneo=0.10.5
 pkgdesc='Linux for the Surface Pro 12th Edition (Snapdragon X2)'
 url='https://github.com/ryanidk/x2-elite-arch'

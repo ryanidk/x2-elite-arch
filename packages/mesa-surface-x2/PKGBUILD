@@ -8,7 +8,7 @@
 # lists "Adreno (TM) X2-45" (Mesa 26.4 will).
 pkgname=mesa-surface-x2
 pkgver=26.3.3
-pkgrel=2
+pkgrel=3
 pkgdesc='OpenGL and Vulkan drivers with Adreno X2-45 support (Snapdragon X2)'
 url='https://www.mesa3d.org/'
 arch=(aarch64)
@@ -26,11 +26,14 @@ source=("https://archive.mesa3d.org/mesa-$pkgver.tar.xz"{,.sig}
         # Both are upstream, after 26.3: 02d8e720ee76 and merge request 45928. The
         # second makes large WebGPU shaders compile in a second instead of 40.
         0001-freedreno-Add-chip-id-support-for-Adreno-X2-45.patch
-        0002-ir3-keep-separate-dominance-stacks.patch)
+        0002-ir3-keep-separate-dominance-stacks.patch
+        # Omarchy's: Chromium's graphics process could crash with qcom-va-driver.
+        0003-gallium-util-Key-the-screen-table-on-the-screen-s-own-fd.patch)
 sha256sums=('36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025'
             'SKIP'
             'eaff14298057da1b353396e75da52dc1c5aa9f02b6285018600638c043041dad'
-            '6a2af8fca0a6d8ececca1dc3fba837c69586b89e971d0a161e483208a603ee05')
+            '6a2af8fca0a6d8ececca1dc3fba837c69586b89e971d0a161e483208a603ee05'
+            'ef2f9df144e3da3a5f84d4b52114364a3533020853266e94fb1eb58fabe45a98')
 validpgpkeys=(71C4B75620BC75708B4BDB254C95FAAB3EB073EC) # Dylan Baker
 
 prepare() {

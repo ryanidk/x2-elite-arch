@@ -5,17 +5,19 @@
 Reported by the owner: the normal entry reaches GNOME without a `FAIL`, and the screen, keyboard cover, touchpad, touch, pen, Wi-Fi,
 Bluetooth, brightness, speakers, microphones (quiet), WebGPU and the fan work. It runs without the stick, stays at 77 to 82 °C under full load, and Windows
 starts as before. The first image had no cameras and a black screen in safe mode and "show every boot message"; with the second
-(support package 1-10) all of these work there. Sleep works, also for a night. Not tried: installation.
+(support package 1-10) all of these work there. Sleep works, also for a night. Video in Chromium uses the graphics
+hardware. The speakers stopped once when a
+microphone test started, and have not since. Not tried: installation.
 
-The next image is due for the changes since then, support package 1-12: the speakers at Omarchy's level and the rest of its video
-switches in Chromium. Installing is the owner's own decision after that, see [INSTALL.md](INSTALL.md).
+The next image is due for the changes since then, and needs the kernel and the graphics driver built again: Omarchy's fixes up to
+2027-01-01 (kernel package 7.3.8-8, Mesa 26.3.3-3, `qcom-va-driver` -3, support package 1-13). Installing is the owner's own decision after that, see [INSTALL.md](INSTALL.md).
 
 | | |
 |---|---|
 | Phase | Everything of Omarchy that is no desktop, brand or preinstalled program was put back, see [docs/OMARCHY.md](docs/OMARCHY.md). Built and checked as kernel 7.3.8-7, support package 1-10 |
 | Works in a virtual machine | Loader, menu, GNOME, power profiles, start-up from memory, refusal on other computers and of damaged files, both ways to install, start from the SSD, repair after a broken update, snapshots that can be started and put back |
 | Checked in the built files | Kernel settings, safety patches, drivers, device trees, image contents |
-| Sources | Linux 7.3.8, Omarchy packages `d0ed8017`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
+| Sources | Linux 7.3.8, Omarchy packages `43f4bda3`. All pins: [docs/SOURCES.md](docs/SOURCES.md) |
 | Results and gates | [docs/TESTING.md](docs/TESTING.md) |
 
 ## What is needed before installing

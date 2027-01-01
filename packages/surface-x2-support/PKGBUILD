@@ -4,7 +4,7 @@
 # Unofficial: not part of Arch Linux, Arch Linux ARM or Omarchy.
 pkgname=surface-x2-support
 pkgver=1
-pkgrel=12
+pkgrel=13
 pkgdesc='Board support for the Surface Pro 12th Edition (Snapdragon X2)'
 arch=(aarch64)
 url='https://github.com/ryanidk/x2-elite-arch'
@@ -117,6 +117,9 @@ package() {
   sed 's/omarchy-hw-aarch64-qualcomm/true/' $up/omarchy-hw-wait-camera-access |
     install -Dm755 /dev/stdin "$lib/surface-x2/omarchy-hw-wait-camera-access"
   install -Dm644 -t "$lib/systemd/user/wireplumber.service.d" lib/10-surface-x2-wait.conf
+  for f in {pipewire,pipewire-pulse}.{service,socket} wireplumber.service; do
+    install -Dm644 -t "$lib/systemd/user/$f.d" lib/10-surface-x2-no-login-screen.conf
+  done
   for f in client jack; do
     install -Dm644 -t "$share/pipewire/$f.conf.d" $up/50-omarchy-rtkit.conf
   done
@@ -126,6 +129,7 @@ package() {
   install -Dm644 -t "$share/wireplumber/wireplumber.conf.d" $up/51-surface-pro-12th-edition-speakers.conf \
     $up/50-surface-pro-12th-edition-cameras.conf
   install -Dm644 -t "$pkgdir/usr/lib/modprobe.d" lib/surface-x2-speakers.conf
+  install -Dm644 -t "$lib/libinput/plugins" lib/50-surface-x2-scroll-speed.lua
   install -Dm644 -t "$pkgdir/etc" lib/chromium-flags.conf
   install -Dm644 -t "$share/libcamera/ipa/simple" $up/imx681.yaml
 

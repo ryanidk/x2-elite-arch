@@ -281,7 +281,7 @@ class UpdateBoot(Case):
 class Configure(Case):
     def test_layout_is_omarchys(self):
         self.assertEqual(install.ESP_SIZE, 2 << 30)
-        self.assertEqual(install.SUBVOLUMES, {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", ".snapshots": "/.snapshots"})
+        self.assertEqual(install.SUBVOLUMES, {"@": "/", "@home": "/home", "@log": "/var/log", "@pkg": "/var/cache/pacman/pkg", "@tmp": "/tmp", ".snapshots": "/.snapshots"})
         self.assertRegex(install.HOOKS, r"^base udev omarchy-slim-hwdb .* fsck omarchy-snapshot-overlay$")
 
 

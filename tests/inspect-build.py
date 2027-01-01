@@ -385,6 +385,10 @@ def image(out, panel):
             root + "/usr/share/wireplumber/wireplumber.conf.d/51-surface-pro-12th-edition-speakers.conf").read())
         level = subprocess.run(["modprobe", "-C", root + "/usr/lib/modprobe.d", "--showconfig"], capture_output=True, text=True).stdout
         check("image: the speakers have Omarchy's level", "options snd_soc_x1e80100 surface_full_volume=1" in level)
+        quiet = [u for u in ("pipewire.service", "pipewire.socket", "pipewire-pulse.service", "pipewire-pulse.socket", "wireplumber.service")
+                 if not os.path.exists(f"{root}/usr/lib/systemd/user/{u}.d/10-surface-x2-no-login-screen.conf")]
+        check("image: the login screen cannot open the speakers", not quiet, str(quiet))
+        check("image: scrolling has Omarchy's speed", os.path.exists(root + "/usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua"))
         flags = open(root + "/etc/chromium-flags.conf").read()
         check("image: Chromium with WebGPU switched on", "chromium" in have and re.search("^--enable-features=.*ForceEnableWebGpuInterop", flags, re.M))
         fw = root + "/usr/lib/firmware/"

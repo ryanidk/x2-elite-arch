@@ -18,11 +18,15 @@
   cameras. Fixed in 1-10, and seen working on the first tablet: use a new image.
 - The camera picture is blurry and grainy, with odd colours and light. The colours of these cameras have not been measured, for us or
   in Omarchy, and the device tree describes no focus motor. The settings for the front camera are Omarchy's.
+- The speakers stopped once when a microphone test started, on the owner's tablet with the second image, and the owner could not repeat it. The
+  cause is not known. If it returns, save `sudo dmesg | grep -iE 'apm|q6|soundwire|wsa|lpass|asoc' | tail -n 40` first, then try
+  `systemctl --user restart wireplumber pipewire pipewire-pulse`.
 - The microphones are quiet even with the slider at its end. The profile, the same as Omarchy's, sets a fixed gain of +16 dB, and the
   slider can only lower it. `wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 150%` should add about 10 dB; not tried on the tablet yet.
 
 ## Expected
 
+- The login screen makes no sound, so its screen reader cannot be heard. In Omarchy, too, the login screen cannot open the sound hardware.
 - The disk passphrase is asked on a plain text screen before the graphics driver starts. The on-screen keyboard does not
   exist there: use the keyboard cover or a USB keyboard.
 - Beside Windows, the clock keeps local time. After a daylight saving change it can be an hour off until the network corrects it.
@@ -31,8 +35,9 @@
 - GNOME shows Windows' partitions. Opening a BitLocker one needs the recovery key.
 - The kernel log warns `Unknown panel SDC` for the SDC423A OLED panel. It then uses slower, safe panel timings. The long
   warning from `panel-edp.c` with a call trace is the same message.
-- Scrolling with the touchpad is faster than in Omarchy, which slows it to 0.4. GNOME 51.2 lists a setting for this (`scroll-speed`),
-  but its window manager does not read it.
+- Images with support package 1-12 or older scroll faster with the touchpad than Omarchy does. From 1-13 on it has Omarchy's speed, 0.4, through a
+  plug-in for the touchpad library, because GNOME 51.2 ignores its own setting (`scroll-speed`). For another speed copy
+  `/usr/lib/libinput/plugins/50-surface-x2-scroll-speed.lua` to `/etc/libinput/plugins`, edit the number in it, and log in again.
 - In the live system Chromium asks for a keyring password, as its user has none. Leave it empty and continue, or cancel.
 - The battery entry "hid-over-i2c 04F3:4504 Stylus" comes from the touchscreen and stays at 0 %. For the real level, pair the pen: hold
   its top button until the light flashes white, then Settings, Bluetooth. Windows may then need pairing again.
